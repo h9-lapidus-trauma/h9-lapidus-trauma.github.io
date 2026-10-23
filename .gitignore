@@ -1,0 +1,20 @@
+# Made when the package is built or installed; recreated whenever needed
+build/
+dist/
+*.egg-info/
+__pycache__/
+
+# Finder's folder settings
+.DS_Store
+
+# Data never belongs in the repository
+*.csv
+*.enc
+*.sav
+*.xlsx
+*.xls
+*.xlsm
+
+# Personal editor and assistant settings
+.idea/
+.claude/settings.local.json
