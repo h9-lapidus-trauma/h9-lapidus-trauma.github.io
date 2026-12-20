@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRP Lapidus Trauma</title>
+<style>
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  }
+  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 56px 20px 40px; }
+  header h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
+  header p { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
+
+  /* Tools are grouped into collapsible sections (native <details>, no script needed). */
+  .tool-group + .tool-group { margin-top: 28px; }
+  .tool-group summary, .tool-group .group-head {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 4px 2px;
+    font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tool-group summary { cursor: pointer; list-style: none; user-select: none; }
+  .tool-group summary::-webkit-details-marker { display: none; }
+  .tool-group summary::before {
+    content: ""; width: 7px; height: 7px; margin: 0 4px 0 2px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); transition: transform .15s;
+  }
+  .tool-group[open] summary::before { transform: rotate(45deg); }
+  .tool-group summary:hover { color: var(--ink); }
+  .tool-group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .tool-group .n {
+    font-size: .75rem; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6;
+  }
+  .tool-group:not([open]) summary { margin-bottom: 0; }
+
+  /* Each tool is a card that links to its page. */
+  .tools { display: grid; gap: 16px; }
+  .tool {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; color: inherit; text-decoration: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  a.tool:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+  a.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tool h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .tool p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .tool .go {
+    flex: none; font-weight: 600; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 10px 20px; white-space: nowrap;
+  }
+  /* Not-yet-available tools: same card, muted, not clickable. */
+  .tool.soon { background: #FBFBF9; border-style: dashed; cursor: default; }
+  .tool.soon h2 { color: #767671; }
+  .tool.soon p { color: #767671; }
+  .tool.soon .go { background: #ECECE6; color: #767671; font-weight: 500; }
+
+  footer {
+    width: 100%; padding: 18px 28px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* The logo file has ~16% built-in clear space on each side; negative margins trim it. */
+  .brand .logo { display: block; height: 72px; width: auto; margin: -11px; }
+  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
+  .brand .dept { display: flex; flex-direction: column; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+  .brand .group { font-weight: 600; color: var(--ink); }
+
+  @media (max-width: 520px) {
+    .tool { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Data-driven trauma science</h1>
+    <p>Research tools from the group at Karolinska Institutet.</p>
+  </header>
+
+  <nav aria-label="Tools">
+  <!-- "Available" is always shown; only "Coming soon" can be collapsed. -->
+  <section class="tool-group" aria-labelledby="available-head">
+    <h2 class="group-head" id="available-head">Available <span class="n">1</span></h2>
+    <div class="tools">
+    <a class="tool" href="classifier.html">
+      <div>
+        <h2>Trauma Triage</h2>
+        <p>Enter a case description and the model returns a binary prediction with its probability.</p>
+      </div>
+      <span class="go" aria-hidden="true">Open →</span>
+    </a>
+    </div>
+  </section>
+
+  <details class="tool-group">
+    <summary>Coming soon <span class="n">2</span></summary>
+    <div class="tools">
+    <!-- Placeholder entries. When a tool is ready, move it to "Available" above, turn the
+         <div> into <a class="tool" href="page.html">, and update both counts. -->
+    <div class="tool soon" aria-disabled="true">
+      <div>
+        <h2>Mortality Predictor</h2>
+        <p>Estimate the probability of in-hospital mortality after trauma.</p>
+      </div>
+      <span class="go">Coming soon</span>
+    </div>
+
+    <div class="tool soon" aria-disabled="true">
+      <div>
+        <h2>Registry Explorer</h2>
+        <p>Browse summary statistics and trends from the trauma registry.</p>
+      </div>
+      <span class="go">Coming soon</span>
+    </div>
+    </div>
+  </details>
+  </nav>
+
+</main>
+
+<footer>
+  <div class="brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div class="dept">
+      <span class="group">Data-driven trauma science</span>
+      <span>Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
