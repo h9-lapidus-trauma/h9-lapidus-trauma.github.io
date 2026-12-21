@@ -3,7 +3,7 @@ deploy:
   script:
     - mkdir -p public
     - cp *.html *.svg public/
-    - npx wrangler pages project create golgi --production-branch=main || true
-    - npx wrangler pages deploy public --project-name=golgi --branch=main
+    - npx wrangler pages project create ki-lapidus-trauma --production-branch=main || true
+    - npx wrangler pages deploy public --project-name=ki-lapidus-trauma --branch=main --commit-dirty=true
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
