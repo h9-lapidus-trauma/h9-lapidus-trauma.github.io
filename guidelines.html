@@ -267,7 +267,7 @@
     padding: 13px 15px; border-radius: 11px; border: 2px solid;
   }
   .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; white-space: pre-line; }   /* a line per level */
   /* Same colours as the TTA buttons. */
   .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
   .guide-verdict.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }   /* dark text: olive looked green */
@@ -481,9 +481,11 @@
   .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
   .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
   .none-card:has(input:checked) label { color: var(--ink); }
-  /* Gone while a criterion on its page is ticked (it can't be chosen then), so the decision takes its place (the user's
-     request, 2026-12-21: greyed, it sat between the list and the decision) */
-  .none-card:has(input:disabled) { display: none; }
+  /* Greyed while a criterion on its page is ticked (it can't be chosen then); on a phone gone instead, so the decision
+     takes its place below the list (the user's requests, 2026-12-21 and 2026-12-22: on a computer it always shows) */
+  .none-card:has(input:disabled) label { opacity: .45; cursor: not-allowed; }
+  .none-card input:disabled { cursor: not-allowed; }
+  @media (max-width: 520px) { .none-card:has(input:disabled) { display: none; } }
   /* No coloured left edge on these: a plain card. */
   .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
   .level-stack { display: none; }
@@ -673,7 +675,7 @@ const LANG_KEY = "site-lang";
 // The page moving on by itself after "No criteria fulfilled" (-1: none): its Next stays hidden meanwhile
 let advancing = -1;
 let lang = (() => {
-  const asked = siteLangFromAddress(); if (asked) return asked;   // ?lang=sv or ?lang=en first
+  const asked = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null); if (asked) return asked;   // ?lang=sv or ?lang=en first
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 })();
@@ -729,8 +731,12 @@ const STR = {
                         `criteri${n === 1 ? "on" : "a"} fulfilled`,
     guideSub: (n1, n2, nObs) => {
       // Just the number of criteria fulfilled; the level is in the label above. Cautions never change the result box.
+      // Both levels' criteria ticked: Level 1's count, then Level 2's below it (Level 1 decides the level; the user's
+      // request, 2026-12-22).
+      const crit = n => `criteri${n === 1 ? "on" : "a"}`;
+      if (n1 && n2) return `${n1} Level 1 ${crit(n1)} fulfilled\n${n2} Level 2 ${crit(n2)} fulfilled`;
       const n = n1 + n2;
-      return n ? `${n} criteri${n === 1 ? "on" : "a"} fulfilled`
+      return n ? `${n} ${crit(n)} fulfilled`
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
@@ -800,8 +806,10 @@ const STR = {
       mech: n === 1 ? "kriterium för skademekanism uppfyllt" : "kriterier för skademekanism uppfyllda",
     }[k] || (n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda")),
     guideSub: (n1, n2, nObs) => {
+      const crit = n => n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda";
+      if (n1 && n2) return `${n1} ${crit(n1)} för nivå 1\n${n2} ${crit(n2)} för nivå 2`;
       const n = n1 + n2;
-      return n ? `${n} ${n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda"}`
+      return n ? `${n} ${crit(n)}`
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
@@ -1592,7 +1600,7 @@ function setLang(l) {
   if (l === lang || !STR[l]) return;
   lang = l;
   try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
-  siteLangToAddress(l);
+  if (typeof siteLangToAddress === "function") siteLangToAddress(l);
   if (infoDialog.open) infoDialog.close();
   applyStaticText();
   applyIdMode();
