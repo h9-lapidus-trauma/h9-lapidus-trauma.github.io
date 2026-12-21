@@ -661,6 +661,8 @@ const $ = id => document.getElementById(id);
    { en: "…", sv: "…" }. The choice is stored in localStorage ("site-lang") and shared with the start
    page; the first visit follows the browser's language. */
 const LANG_KEY = "site-lang";
+// The page moving on by itself after "No criteria fulfilled" (-1: none): its Next stays hidden meanwhile
+let advancing = -1;
 let lang = (() => {
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
@@ -1282,12 +1284,19 @@ function buildCriteria(groups, level) {
     none.addEventListener("change", () => {
       revisited = false;   // answered just now: no reminder note
       if (none.checked) boxes.forEach(b => { b.checked = false; });
-      updateGuideResult();
       // Every card on this page answered "No criteria fulfilled": on to the next page, after a short pause
-      // so the tick is seen first (unless something changed meanwhile).
+      // so the tick is seen first (unless something changed meanwhile). Next stays hidden meanwhile, as the page
+      // moves on by itself (the user's report, 2026-12-21: it showed for a moment first).
       const page = +none.dataset.step;
-      if (none.checked && page < stepNo - 1 && pageDone(page))
-        setTimeout(() => { if (currentStep === page && pageDone(page)) showStep(page + 1, 1); }, 150);
+      const moving = none.checked && page < stepNo - 1 && pageDone(page);
+      advancing = moving ? page : -1;
+      updateGuideResult();
+      if (moving)
+        setTimeout(() => {
+          if (advancing !== page) return;
+          advancing = -1;
+          if (currentStep === page && pageDone(page)) showStep(page + 1, 1); else updateSteps();
+        }, 150);
     });
     // Ticking a criterion unticks "No criteria fulfilled"; recompute, since that hides the later steps.
     boxes.forEach(b => b.addEventListener("change", () => {
@@ -1399,8 +1408,12 @@ function alignStack() {
 window.addEventListener("resize", () => { updateNotes(); alignStack(); });
 // Where the overall result box goes. No TTA, with the final page on screen: its own card in the page, above the
 // summary. Otherwise it floats: wide screens in the stack beside the cards (after the notes),
-// narrower ones hovering at the bottom of the screen (its home after the cards).
-function homeGuideResult() { document.querySelector(".guide-side").append(document.querySelector(".guide-result"), $("tta"), $("nextCase")); }
+// narrower ones hovering at the bottom of the screen (its home right after the cards, above Back / Next, where it
+// settles as the list's end is scrolled to; after Back / Next it was apart from the list: the user's report, 2026-12-21).
+function homeGuideResult() {
+  $("guideNav").before(document.querySelector(".guide-result"));
+  document.querySelector(".guide-side").append($("tta"), $("nextCase"));
+}
 function placeGuideResultBox() {
   const box = document.querySelector(".guide-result");
   const fin = $("guideCards").querySelector(".guide-summary");
@@ -1413,7 +1426,7 @@ function placeGuideResultBox() {
   if ($("tta").parentNode !== document.querySelector(".guide-side")) document.querySelector(".guide-side").append($("tta"), $("nextCase"));
   const inner = document.querySelector(".level-stack-inner");
   if (inner && matchMedia("(min-width: 1320px)").matches) { if (box.parentNode !== inner) inner.append(box); }
-  else if (box.parentNode !== document.querySelector(".guide-side")) homeGuideResult();
+  else if (box.nextElementSibling !== $("guideNav")) homeGuideResult();
 }
 matchMedia("(min-width: 1320px)").addEventListener("change", placeGuideResultBox);
 const tickedTexts = lvl => [...$("guidePanel").querySelectorAll(`input[data-level="${lvl}"]:checked`)]
@@ -1442,7 +1455,7 @@ function updateSteps() {
     els.forEach(el => { el.hidden = s !== currentStep; });
   }
   $("stepBack").style.visibility = currentStep > 0 ? "" : "hidden";
-  $("stepNext").style.visibility = currentStep < reach ? "" : "hidden";
+  $("stepNext").style.visibility = currentStep < reach && advancing !== currentStep ? "" : "hidden";
   $("stepCount").textContent = t("stepOf", currentStep + 1, stepNo);
   // "No criteria fulfilled" can't be ticked while a criterion on its page is ticked (untick those first).
   $("guideCards").querySelectorAll(".none-box").forEach(b => {
