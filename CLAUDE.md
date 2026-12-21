@@ -15,7 +15,7 @@ offer it.
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
-  hidden, then shown in teal (`--network`) with an "Internal" badge ("Intern") and linking straight to the server once it
+  hidden, then shown as any card, its "Internal" badge ("Intern") and Open button in KI's plum (`--network`; the simulator's switch stays teal) and linking straight to the server once it
   answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
