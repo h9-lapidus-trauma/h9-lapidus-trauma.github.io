@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="gTitle">Guideline-based Triage</title>
+<style>
+  /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+     Variable font: one file per character set covers every weight. */
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+    --pos: #B3261E; --pos-bg: #FBEAE8; --neg: #1E6B3A; --neg-bg: #E6F3EA;
+    /* Hover colours, shared by everything (see "Hover" notes below):
+       --hover-bg: plain controls (icons, menu rows, ×, model picker, tabs): a faint grey wash that
+                   works on white, grey and coloured backgrounds alike.
+       --accent-dark / --accent-tint: filled (blue) and outlined buttons. */
+    --hover-bg: rgba(26, 26, 26, .07); --accent-dark: #163A5C; --accent-tint: #E8EEF5;
+  }
+  * { box-sizing: border-box; }
+  /* Stop pull-to-refresh on tool pages so a case in progress is not lost. Copy this line
+     into new tool pages; the start page (index.html) deliberately leaves it out. */
+  html, body { overscroll-behavior-y: none; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  body { overflow-x: clip; }   /* a page sliding in from the right must not widen the page (scrollbar flicker) */
+  /* Page layout: the tool stays centred; the "Unfinished cases" list sits at the left edge of the window
+     on wide screens, and below the tool on narrower ones. */
+  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 44rem); justify-content: center; align-content: start; }
+  main { width: 100%; padding: 32px 20px 40px; }
+  .pending { padding: 0 20px 32px; }   /* narrow screens: below the tool */
+  @media (min-width: 1320px) {   /* room for the list (centred on the footer divider) beside the 44rem tool, with a ~30px gap */
+    /* align-content: stretch lets the row fill the space above the footer, so the list can use it. */
+    .layout { grid-template-columns: 1fr minmax(0, 44rem) 1fr; justify-content: stretch; align-content: stretch; }
+    main { grid-column: 2; grid-row: 1; }
+    .pending {
+      grid-column: 1; grid-row: 1; justify-self: start;
+      /* Centred (horizontally) on the footer's divider line between the KI logo and the department
+         text. That line is at: footer padding 28px + logo width (80px tall × 1269.9/639) − 2 × 12px
+         trimmed margin + 12px gap + half the 1px line ≈ 175.5px from the left. The 15rem column is
+         placed so its middle is there. Update --divider-x if the footer logo or spacing changes. */
+      --divider-x: calc(28px + 80px * 1269.9 / 639 - 24px + 12px + 0.5px);
+      --stack-left: calc(var(--divider-x) - 7.5rem);
+      /* The 110px top padding puts the heading on the same line as the intro text under "Trauma
+         Triage" (32px page padding + "← Home" line + title). Adjust it if the header changes. */
+      width: calc(15rem + var(--stack-left)); padding: 110px 0 110px var(--stack-left);
+      position: sticky; top: 0;   /* same space below as above */
+      /* The list never makes the page taller: "height: 0" means it adds nothing to the row's
+         height, and it then fills the row (the space the tool and window already give it), at most
+         one window high. When the cases do not fit, the list scrolls instead of the page. */
+      align-self: stretch; height: 0; min-height: min(100%, 100vh);
+      display: flex; flex-direction: column;
+    }
+    /* "aside" so this wins over the general .pending ul rule further down */
+    /* 14px padding keeps a clear gap between the cards and the scroll bar; the negative margin
+       moves that gap outside the list column so the cards keep their width. */
+    aside.pending ul { min-height: 0; overflow-y: auto; padding: 4px 14px 4px 4px; margin: -4px -14px -4px -4px; }   /* 4px: room for the focus ring */
+    /* When cases are hidden above or below, that edge of the list fades out and an arrow appears
+       on top of the faded part (overlaid, so the list does not jump when an arrow shows or hides). */
+    .pending .list-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+    aside.pending ul { --fade-top: 0px; --fade-bottom: 0px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+              mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent); }
+    aside.pending ul.has-above { --fade-top: 40px; }
+    aside.pending ul.has-more { --fade-bottom: 40px; }
+    button.scroll-cases {
+      position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
+      padding: 2px 14px; border: 0; border-radius: 999px; line-height: 0;
+      background: #ECECE6; color: var(--muted); box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+    button.scroll-cases.up { top: 4px; }
+    button.scroll-cases.down { bottom: 4px; }
+    button.scroll-cases svg { width: 18px; height: 18px; }
+    button.scroll-cases:hover { background: #DCDCD5; color: var(--ink); }   /* = its grey + --hover-bg */
+  }
+  .pending h2 {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 4px 2px;
+    font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+  }
+  .pending h2 .n, .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; }
+  .pending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pending li { position: relative; }
+  button.pending-item {
+    display: block; width: 100%; text-align: left; padding: 10px 34px 10px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--ink); font-size: .9rem; font-weight: 400; line-height: 1.35;
+  }
+  button.pending-item:hover { border-color: var(--accent); }
+  /* The case on screen: same highlight as the chosen model in the model menu. */
+  button.pending-item.current { background: #E4ECF4; border-color: #E4ECF4; }
+  button.pending-item.current .pi-id { color: var(--accent); }
+  button.pending-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pending-item .pi-id { display: block; font-weight: 600; }
+  .pending-item .pi-id.none { color: var(--muted); font-weight: 500; font-style: italic; }
+  .pending-item .pi-text {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 2px 0 4px; color: var(--muted);
+  }
+  .pending-item .pi-meta { display: block; font-size: .78rem; color: var(--muted); }
+  button.pi-remove {
+    position: absolute; top: 6px; right: 6px; padding: 2px 8px; border: 0; border-radius: 6px;
+    background: none; color: var(--muted); font-size: 1.1rem; font-weight: 400; line-height: 1.2;
+  }
+  button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .actions { margin-top: 18px; }
+  .picker { position: relative; display: flex; }  /* flex: no text-line gap under the button, so it centres on Predict */
+  button.model-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0;
+    color: var(--ink); font-weight: 500; font-size: .95rem; padding: 8px 12px; border-radius: 8px;
+  }
+  button.model-btn:hover, button.model-btn[aria-expanded="true"] { background: var(--hover-bg); }
+  button.model-btn:focus-visible { outline: 2px solid var(--accent); }
+  .chev { width: 14px; height: 14px; transition: transform .15s; }
+  button.model-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 18rem;
+    margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .menu li {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .menu li:hover, .menu li.active { background: var(--hover-bg); }
+  .menu li + li { margin-top: 6px; }  /* same as the menu's 6px inner padding, so the spacing is even all round */
+  .menu .name { font-weight: 500; }
+  .menu .desc { grid-column: 1; font-size: .82rem; color: var(--muted); }
+  /* Info icon: click (or press I in the menu) to open a details window about the model. */
+  .menu .info {
+    grid-row: 1 / span 2; grid-column: 2;
+    width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; color: var(--muted); cursor: pointer;
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  .menu .info:hover { color: var(--accent); background: var(--hover-bg); }
+
+  /* Model details window (native <dialog>). Long content scrolls inside the body. */
+  .model-info {
+    /* One fixed size for every details window (models and guideline results), whatever the content;
+       longer content scrolls inside. */
+    width: min(44rem, calc(100vw - 32px)); height: min(80vh, 44rem);
+    margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
+    padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  }
+  .model-info[open] { display: flex; flex-direction: column; }
+  .model-info::backdrop { background: rgba(20,20,20,.35); }
+  .model-info .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex: none; padding: 14px 14px 14px 19px; border-bottom: 1px solid var(--line);
+  }
+  .model-info .dlg-head h2 { margin: 0; font-size: 1.15rem; }
+  .model-info .dlg-close {
+    border: 0; background: none; color: var(--muted); padding: 4px 10px; border-radius: 8px;
+    font-size: 1.5rem; line-height: 1; font-weight: 400;
+  }
+  .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
+  /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
+     as wide as the page column (44rem), its text lines up with the page title and intro. */
+  .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
+  .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
+  .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
+  /* Criteria fulfilled (Guidelines ⓘ): one tinted row per criterion with a coloured left edge, as on the cards. */
+  .model-info .dlg-body ul.met-list { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .met-list li { padding: 6px 12px; border-left: 5px solid; border-radius: 6px; }
+  .met-list.lvl1 li { border-left-color: #AD3533; background: #F7DCDA; }
+  .met-list.lvl2 li { border-left-color: #F2DC1F; background: #FFF3A8; }
+  .met-list.obs li { border-left-color: #2E56A6; background: var(--accent-tint); }
+  .model-info .dlg-body ul { padding-left: 1.2rem; }
+  .model-info .dlg-body a { color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Selected model: tinted background and accent-coloured name instead of a check mark. */
+  .menu li[aria-selected="true"], .menu li[aria-selected="true"].active { background: #E4ECF4; }
+  .menu li[aria-selected="true"] .name { color: var(--accent); font-weight: 600; }
+  /* Triage mode switch (AI-based / Guidelines): two equal segments, the chosen one raised. */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px;
+    background: #ECECE6; border-radius: 12px;
+  }
+  .mode-switch button[role="tab"] {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 1rem; font-weight: 600;
+  }
+  .mode-switch button[role="tab"][aria-selected="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .mode-switch button[role="tab"][aria-selected="true"] {
+    background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .mode-switch button[role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Guidelines tab: criteria checklist and the resulting TTA level. */
+  fieldset.criteria { margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset.criteria legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+  /* Small level tag next to each card title, in the level's colour. */
+  .lvl-tag { padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  /* Each Level 1 / Level 2 card gets a coloured left edge in the
+     colour of that level's TTA button. The group adds no border or padding, so cards keep full width. */
+  .level-group .card { border-left-width: 5px; }
+  .level-group.lvl1 .card { border-left-color: #AD3533; }
+  .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
+  /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
+  .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
+  .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: #AD3533; }
+  .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
+  .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
+  .dlg-body .lvl-tag.lvlobs { background: #ECECE6; color: var(--muted); vertical-align: 2px; }   /* criteria window, Cautions */
+  /* Explanation under the Observandum title, and example lines under a criterion. */
+  fieldset.criteria .crit-note { margin: -2px 0 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+  fieldset.criteria .crit-hint { display: block; margin-top: 2px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Child mode swaps adult criteria that have a children's version for that version. */
+  #guidePanel:not(.child-mode) li.child, #guidePanel.child-mode li.adult { display: none; }
+  /* Adult / Child selector: a smaller version of the triage-method switch. */
+  .age-switch {
+    display: grid; margin-bottom: 20px;   /* full width, like the AI page's former tab switch */
+    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;   /* white, like the model menu */
+  }
+  .age-switch button {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 1rem; font-weight: 600;
+  }
+  .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .age-switch button[aria-pressed="true"] { background: #E4ECF4; color: var(--accent); }   /* as the chosen model in the AI page's menu */
+  .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #guidePanel.geri-mode #guideCards, #guidePanel.geri-mode .guide-nav,
+  #guidePanel.geri-mode .guide-ref, #guidePanel.geri-mode .guide-side { display: none; }
+  .geri-note {
+    margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
+    background: var(--accent-tint); color: var(--ink); font-size: .9rem; line-height: 1.45;
+  }
+  fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
+  fieldset.criteria label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; margin: 0 -10px;
+    border-radius: 8px; cursor: pointer; line-height: 1.4;
+  }
+  fieldset.criteria label:hover { background: var(--hover-bg); }
+  fieldset.criteria input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer; }
+  fieldset.criteria.lvl1 input { accent-color: #AD3533; }
+  fieldset.criteria.lvl2 input { accent-color: #B8A200; }
+  /* Ticked criteria get a light tint of their level's colour. */
+  fieldset.criteria.lvl1 label:has(input:checked) { background: #F7DCDA; }
+  fieldset.criteria.lvl2 label:has(input:checked) { background: #FFF3A8; }
+  fieldset.criteria.lvlobs input { accent-color: var(--accent); }
+  fieldset.criteria.lvlobs label:has(input:checked) { background: var(--accent-tint); }
+  .guide-verdict {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px; border-radius: 11px; border: 2px solid;
+  }
+  .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+  /* Same colours as the TTA buttons. */
+  .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
+  .guide-verdict.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }   /* dark text: olive looked green */
+  .guide-verdict.none { background: #E8F3E9; border-color: #2E7D32; color: #2E7D32; }
+  /* Checklist not finished: a white box with a grey border, like the Level 1 / Level 2 boxes with nothing ticked
+     (a grey fill disappeared against the page background when floating beside the cards). */
+  .guide-verdict.incomplete { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .guide-verdict.incomplete .gv-sub { color: var(--muted); opacity: 1; }
+  .guide-verdict button.info-btn { flex: none; color: inherit; }   /* red / olive / green, like the box */
+  .guide-verdict button.info-btn:hover { color: inherit; background: var(--hover-bg); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%; min-height: 10rem; max-height: 24rem; resize: vertical; padding: 12px;
+    font: inherit; border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; resize: none; }  /* no resizing once locked */
+  textarea[readonly]:focus { outline: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .count { display: block; text-align: right; margin-top: 4px; color: var(--muted); font-size: .88rem; }
+  .buttons { display: flex; align-items: center; gap: 8px; margin-left: auto; }  /* stay right even when Clear is hidden */
+  button {
+    font-family: inherit; font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+    border-radius: 999px; padding: 11px 24px;
+    cursor: pointer; border: 2px solid var(--accent);
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: none; color: var(--accent); }
+  /* Hover: filled buttons darken, outlined buttons get a light blue tint. */
+  button.primary:hover:not(:disabled):not(.busy) { background: var(--accent-dark); border-color: var(--accent-dark); }
+  button.secondary:hover:not(:disabled) { background: var(--accent-tint); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.busy { cursor: progress; }
+
+  #result { display: none; }
+  #result.show { display: block; }
+  .verdict {
+    display: flex; align-items: center; gap: 13px; padding: 13px 15px; border-radius: 11px;
+  }
+  .verdict.pos { background: var(--pos-bg); color: var(--pos); }
+  .verdict.neg { background: var(--neg-bg); color: var(--neg); }
+  .verdict .icon { font-size: 1.75rem; line-height: 1; }
+  .verdict .label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .verdict .sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+
+  .meter { margin: 18px 0 22px; }  /* bottom space for the threshold label */
+  .verdict-info { margin-left: auto; flex: none; }
+  .verdict-info button.info-btn { color: inherit; }   /* green or red, like the rest of the box */
+  .verdict-info button.info-btn:hover { color: inherit; background: var(--hover-bg); }   /* keeps the box colour */
+  /* Small round ⓘ button, same look as the one in the model menu. */
+  button.info-btn {
+    width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; background: none; color: var(--muted);
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  button.info-btn:hover { color: var(--accent); background: var(--hover-bg); }
+  button.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
+  .bar { position: relative; height: 14px; background: #ECECE6; border-radius: 999px; overflow: visible; }
+  .fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .threshold {
+    position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink);
+  }
+  .threshold span {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    font-size: .75rem; color: var(--muted); white-space: nowrap;
+  }
+  /* TTA decision card (normal .card look). Buttons are outlined until chosen, then filled in their colour. */
+  .tta-head { margin: 0; font-size: 1rem; font-weight: 600; }
+  /* Header button that opens/closes the TTA details; fills the card width so the whole row is clickable. */
+  button.tta-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 20px);
+    /* 10px side padding (offset by the negative margin) so the hover wash has room around the text,
+       while the text itself stays lined up with the rest of the card. */
+    margin: -6px -10px; padding: 6px 10px; border: 0; border-radius: 9px; background: none;
+    color: var(--ink); font: inherit; text-align: left;
+  }
+  /* Hover: same faint grey wash as the triage switch and other plain controls. */
+  button.tta-toggle:hover { background: var(--hover-bg); }
+  button.tta-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  button.tta-toggle .chev { width: 18px; height: 18px; flex: none; transition: transform .15s; }
+  button.tta-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .tta-body { margin-top: 14px; }
+  .tta-sub { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }   /* same style as the "Patient ID" label */
+  .tta-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  button.tta-btn {
+    font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 2px solid; background: #fff;
+    transition: background .12s, color .12s;
+  }
+  button.tta-btn.lvl1 { border-color: #AD3533; color: #AD3533; }  /* rgb(173, 53, 51) */
+  button.tta-btn.lvl2 { border-color: #F2DC1F; color: var(--ink); }  /* same yellow as the Level 2 card edges */
+  button.tta-btn.none { border-color: #2E7D32; color: #2E7D32; }   /* green: 5.1:1 on white */
+  button.tta-btn.lvl1:hover { background: #F7E7E6; }
+  button.tta-btn.lvl2:hover { background: #FFFBDC; }
+  button.tta-btn.none:hover { background: #E8F3E9; }
+  /* Chosen: all three have the same dark text. The yellow is the exact rgb(255, 241, 81); red and green
+     are lighter shades of the outline colours so dark text stays readable, with the outline colour kept
+     as the border. */
+  button.tta-btn.lvl1[aria-pressed="true"] { background: #F47A72; border-color: #AD3533; color: #1A1A1A; }   /* 6.5:1 */
+  button.tta-btn.lvl2[aria-pressed="true"] { background: #FFF151; border-color: #F2DC1F; color: #1A1A1A; }   /* rgb(255, 241, 81); 14.9:1 */
+  button.tta-btn.none[aria-pressed="true"] { background: #4FCB60; border-color: #2E7D32; color: #1A1A1A; }   /* 8.3:1 */
+  button.tta-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* After submitting, the choice is locked: the chosen button stays bright, the others fade. */
+  button.tta-btn:disabled { cursor: not-allowed; }   /* same "locked" cursor as the case text box */
+  button.tta-btn[aria-pressed="true"]:disabled { opacity: 1; }
+  .tta-id { margin-top: 20px; }
+  .tta-id > label { display: block; font-size: 1rem; font-weight: 600; margin-bottom: 8px; }  /* matches the TTA heading */
+  .tta-id .req { color: var(--pos); }
+  .tta-id .field-error { margin-top: 6px; font-size: .85rem; color: var(--pos); }
+  /* ID field with the "Reserve ID" checkbox beside it (wraps under it on narrow screens). */
+  .tta-id .id-row { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+  .tta-id #patientId[aria-invalid="true"] { border-color: var(--pos); }
+  .tta-id #patientId {
+    flex: 1 1 12rem; max-width: 18rem; padding: 10px 12px; font: inherit;
+    border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
+  }
+  .tta-id #patientId:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tta-id #patientId[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; }
+  .tta-id #patientId[readonly]:focus { outline: none; }
+  .tta-id .reserve { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; cursor: pointer; user-select: none; }
+  .tta-id .reserve input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .tta-id .reserve:has(input:disabled) { color: var(--muted); cursor: not-allowed; }
+  .tta-id .reserve input:disabled { cursor: not-allowed; }
+  /* The status line only takes space once it has text (it stays in the page so screen readers hear it). */
+  .tta-status:not(:empty) { display: block; margin-top: 10px; }
+  .tta-id #ttaSubmit { margin-left: auto; }   /* right end of the Patient ID row */
+  .next-case { display: flex; justify-content: flex-end; }
+  .tta-status { font-size: .9rem; color: var(--muted); }
+  .tta-status.ok { color: var(--neg); font-weight: 600; }
+  .tta-status.err { color: var(--pos); font-weight: 600; }
+  @media (max-width: 520px) { .tta-options { grid-template-columns: 1fr; } }
+  .error { color: var(--pos); font-weight: 600; }
+  .spinner {
+    width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Footer sits at the bottom of the window, or below the content if the page is taller. */
+  footer {
+    width: 100%; padding: 18px 28px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+  }
+
+  [hidden] { display: none !important; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* The logo file has ~16% built-in clear space on each side; negative margins trim it
+     so the visible mark is ~49px tall and lines up with the text. */
+  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
+  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
+  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
+  .brand .group { font-weight: 600; color: var(--ink); }
+  .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
+  body { position: relative; }
+  .lang-switch {
+    position: absolute; top: 14px; right: 16px; z-index: 30;
+    display: flex; gap: 2px; padding: 3px; background: #ECECE6; border-radius: 10px;
+  }
+  .lang-switch button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
+     of the screen and settles in its normal place at the end of the list. */
+  .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+  .guide-side { display: contents; }   /* no box of its own here, so the result can stick within the whole panel */
+  /* No TTA on the Cautions page: an ordinary card in the page, not floating. */
+  .guide-result.inline { position: static; box-shadow: none; }
+  .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
+  /* Final page: the reference under Back / step counter, as plain text on the page background (no card). */
+  .card.guide-ref { background: none; border: 0; border-radius: 0; padding: 0 4px; text-align: center; margin: 16px 0 0; }
+  .ref-title { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .ref-text { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Wide screens: the result box floats in the free space to the right of the cards, 20px from them (the
+     same gap as between the cards); the script moves it there and back. It starts level with the card of the
+     page shown and follows the scroll down a long card, with notes for the groups already answered above it. Narrower screens: no
+     room beside the cards, so it hovers at the bottom of the screen. */
+  /* Pages: Back, "Step 2 of 4", Next under the card. Back / Next stay in place (visibility) when not usable. */
+  .guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }   /* nothing extra below: the page padding follows */
+  .guide-nav button { font-size: .95rem; padding: 8px 18px; }
+  .guide-nav .step-count { font-size: .9rem; color: var(--muted); }
+  /* A new page slides in from the right (forward) or the left (back). */
+  @keyframes slideFromRight { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-40px); } }
+  .slide-next { animation: slideFromRight .28s ease-out; }
+  .slide-back { animation: slideFromLeft .28s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .slide-next, .slide-back { animation: none; } }
+  /* "No criteria fulfilled" card under the page's cards: smaller, same gap above it as between cards. */
+  #guideCards .card { margin-bottom: 14px; }   /* tighter gap between the checklist cards (incl. No criteria fulfilled) */
+  #guideCards .card.guide-summary, #guideCards .level-stack .guide-result { margin: 0; }   /* keep these at 0 */
+  .none-card { padding: 10px 20px; }
+  .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
+  .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
+  .none-card:has(input:checked) label { color: var(--ink); }
+  .none-card:has(input:disabled) label { opacity: .45; cursor: not-allowed; }
+  .none-card input:disabled { cursor: not-allowed; }
+  /* No coloured left edge on these: a plain card. */
+  .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
+  .level-stack { display: none; }
+  .note-layer { display: none; }
+  .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
+  @media (min-width: 1320px) {
+    .guide-result { position: static; box-shadow: none; }
+    #guideCards { position: relative; }
+    .level-stack {
+      display: block; position: absolute; top: 0; bottom: 14px; left: calc(100% + 20px);   /* bottom: last card's margin */
+      width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px);
+    }
+    /* Starts level with the top of the page's card and follows the scroll down a long card. */
+    .level-stack-inner { position: sticky; top: 24px; display: grid; gap: 12px; }
+    /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
+    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px); }
+    .none-note {
+      position: absolute; left: 0; right: 0;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted);
+      font-size: .9rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    }
+    /* In the stack the result is just its coloured box, without the surrounding card. */
+    .level-stack .guide-result { margin: 0; padding: 0; border: 0; background: none; }
+  }
+</style>
+</head>
+<body>
+<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+  <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
+    <span>SV</span>
+  </button>
+  <button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#ukS)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <span>EN</span>
+  </button>
+</div>
+<div class="layout">
+<main>
+  <header>
+    <a class="back" href="index.html" data-i18n="back">← Home</a>
+    <h1 data-i18n="gTitle">Guideline-based Triage</h1>
+    <p id="intro" data-i18n="gIntro">Trauma team activation according to the national criteria.</p>
+  </header>
+
+  <!-- Guideline-based triage: checklist of the national TTA criteria (filled in by the script from
+       GUIDELINES). Any Level 1 criterion → TTA level 1; otherwise any Level 2 → TTA level 2; else No TTA. -->
+  <div id="guidePanel">
+    <!-- Adult / child (<15 years): child mode swaps adult criteria that have a children's version for it. -->
+    <div class="age-switch" role="group" aria-label="Patient age" data-i18n-attr="aria-label:patientAge">
+      <button type="button" id="ageGeri" aria-pressed="false" data-i18n="geriatric">Geriatric (≥65 years)</button>
+      <button type="button" id="ageAdult" aria-pressed="true" data-i18n="adult">Adult</button>
+      <button type="button" id="ageChild" aria-pressed="false" data-i18n="child">Child (&lt;15 years)</button>
+    </div>
+    <!-- Shown instead of the checklist when Geriatric is chosen: there is no Swedish set of geriatric criteria. -->
+    <p class="geri-note" id="geriNote" data-i18n="geriNote" hidden>There are no geriatric trauma team activation criteria in Sweden.</p>
+    <!-- One card per criteria group, built by the script from GUIDELINES, shown one group per page:
+         "No criteria fulfilled" moves on to the next page, Back / Next move between pages. -->
+    <div id="guideCards"></div>
+    <div class="guide-nav" id="guideNav">
+      <button type="button" class="secondary" id="stepBack" data-i18n="stepBack">← Back</button>
+      <span class="step-count" id="stepCount"></span>
+      <button type="button" class="secondary" id="stepNext" data-i18n="stepNext">Next →</button>
+    </div>
+    <!-- Reference for the criteria, on the final page only (under Back / step counter). -->
+    <section class="card guide-ref" id="guideRef" hidden>
+      <h3 class="ref-title" data-i18n="refTitle">Reference</h3>
+      <p class="ref-text" id="refText"></p>
+    </section>
+    <!-- The resulting TTA level, always in view while ticking criteria: on wide screens it floats to the
+         right of the cards and follows the scroll; on narrower ones it hovers at the bottom of the screen. -->
+    <!-- Report (final page, under the result): the user's own TTA decision with the patient ID, as on the
+         AI page. The level follows the checklist until the user picks one themselves. Moved next to the
+         result by the script. -->
+    <section class="card tta" id="tta" aria-labelledby="ttaHead" hidden>
+      <h2 class="tta-head">
+        <button type="button" class="tta-toggle" id="ttaToggle" aria-expanded="false" aria-controls="ttaBody">
+          <span id="ttaHead" data-i18n="report">Report</span>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+               aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+      </h2>
+      <div class="tta-body" id="ttaBody" hidden>
+        <h3 class="tta-sub" id="ttaSub" data-i18n="ttaHeading">Trauma team activation</h3>
+        <div class="tta-options" role="group" aria-labelledby="ttaSub">
+          <button type="button" class="tta-btn lvl1" data-level="1" aria-pressed="false" data-i18n="tta1">TTA level 1</button>
+          <button type="button" class="tta-btn lvl2" data-level="2" aria-pressed="false" data-i18n="tta2">TTA level 2</button>
+          <button type="button" class="tta-btn none" data-level="none" aria-pressed="false" data-i18n="ttaNone">No TTA</button>
+        </div>
+        <div class="tta-id">
+          <label for="patientId"><span data-i18n="patientId">Patient ID</span> <span class="req" aria-hidden="true">*</span></label>
+          <div class="id-row">
+            <input type="text" id="patientId" placeholder="YYYYMMDD-XXXX" inputmode="numeric" maxlength="13"
+                   autocomplete="off" spellcheck="false" required aria-describedby="patientIdError">
+            <label class="reserve"><input type="checkbox" id="reserveId"> <span data-i18n="reserveId">Reserve ID</span></label>
+            <button type="button" class="primary" id="ttaSubmit" disabled data-i18n="submit">Submit</button>
+          </div>
+          <div class="field-error" id="patientIdError" hidden></div>
+        </div>
+        <div class="tta-foot">
+          <span class="tta-status" id="ttaStatus" role="status"></span>
+        </div>
+      </div>
+    </section>
+    <!-- Starts over with an empty checklist (an unsubmitted one goes to "Unfinished cases"). Under the report,
+         as on the AI page; final page only. -->
+    <div class="next-case" id="nextCase" hidden>
+      <button type="button" class="secondary" id="newCase" data-i18n="newCase">New case</button>
+    </div>
+    <div class="guide-side">
+    <section class="card guide-result" aria-live="polite">
+      <div class="guide-verdict" id="guideVerdict">
+        <div>
+          <div class="gv-label" id="guideLabel"></div>
+          <div class="gv-sub" id="guideSub"></div>
+        </div>
+        <!-- ⓘ: which criteria are fulfilled, in the same window as the model details. -->
+        <button type="button" class="info-btn" id="guideInfo" title="Criteria fulfilled"
+                aria-label="Show which TTA criteria are fulfilled" data-i18n-attr="title:criteriaMet; aria-label:criteriaMetAria">i</button>
+      </div>
+    </section>
+    </div>
+  </div>
+</main>
+<!-- Checklists left without a submitted report ("New case" before "Submit"). Click one to finish it. -->
+<aside class="pending" id="pending" aria-labelledby="pendingHead" hidden>
+  <h2 id="pendingHead"><span data-i18n="unfinished">Unfinished cases</span> <span class="n" id="pendingCount">0</span></h2>
+  <div class="list-wrap">
+    <!-- Arrows shown when cases are hidden above / below; click to scroll that way. -->
+    <button type="button" class="scroll-cases up" id="lessCases" hidden aria-label="Scroll up to earlier unfinished cases"
+            data-i18n-attr="aria-label:scrollUp">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+    </button>
+    <ul id="pendingList"></ul>
+    <button type="button" class="scroll-cases down" id="moreCases" hidden aria-label="Scroll down to more unfinished cases"
+            data-i18n-attr="aria-label:scrollDown">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+    </button>
+  </div>
+</aside>
+</div>
+
+<footer>
+  <div class="brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div class="dept">
+      <span class="group" data-i18n="group">Data-driven trauma science</span>
+      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Details window, opened from the ⓘ on the result (which criteria are fulfilled). -->
+<dialog class="model-info" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="dlg-head">
+    <h2 id="infoTitle"></h2>
+    <button type="button" class="dlg-close" id="infoClose" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="dlg-body" id="infoBody"></div>
+</dialog>
+
+<script>
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+
+/* ---------- Language (English / Swedish) ----------
+   Every interface text is in STR below, once per language. Static text in the HTML is marked with
+   data-i18n="key" (the element's text) or data-i18n-attr="attribute:key; …" (placeholder, aria-label,
+   title). Entries that contain numbers or names are functions. Texts in CONFIG and GUIDELINES can be
+   { en: "…", sv: "…" }. The choice is stored in localStorage ("site-lang") and shared with the start
+   page; the first visit follows the browser's language. */
+const LANG_KEY = "site-lang";
+let lang = (() => {
+  try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
+  return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+})();
+const STR = {
+  en: {
+    language: "Language",
+    title: "Trauma Triage",
+    back: "← Home",
+    intro: "Support for trauma team activation, using an AI model or the national guidelines.",
+    gTitle: "Guideline-based Triage",
+    gIntro: "Trauma team activation according to the national criteria.",
+    geriNote: "There are no geriatric trauma team activation criteria in Sweden.",
+    triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
+    caseDescription: "Case description",
+    casePlaceholder: "e.g. 34-year-old male, motorcycle collision, GCS 9, systolic BP 85 mmHg…",
+    chars: n => `${n} characters`,
+    clear: "Clear", chooseModel: "Choose model", models: "Models",
+    predict: "Predict", predicting: "Predicting", predictKey: k => `Predict (${k} Enter)`,
+    thresholdSentence: t => `Threshold ${t}.`, thresholdLabel: t => `threshold ${t}`,
+    modelDetails: "Model details", detailsAbout: name => `Details about ${name}`,
+    infoHint: "Press I for model details.", close: "Close",
+    probHead: "Predicted probability of outcome",
+    predictFailed: "Prediction failed", serverError: s => `Server returned ${s}`,
+    confBorder: "Borderline: close to the decision threshold",
+    confModerate: "Moderate confidence", confHigh: "High confidence",
+    disclaimer: "Research prototype. Not for clinical decision-making.",
+    report: "Report", ttaHeading: "Trauma team activation",
+    tta1: "TTA level 1", tta2: "TTA level 2", ttaNone: "No TTA",
+    patientId: "Patient ID", reserveId: "Reserve ID", idPlaceholder: "YYYYMMDD-XXXX",
+    submit: "Submit", submitting: "Submitting", newCase: "New case",
+    errReserve: "Enter the reserve ID.", errFormat: "Use the format YYYYMMDD-XXXX.",
+    errDate: "The date part (YYYYMMDD) is not a valid date.",
+    submitted: "✓ Decision submitted", submitFailed: m => `Could not submit (${m}). Please try again.`,
+    unfinished: "Unfinished cases",
+    scrollUp: "Scroll up to earlier unfinished cases", scrollDown: "Scroll down to more unfinished cases",
+    reserveSuffix: " (reserve ID)", noPatientId: "No patient ID yet",
+    discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
+    confirmReplace: "Replace the text you have typed with this unfinished case?",
+    confirmDiscard: "Discard this case? Its decision will not be submitted.",
+    patientAge: "Patient age", geriatric: "Geriatric (≥65 years)", adult: "Adult", child: "Child (<15 years)",
+    criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
+    lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
+    noneFulfilled: "No criteria fulfilled",
+    noneObs: "No cautions fulfilled",
+    refTitle: "Reference",
+    stepBack: "← Back",
+    stepNext: "Next →",
+    stepOf: (n, m) => `${n} of ${m}`,
+    obsNote: "If no criteria are fulfilled but one or more of these apply, contact the doctor on call " +
+             "to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
+    // Count for one card; k: the card's kind (phys / anat / mech).
+    cardCrit: (k, n) => `${n} ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
+                        `criteri${n === 1 ? "on" : "a"} fulfilled`,
+    guideSub: (n1, n2, nObs) => {
+      // Just the number of criteria fulfilled; the level is in the label above. Cautions never change the result box.
+      const n = n1 + n2;
+      return n ? `${n} criteri${n === 1 ? "on" : "a"} fulfilled`
+           : "No criteria fulfilled";
+    },
+    guideTitle: level => `Guidelines: ${level}`,
+    infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
+    explainL1: "At least one Level 1 criterion is fulfilled, so the guidelines give TTA level 1.",
+    explainL2: "No Level 1 criterion is fulfilled but at least one Level 2 criterion is, so the guidelines give TTA level 2.",
+    explainObs: "No criteria are fulfilled, so the guidelines give No TTA. Because one or more cautions apply, the doctor " +
+                "on call should be contacted to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
+    explainNone: "All groups were checked and no criteria are fulfilled, so the guidelines give No TTA.",
+    guidePending: "Checklist not finished",
+    guidePendingSub: "Tick a criterion, or No criteria fulfilled, to go on",
+    explainPending: "The checklist is not finished yet. In each group shown, tick the criteria that apply, " +
+                    "or No criteria fulfilled to go on to the next group.",
+    group: "Data-driven trauma science",
+    dept: "Department of Clinical Science, Intervention and Technology",
+  },
+  sv: {
+    language: "Språk",
+    title: "Traumatriage",
+    back: "← Startsida",
+    intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
+    gTitle: "Riktlinjebaserad triage",
+    gIntro: "Traumalarm enligt de nationella traumalarmskriterierna.",
+    geriNote: "Det finns inga geriatriska traumalarmskriterier i Sverige.",
+    triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
+    caseDescription: "Fallbeskrivning",
+    casePlaceholder: "t.ex. 34-årig man, MC-olycka, GCS 9, systoliskt BT 85 mmHg…",
+    chars: n => `${n} tecken`,
+    clear: "Rensa", chooseModel: "Välj modell", models: "Modeller",
+    predict: "Prediktera", predicting: "Predikterar", predictKey: k => `Prediktera (${k} Enter)`,
+    thresholdSentence: t => `Tröskel ${t}.`, thresholdLabel: t => `tröskel ${t}`,
+    modelDetails: "Modellinformation", detailsAbout: name => `Information om ${name}`,
+    infoHint: "Tryck I för modellinformation.", close: "Stäng",
+    probHead: "Predikterad sannolikhet för utfall",
+    predictFailed: "Prediktionen misslyckades", serverError: s => `Servern svarade ${s}`,
+    confBorder: "Gränsfall: nära beslutströskeln",
+    confModerate: "Måttlig säkerhet", confHigh: "Hög säkerhet",
+    disclaimer: "Forskningsprototyp. Inte avsedd för kliniska beslut.",
+    report: "Rapportera", ttaHeading: "Traumalarm",
+    tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm",
+    patientId: "Patient-ID", reserveId: "Reservnummer", idPlaceholder: "ÅÅÅÅMMDD-XXXX",
+    submit: "Skicka", submitting: "Skickar", newCase: "Nytt fall",
+    errReserve: "Ange reservnumret.", errFormat: "Använd formatet ÅÅÅÅMMDD-XXXX.",
+    errDate: "Datumdelen (ÅÅÅÅMMDD) är inte ett giltigt datum.",
+    submitted: "✓ Beslutet har skickats", submitFailed: m => `Kunde inte skicka (${m}). Försök igen.`,
+    unfinished: "Ofärdiga fall",
+    scrollUp: "Bläddra upp till tidigare ofärdiga fall", scrollDown: "Bläddra ner till fler ofärdiga fall",
+    reserveSuffix: " (reservnummer)", noPatientId: "Inget patient-ID ännu",
+    discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
+    confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
+    confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
+    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65 år)", adult: "Vuxen", child: "Barn (<15 år)",
+    criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
+    lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
+    noneFulfilled: "Inga kriterier uppfyllda",
+    noneObs: "Inga observandum uppfyllda",
+    refTitle: "Referens",
+    stepBack: "← Tillbaka",
+    stepNext: "Nästa →",
+    stepOf: (n, m) => `${n} av ${m}`,
+    obsNote: "Om inga kriterier för traumalarm är uppfyllda, men ett eller flera observandum föreligger, ska detta " +
+             "föranleda kontakt med jourhavande läkare för att prioritera handläggning av patient, anpassa behov av " +
+             "larm eller korrigera larmnivå.",
+    cardCrit: (k, n) => `${n} ` + ({
+      phys: n === 1 ? "fysiologiskt kriterium uppfyllt" : "fysiologiska kriterier uppfyllda",
+      anat: n === 1 ? "anatomiskt kriterium uppfyllt" : "anatomiska kriterier uppfyllda",
+      mech: n === 1 ? "kriterium för skademekanism uppfyllt" : "kriterier för skademekanism uppfyllda",
+    }[k] || (n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda")),
+    guideSub: (n1, n2, nObs) => {
+      const n = n1 + n2;
+      return n ? `${n} ${n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda"}`
+           : "Inga kriterier uppfyllda";
+    },
+    guideTitle: level => `Riktlinjer: ${level}`,
+    infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
+    explainL1: "Minst ett kriterium för nivå 1 är uppfyllt, så riktlinjerna ger traumalarm nivå 1.",
+    explainL2: "Inget kriterium för nivå 1 är uppfyllt men minst ett för nivå 2, så riktlinjerna ger traumalarm nivå 2.",
+    explainObs: "Inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm. Eftersom ett eller flera observandum " +
+                "föreligger bör jourhavande läkare kontaktas för att prioritera handläggning av patienten, anpassa behov " +
+                "av larm eller korrigera larmnivå.",
+    explainNone: "Alla grupper är genomgångna och inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm.",
+    guidePending: "Checklistan är inte klar",
+    guidePendingSub: "Kryssa ett kriterium, eller Inga kriterier uppfyllda, för att gå vidare",
+    explainPending: "Checklistan är inte klar än. Kryssa i de kriterier som gäller i varje grupp som visas, " +
+                    "eller Inga kriterier uppfyllda för att gå vidare till nästa grupp.",
+    group: "Datadriven traumaforskning",
+    dept: "Institutionen för klinisk vetenskap, intervention och teknik",
+  },
+};
+function t(key, ...args) {
+  const v = STR[lang][key] ?? STR.en[key];
+  return typeof v === "function" ? v(...args) : (v ?? key);
+}
+// Numbers in the local style (Swedish uses a decimal comma): num(0.5) → "0.5" / "0,5"; pct(0.123) → "12.3 %".
+const num = x => x.toLocaleString(lang === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 3 });
+const pct = p => (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB",
+  { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+// A text from CONFIG / GUIDELINES: { en, sv } in the current language, or a plain string as it is.
+const L = v => (v && typeof v === "object") ? (v[lang] ?? v.en) : v;
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el =>
+    el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, t(key));
+    }));
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+applyStaticText();
+
+/* ---------- Details window (criteria fulfilled) ---------- */
+const infoDialog = $("infoDialog");
+let infoOpener = null;   // element to give focus back to when the window closes
+/* Opens the details window with a title and content (used for model details and guideline results). */
+function openInfoWindow(title, content, opener) {
+  $("infoTitle").textContent = title;
+  $("infoBody").replaceChildren(content);
+  infoOpener = opener;
+  infoDialog.showModal();
+  $("infoBody").scrollTop = 0;
+}
+$("infoClose").addEventListener("click", () => infoDialog.close());
+// Clicking the dimmed area outside the window closes it, but only when the press and the release
+// are both outside: selecting text inside and letting go elsewhere must not close the window.
+const outsideInfo = e => {
+  const r = infoDialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let infoPressOutside = false;
+infoDialog.addEventListener("pointerdown", e => { infoPressOutside = outsideInfo(e); });
+infoDialog.addEventListener("click", e => {
+  if (infoPressOutside && outsideInfo(e)) infoDialog.close();
+  infoPressOutside = false;
+});
+infoDialog.addEventListener("close", () => { if (infoOpener) infoOpener.focus(); });
+
+/* ---------- Report (final page) ----------
+   Same as the AI page's report: TTA level 1 / 2 / No TTA, patient ID (YYYYMMDD-XXXX, or any text with
+   "Reserve ID"), Submit. The level is pre-selected from the checklist and follows it until the user picks
+   a level themselves. Demo: submitting only pretends to save (set REPORT.demo to false for the backend). */
+const REPORT = { demo: true, endpoint: "/decision" };
+const ttaButtons = [...document.querySelectorAll(".tta-btn")];
+const ttaSubmit = $("ttaSubmit"), ttaStatus = $("ttaStatus"), patientId = $("patientId"), reserveId = $("reserveId");
+let ttaDecision = null, ttaAuto = true, reportDone = false;
+function patientIdProblem(v) {
+  if (reserveId.checked) return v.trim() ? "" : t("errReserve");
+  const m = /^(\d{4})(\d{2})(\d{2})-\d{4}$/.exec(v);
+  if (!m) return t("errFormat");
+  const y = +m[1], mo = +m[2];
+  let d = +m[3]; if (d > 60) d -= 60;   // coordination numbers: day + 60
+  const date = new Date(y, mo - 1, d);
+  const real = date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
+  if (!real || y < 1890 || date > new Date()) return t("errDate");
+  return "";
+}
+function showIdError(msg) {
+  $("patientIdError").textContent = msg;
+  $("patientIdError").hidden = !msg;
+  patientId.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+function updateTTASubmit() {
+  ttaSubmit.disabled = ttaDecision === null || patientIdProblem(patientId.value) !== "";
+}
+patientId.addEventListener("input", e => {
+  if (!reserveId.checked) {   // digits only, hyphen added after the 8 date digits
+    const digits = patientId.value.replace(/\D/g, "").slice(0, 12);
+    const deleting = (e.inputType || "").startsWith("delete");
+    const withHyphen = deleting ? digits.length > 8 : digits.length >= 8;
+    patientId.value = withHyphen ? digits.slice(0, 8) + "-" + digits.slice(8) : digits;
+  }
+  const problem = patientIdProblem(patientId.value);
+  if (!problem || patientId.value.length === 13) showIdError(problem);
+  updateTTASubmit();
+  syncCurrentCase();
+});
+function applyIdMode() {
+  const reserve = reserveId.checked;
+  patientId.placeholder = t(reserve ? "reserveId" : "idPlaceholder");
+  patientId.inputMode = reserve ? "text" : "numeric";
+  if (reserve) patientId.removeAttribute("maxlength"); else patientId.maxLength = 13;
+}
+reserveId.addEventListener("change", () => {
+  applyIdMode();
+  showIdError("");
+  patientId.dispatchEvent(new Event("input"));
+  if (!reserveId.checked && patientId.value) showIdError(patientIdProblem(patientId.value));
+  patientId.focus();
+});
+patientId.addEventListener("blur", () => {
+  if (patientId.value && !patientId.readOnly) showIdError(patientIdProblem(patientId.value));
+});
+let ttaStatusState = null;   // null, "ok" or { error }
+function paintTTAStatus() {
+  const s = ttaStatusState;
+  ttaStatus.className = "tta-status" + (s === "ok" ? " ok" : s ? " err" : "");
+  ttaStatus.textContent = s === "ok" ? t("submitted") : s ? t("submitFailed", s.error) : "";
+}
+function setTTA(level, auto = false) {
+  ttaDecision = level;
+  if (!auto) ttaAuto = false;   // the user's own choice: stop following the checklist
+  ttaButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.level === level));
+  ttaStatusState = null; paintTTAStatus();
+  updateTTASubmit();
+  syncCurrentCase();
+}
+// Pre-selects the checklist's level (called whenever the result changes).
+function syncReportLevel() {
+  if (!ttaAuto || reportDone) return;
+  const lv = { lvl1: "1", lvl2: "2", none: "none" }[guideLevel()] ?? null;
+  if (lv !== ttaDecision) setTTA(lv, true);
+}
+function setTTAOpen(open) {
+  $("ttaBody").hidden = !open;
+  $("ttaToggle").setAttribute("aria-expanded", open);
+}
+$("ttaToggle").addEventListener("click", () => setTTAOpen($("ttaBody").hidden));
+ttaButtons.forEach(b => b.addEventListener("click", () =>
+  setTTA(b.dataset.level === ttaDecision ? null : b.dataset.level)));
+patientId.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !ttaSubmit.disabled && !ttaSubmit.hidden) { e.preventDefault(); ttaSubmit.click(); }
+});
+async function saveDecision(record) {
+  if (REPORT.demo) { await new Promise(r => setTimeout(r, 500)); return; }   // demo: pretend to save
+  const res = await fetch(REPORT.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  });
+  if (!res.ok) throw new Error(t("serverError", res.status));
+}
+ttaSubmit.addEventListener("click", async () => {
+  const id = patientId.value.trim();
+  if (!ttaDecision || patientIdProblem(id)) return;
+  ttaButtons.forEach(b => b.disabled = true);
+  patientId.readOnly = true; reserveId.disabled = true; ttaSubmit.disabled = true; $("newCase").disabled = true;
+  ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
+  try {
+    await saveDecision({
+      source: "guidelines", ageGroup, guidelineResult: guideLevel(),
+      criteria: { level1: tickedTexts("1"), level2: tickedTexts("2"), cautions: tickedTexts("obs") },
+      patientId: id, patientIdType: reserveId.checked ? "reserve" : "personnummer",
+      decision: ttaDecision, submittedAt: new Date().toISOString(),
+    });
+    reportDone = true;
+    ttaSubmit.hidden = true;
+    $("newCase").className = "primary"; $("newCase").disabled = false;
+    pending = pending.filter(c => c.key !== caseKey); currentKey = null; savePending();   // finished
+    ttaStatusState = "ok"; paintTTAStatus();
+  } catch (err) {
+    ttaButtons.forEach(b => b.disabled = false);   // failed: let the user try again
+    patientId.readOnly = false; reserveId.disabled = false; $("newCase").disabled = false;
+    ttaSubmit.disabled = false; ttaSubmit.textContent = t("submit");
+    ttaStatusState = { error: err.message }; paintTTAStatus();
+  }
+});
+// New case: empty checklist from the first page, and a fresh report.
+function resetReport() {
+  setTTAOpen(false);
+  ttaButtons.forEach(b => b.disabled = false);
+  patientId.value = ""; patientId.readOnly = false; showIdError("");
+  reserveId.checked = false; reserveId.disabled = false; applyIdMode();
+  ttaSubmit.hidden = false; ttaSubmit.textContent = t("submit");
+  $("newCase").className = "secondary"; $("newCase").disabled = false;
+  reportDone = false; ttaAuto = true;
+  setTTA(null, true);
+}
+$("newCase").addEventListener("click", () => { if (!submitting()) { parkCurrentCase(); clearCase(); } });
+applyIdMode();
+
+/* ---------- Unfinished cases ----------
+   As on the AI page, with its own list. A checklist with something ticked but no submitted report is
+   "parked" when the user leaves it (New case, opening another unfinished case, or leaving the page).
+   Parked cases are listed in the left column and reopen exactly as they were: age group, ticks, page,
+   report level and patient ID. Kept in sessionStorage: they survive a reload, not closing the tab. */
+const PENDING_KEY = "guideline-triage-unfinished";
+let pending = [];
+try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY)) || []; } catch { pending = []; }
+let caseKey = null, caseCreated = null, currentKey = null, restoring = false;
+function savePending() {
+  try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch { /* storage full or blocked */ }
+  renderPending();
+}
+const guideInputs = () => [...$("guideCards").querySelectorAll("input")];
+const submitting = () => !!ttaSubmit.querySelector(".spinner");
+const unfinishedOnScreen = () => !reportDone && guideInputs().some(b => b.checked);
+function entryNow() {
+  if (!caseKey) { caseKey = "g" + Date.now() + Math.random().toString(36).slice(2, 6); caseCreated = Date.now(); }
+  return { key: caseKey, createdAt: caseCreated, ageGroup, ticks: guideInputs().map(b => b.checked),
+           step: currentStep, result: guideLevel(), decision: ttaDecision, auto: ttaAuto,
+           patientId: patientId.value, reserveId: reserveId.checked };
+}
+// keepOnScreen: save a copy but leave the case open (used when the page is being left).
+function parkCurrentCase(keepOnScreen = false) {
+  if (unfinishedOnScreen()) {
+    const entry = entryNow();
+    const i = pending.findIndex(c => c.key === entry.key);
+    if (i >= 0) pending[i] = entry; else pending.unshift(entry);   // new: most recent first
+  }
+  if (!keepOnScreen) { caseKey = null; currentKey = null; }
+  savePending();
+}
+// Keep the highlighted (reopened) case up to date while it is being changed.
+function syncCurrentCase() {
+  if (restoring || !currentKey || currentKey !== caseKey || !unfinishedOnScreen()) return;
+  const i = pending.findIndex(c => c.key === currentKey);
+  if (i >= 0) { pending[i] = entryNow(); savePending(); }
+}
+// Empty checklist from the first page, fresh report.
+function clearCase() {
+  guideInputs().forEach(b => { b.checked = false; });
+  resetReport();
+  currentStep = 0; revisited = false; caseKey = null; currentKey = null;
+  updateGuideResult();
+  renderPending();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openPending(key) {
+  if (submitting() || key === currentKey) return;
+  const c = pending.find(x => x.key === key);
+  if (!c) return;
+  parkCurrentCase();
+  restoring = true;
+  setAgeGroup(c.ageGroup || "adult");
+  guideInputs().forEach((b, i) => { b.checked = !!c.ticks[i]; });
+  currentStep = c.step || 0; revisited = false;
+  resetReport();
+  setTTA(c.decision ?? null, c.auto !== false);
+  reserveId.checked = !!c.reserveId; applyIdMode();   // before the ID, so it is formatted the right way
+  patientId.value = c.patientId || "";
+  patientId.dispatchEvent(new Event("input"));
+  caseKey = c.key; caseCreated = c.createdAt; currentKey = key;
+  restoring = false;
+  updateGuideResult();
+  setTTAOpen(true);
+  renderPending();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function discardPending(key) {
+  if (!confirm(t("confirmDiscard"))) return;
+  pending = pending.filter(x => x.key !== key);
+  if (key === currentKey) clearCase();   // it was on screen
+  savePending();
+}
+const ttaName = d => t({ "1": "tta1", "2": "tta2", "none": "ttaNone" }[d]);
+const ageName = a => t({ geri: "geriatric", adult: "adult", child: "child" }[a] || "adult");
+function renderPending() {
+  const list = $("pendingList");
+  list.replaceChildren();
+  $("pendingCount").textContent = pending.length;
+  $("pending").hidden = pending.length === 0;
+  for (const c of pending) {
+    const li = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button"; open.className = "pending-item";
+    if (c.key === currentKey) { open.classList.add("current"); open.setAttribute("aria-current", "true"); }
+    const id = document.createElement("span");
+    id.className = "pi-id" + (c.patientId ? "" : " none");
+    id.textContent = c.patientId ? c.patientId + (c.reserveId ? t("reserveSuffix") : "") : t("noPatientId");
+    const text = document.createElement("span");   // the checklist's result so far
+    text.className = "pi-text"; text.textContent = t(GUIDE_LABELS[c.result] || "guidePending");
+    const meta = document.createElement("span");
+    meta.className = "pi-meta";
+    const time = new Date(c.createdAt).toLocaleTimeString(lang === "sv" ? "sv-SE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+    meta.textContent = [time, ageName(c.ageGroup), c.decision ? ttaName(c.decision) : null].filter(Boolean).join(" · ");
+    open.append(id, text, meta);
+    open.addEventListener("click", () => openPending(c.key));
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "pi-remove"; remove.textContent = "×";
+    remove.setAttribute("aria-label", t("discardCase", c.patientId || t("withoutId")));
+    remove.title = t("discard");
+    remove.addEventListener("click", () => discardPending(c.key));
+    li.append(open, remove);
+    list.append(li);
+  }
+  updateMoreCases();
+}
+// Fade and arrows while cases are hidden above / below the visible part of the list.
+function updateMoreCases() {
+  const ul = $("pendingList");
+  const above = ul.scrollTop > 2, more = ul.scrollHeight - ul.scrollTop - ul.clientHeight > 2;
+  ul.classList.toggle("has-above", above);
+  ul.classList.toggle("has-more", more);
+  $("lessCases").hidden = !above;
+  $("moreCases").hidden = !more;
+}
+$("pendingList").addEventListener("scroll", updateMoreCases);
+new ResizeObserver(updateMoreCases).observe($("pendingList"));
+const scrollCases = dir => { const ul = $("pendingList"); ul.scrollBy({ top: dir * ul.clientHeight * 0.8, behavior: "smooth" }); };
+$("moreCases").addEventListener("click", () => scrollCases(1));
+$("lessCases").addEventListener("click", () => scrollCases(-1));
+window.addEventListener("pagehide", () => parkCurrentCase(true));
+window.addEventListener("pageshow", e => {
+  if (e.persisted && unfinishedOnScreen() && caseKey) { currentKey = caseKey; renderPending(); }
+});
+
+/* ---------- Guidelines tab ----------
+   Swedish national trauma team activation criteria ("Nationella traumalarmskriterier, uppdatering 2024",
+   Säker Traumavård / Löf; guidelines.pdf, page 5). Swedish texts are the poster's wording; English texts
+   are translations. Edit the lists here to change the checklist. Each item is { en, sv } plus optionally
+   child: true (children <15 years, shown only in Child mode), adult: true (hidden in Child mode, where a
+   children's version replaces it) or hint: { en, sv } (small explanatory line under it).
+   Any Level 1 criterion → TTA level 1; otherwise any Level 2 criterion → TTA level 2; otherwise No TTA.
+   Observandum items never trigger an alarm; they only prompt contact with the doctor on call. */
+const GUIDELINES = {
+  source: "Säker Traumavård. Nationella traumalarmskriterier. Löf regionernas ömsesidiga försäkringsbolag; 2024.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys",
+      none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Respiratory rate <10 or >29", sv: "AF <10 eller >29", adult: true },
+      { en: "Respiratory distress", sv: "Andningspåverkan", child: true },
+      { en: "Systolic blood pressure <90 or no palpable radial pulse", sv: "BT <90 eller ej palpabel radialispuls", adult: true },
+      { en: "Capillary refill >2 s", sv: "Kapillär återfyllnad >2 s", child: true },
+      { en: "Heart rate, age 0–1 year <90 or >190", sv: "Puls, 0–1 år: <90 eller >190", child: true },
+      { en: "Heart rate, age 1–5 years <70 or >160", sv: "Puls, 1–5 år: <70 eller >160", child: true },
+      { en: "Reaction Level Scale (RLS) ≥3 or Glasgow Coma Scale ≤13", sv: "RLS ≥3 eller GCS ≤13" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat",
+      none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the neck, head, torso or extremities above elbow or knee",
+        sv: "Penetrerande våld mot hals, huvud, bål, extremiteter ovan armbåge/knä" },
+      { en: "Open skull injury or impression fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face or neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Unstable or deformed chest wall", sv: "Instabil/deformerad bröstkorg" },
+      { en: "Severe pelvic pain or suspected pelvic fracture", sv: "Svår smärta i bäckenet/misstänkt bäckenfraktur" },
+      { en: "Suspected spinal cord injury", sv: "Misstänkt ryggmärgsskada" },
+      { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
+      { en: "Amputation above hand or foot", sv: "Amputation ovan hand/fot" },
+      { en: "Major external hemorrhage", sv: "Stor yttre blödning" },
+      { en: "Burn ≥18% or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada" },
+    ] },
+  ],
+  level2: [
+    { group: { en: "Mechanism of injury", sv: "Skademekanism" }, kind: "mech",
+      none: { en: "No mechanism of injury criteria fulfilled", sv: "Inga kriterier för skademekanism uppfyllda" }, items: [
+      { en: "Car accident >50 km/h without seatbelt", sv: "Bilolycka >50 km/h utan bilbälte" },
+      { en: "Ejected from vehicle", sv: "Utkastad ur fordon" },
+      { en: "Trapped, with extrication time >20 minutes", sv: "Fastklämd med losstagningstid >20 min" },
+      { en: "Motorcycle accident (or equivalent) >35 km/h", sv: "MC-olycka (eller motsvarande) >35 km/h", adult: true },
+      { en: "Hit or run over by a motor vehicle", sv: "Påkörd/överkörd av motorfordon", child: true },
+      { en: "Fall >5 meters", sv: "Fall >5 m", adult: true },
+      { en: "Fall >3 meters", sv: "Fall >3 m", child: true },
+      { en: "Unprotected person exposed to high-energy trauma, with risk of severe injury despite stable vital signs",
+        sv: "Oskyddad person som utsatts för högenergetiskt våld, med risk för svåra skador trots stabila vitalparametrar",
+        hint: {
+          en: "E.g. thrown from a galloping horse; kicked or trampled by a horse (abdomen, chest, head, pelvis); " +
+              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed collision on " +
+              "a ski slope; jet ski or water ski accident; snowmobile or ATV accident.",
+          sv: "T.ex. avkastad av häst i galopp; sparkad/trampad av häst i buk/thorax/huvud/bäcken; " +
+              "skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål; " +
+              "kollisionsolycka i hög fart (över 35 km/h) i skidbacke; olycka med vattenskoter eller vattenskidor; " +
+              "olycka med snöskoter/fyrhjuling." } },
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" },
+      none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+};
+// Level 1 and Level 2 cards are wrapped in a group that gives each card a coloured left edge (no heading:
+// the result box at the bottom is the only place that names the TTA level). Observandum cards go directly
+// in the panel.
+// Checklist in pages (steps): 0 Level 1 (Physiological and Anatomical cards), 1 Level 2 (Mechanism of injury),
+// 2 Cautions. A page is shown only once "No criteria fulfilled" is ticked on every card before it (updateSteps).
+let stepNo = 0;
+function buildCriteria(groups, level) {
+  let target = $("guideCards");
+  if (level === "1" || level === "2") {
+    target = document.createElement("div");
+    target.className = "level-group lvl" + level;
+    $("guideCards").append(target);
+  }
+  const cards = [];
+  groups.forEach(({ group, kind, none: noteText, items }) => {
+    const card = document.createElement("section");
+    card.className = "card guide" + (level === "obs" ? " obs" : "");
+    card.dataset.step = stepNo;
+    card.dataset.name = L(group);   // for the per-card result box
+    card.dataset.kind = kind || "";   // e.g. "phys": "1 physiological criterion fulfilled"
+    card.dataset.note = noteText ? L(noteText) : "";   // reminder note beside the card (updateNotes)
+    const fs = document.createElement("fieldset");
+    fs.className = "criteria lvl" + level;
+    const legend = document.createElement("legend");
+    const tag = document.createElement("span");
+    tag.className = "lvl-tag";
+    tag.textContent = level === "obs" ? t("notAlarm") : t("lvlTag", level);
+    legend.append(L(group));   // no tag on the cards; the tags are shown on the final page
+    fs.append(legend);
+    if (level === "obs") {
+      const note = document.createElement("p");
+      note.className = "crit-note";
+      note.textContent = t("obsNote");
+      fs.append(note);
+    }
+    const ul = document.createElement("ul");
+    items.forEach(item => {
+      const text = L(item);
+      const li = document.createElement("li");
+      if (item.child) li.className = "child";
+      if (item.adult) li.className = "adult";   // replaced by the children's version in Child mode
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox"; box.dataset.level = level;
+      box.dataset.text = text;   // used in the "criteria fulfilled" window
+      box.addEventListener("change", updateGuideResult);
+      const txt = document.createElement("span");
+      txt.textContent = text;
+      if (item.hint) {
+        const h = document.createElement("span");
+        h.className = "crit-hint"; h.textContent = L(item.hint);
+        txt.append(h);
+      }
+      label.append(box, txt);
+      li.append(label);
+      ul.append(li);
+    });
+    fs.append(ul);
+    card.append(fs);
+    target.append(card);
+    cards.push(card);
+  });
+  // One small card under the page's cards (Level 1: Physiological and Anatomical together) to confirm they were
+  // checked and nothing applies. It and the page's criteria exclude each other. It does not change the result.
+  {
+    const noneCard = document.createElement("div");
+    noneCard.className = "card none-card";
+    noneCard.dataset.step = stepNo;
+    const label = document.createElement("label");
+    const none = document.createElement("input");
+    none.type = "checkbox"; none.className = "none-box";
+    none.dataset.step = stepNo;
+    none.setAttribute("aria-label", `${groups.map(g => L(g.group)).join(", ")}: ${t("noneFulfilled")}`);
+    const txt = document.createElement("span");
+    txt.textContent = level === "obs" ? t("noneObs") : t("noneFulfilled");
+    label.append(none, txt);
+    noneCard.append(label);
+    target.append(noneCard);
+    const boxes = cards.flatMap(c => [...c.querySelectorAll("input")]);
+    none.addEventListener("change", () => {
+      revisited = false;   // answered just now: no reminder note
+      if (none.checked) boxes.forEach(b => { b.checked = false; });
+      updateGuideResult();
+      // Every card on this page answered "No criteria fulfilled": on to the next page, after a short pause
+      // so the tick is seen first (unless something changed meanwhile).
+      const page = +none.dataset.step;
+      if (none.checked && page < stepNo - 1 && pageDone(page))
+        setTimeout(() => { if (currentStep === page && pageDone(page)) showStep(page + 1, 1); }, 150);
+    });
+    // Ticking a criterion unticks "No criteria fulfilled"; recompute, since that hides the later steps.
+    boxes.forEach(b => b.addEventListener("change", () => {
+      if (b.checked && none.checked) { none.checked = false; updateGuideResult(); }
+    }));
+  }
+  stepNo++;   // one page per level
+}
+// Builds all cards in the current language, keeping which boxes were ticked (same order every time).
+function buildGuidelines() {
+  const ticked = [...$("guideCards").querySelectorAll("input")].map(b => b.checked);
+  homeGuideResult();   // take the result box out of the stack before the stack is rebuilt
+  $("guideCards").replaceChildren();
+  stepNo = 0;
+  buildCriteria(GUIDELINES.level1, "1");
+  buildCriteria(GUIDELINES.level2, "2");
+  buildCriteria(GUIDELINES.observandum, "obs");
+  // Last page, after Cautions: the final decision. This empty marker stands for the page; the result box is placed
+  // just before it, and the Reference card (#guideRef, under Back / Next) is shown with it.
+  // Reached from Cautions with "No cautions fulfilled" or Next.
+  const fin = document.createElement("div");
+  fin.className = "card guide-summary"; fin.dataset.step = stepNo++;
+  $("guideCards").append(fin);
+  // Floating holder beside the cards on wide screens (see .level-stack); the result box is moved into it.
+  const stack = document.createElement("div");
+  stack.className = "level-stack";
+  const inner = document.createElement("div");
+  inner.className = "level-stack-inner";
+  stack.append(inner);
+  // Small reminder notes, one beside each card, e.g. "No physiological criteria fulfilled" (they repeat the
+  // ticked box, so screen readers skip them). In their own layer, so each can sit level with its card.
+  const layer = document.createElement("div");
+  layer.className = "note-layer"; layer.setAttribute("aria-hidden", "true");
+  $("guideCards").querySelectorAll(".card.guide").forEach((card, i) => {
+    if (!card.dataset.note) return;
+    card.dataset.cid = i;
+    const note = document.createElement("div");
+    note.className = "none-note"; note.dataset.cid = i;
+    note.textContent = "✓ " + card.dataset.note;
+    note.hidden = true;
+    layer.append(note);
+  });
+  $("guideCards").append(layer);
+  $("guideCards").append(stack);
+  placeGuideResultBox();
+  $("guideCards").querySelectorAll("input").forEach((b, i) => { b.checked = !!ticked[i]; });
+  updateGuideResult();
+}
+// Shows the note when you come back (Back / Next) to a page already answered "No criteria fulfilled", as a reminder
+// of that answer; not when the box is ticked (you see it ticked). Notes for other pages are left out: reaching a
+// later page already means nothing was fulfilled there. revisited: the page on screen was answered on arrival.
+let revisited = false;
+function updateNotes() {
+  $("guideCards").querySelectorAll(".none-note").forEach(note => {
+    const card = $("guideCards").querySelector(`.card.guide[data-cid="${note.dataset.cid}"]`);
+    const box = $("guideCards").querySelector(`.none-box[data-step="${card.dataset.step}"]`);
+    // A card keeps its note while it has nothing ticked and the page is still answered: either "No criteria
+    // fulfilled", or a criterion on another card of the page (e.g. Physiological stays "none" when an
+    // anatomical criterion is ticked).
+    const pageTicked = !!$("guideCards").querySelector(`.card.guide[data-step="${card.dataset.step}"] input:checked`);
+    note.hidden = !(revisited && +card.dataset.step === currentStep && !card.querySelector("input:checked")
+                    && ((box && box.checked) || pageTicked));
+    if (!note.hidden) note.style.top = (card.getBoundingClientRect().top - $("guideCards").getBoundingClientRect().top) + "px";
+  });
+}
+// Wide screens: the floating result starts level with the card holding the ticked criteria that give the result
+// (e.g. Anatomical), otherwise with the top of the page. If two cards on the page have such criteria (Physiological
+// and Anatomical), each gets its own box beside it, giving the level and that card's count; the main box (with ⓘ)
+// is by the first card and stops before the second card's box.
+function alignStack() {
+  const stack = document.querySelector(".level-stack"), area = $("guideCards");
+  if (!stack) return;
+  stack.querySelectorAll(".card-result").forEach(el => el.remove());
+  stack.style.top = stack.style.bottom = "";
+  // Reminder notes on screen: the result (if any) goes below them.
+  const notes = [...area.querySelectorAll(".note-layer .none-note")].filter(el => !el.hidden);
+  if (notes.length) stack.style.top = Math.max(...notes.map(el => el.offsetTop + el.offsetHeight)) + 12 + "px";
+  const level = guideLevel();
+  if (level !== "lvl1" && level !== "lvl2") return;
+  const lv = level.slice(3);
+  const count = c => c.querySelectorAll(`input[data-level="${lv}"]:checked`).length;
+  const cards = [...area.querySelectorAll(".card.guide")].filter(c => !c.hidden && count(c));
+  if (!cards.length) return;
+  const areaTop = area.getBoundingClientRect().top;
+  const topOf = c => c.getBoundingClientRect().top - areaTop;
+  stack.style.top = topOf(cards[0]) + "px";
+  // A note further down (beside a card with nothing ticked): the result stops above it.
+  const below = notes.map(el => el.offsetTop).filter(y => y > topOf(cards[0]));
+  if (below.length) stack.style.bottom = (area.offsetHeight - Math.min(...below) + 12) + "px";
+  // Criteria from one card: name the kind, e.g. "1 anatomical criterion fulfilled" (any screen width).
+  if (cards.length === 1) { $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0])); return; }
+  if (!matchMedia("(min-width: 1320px)").matches) return;   // narrow, two cards: one box with the total
+  $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0]));
+  stack.style.bottom = (area.offsetHeight - topOf(cards[1]) + 12) + "px";
+  cards.slice(1).forEach(c => {
+    const box = document.createElement("div");
+    box.className = "card-result";
+    box.innerHTML = `<div class="guide-verdict ${level}"><div><div class="gv-label"></div><div class="gv-sub"></div></div>` +
+      `<button type="button" class="info-btn">i</button></div>`;
+    const info = box.querySelector(".info-btn");
+    info.title = t("criteriaMet"); info.setAttribute("aria-label", t("criteriaMetAria"));
+    info.addEventListener("click", () => showGuideInfo(info));
+    box.querySelector(".gv-label").textContent = t(GUIDE_LABELS[level]);
+    box.querySelector(".gv-sub").textContent = t("cardCrit", c.dataset.kind, count(c));
+    box.style.top = (topOf(c) - topOf(cards[0])) + "px";   // within the stack, which starts at the first card
+    stack.append(box);
+  });
+}
+window.addEventListener("resize", () => { updateNotes(); alignStack(); });
+// Where the overall result box goes. No TTA, with the final page on screen: its own card in the page, above the
+// summary. Otherwise it floats: wide screens in the stack beside the cards (after the notes),
+// narrower ones hovering at the bottom of the screen (its home after the cards).
+function homeGuideResult() { document.querySelector(".guide-side").append(document.querySelector(".guide-result"), $("tta"), $("nextCase")); }
+function placeGuideResultBox() {
+  const box = document.querySelector(".guide-result");
+  const fin = $("guideCards").querySelector(".guide-summary");
+  const inline = !!fin && !fin.hidden && guideLevel() !== "incomplete";
+  box.classList.toggle("inline", inline);
+  if (inline) {   // the final decision, with the report under it
+    if ($("nextCase").nextElementSibling !== fin) fin.before(box, $("tta"), $("nextCase"));
+    return;
+  }
+  if ($("tta").parentNode !== document.querySelector(".guide-side")) document.querySelector(".guide-side").append($("tta"), $("nextCase"));
+  const inner = document.querySelector(".level-stack-inner");
+  if (inner && matchMedia("(min-width: 1320px)").matches) { if (box.parentNode !== inner) inner.append(box); }
+  else if (box.parentNode !== document.querySelector(".guide-side")) homeGuideResult();
+}
+matchMedia("(min-width: 1320px)").addEventListener("change", placeGuideResultBox);
+const tickedTexts = lvl => [...$("guidePanel").querySelectorAll(`input[data-level="${lvl}"]:checked`)]
+  .map(b => b.dataset.text);
+// One group per page (currentStep). A page can be reached once every page before it is answered (a criterion or
+// "No criteria fulfilled" ticked). Every page can be visited and ticked, whatever the level so far.
+let currentStep = 0;
+function stepEls(s) { return [...$("guideCards").querySelectorAll(`.card[data-step="${s}"]`)]; }
+// True when every card on page s is answered "No criteria fulfilled".
+// True when page s is answered: "No criteria fulfilled" ticked on it. On the Cautions page, ticking a caution
+// also answers it (cautions never change the level), so Next leads on to the final page.
+function pageDone(s) {
+  // Answered: a criterion ticked on the page, or its "No criteria fulfilled".
+  return !!$("guideCards").querySelector(`.card[data-step="${s}"] input:checked`);
+}
+function reachableStep() {
+  let s = 0;
+  while (s < stepNo - 1 && pageDone(s)) s++;
+  return s;
+}
+function updateSteps() {
+  const reach = reachableStep();
+  currentStep = Math.min(currentStep, reach);
+  for (let s = 0; s < stepNo; s++) {
+    const els = stepEls(s);
+    els.forEach(el => { el.hidden = s !== currentStep; });
+  }
+  $("stepBack").style.visibility = currentStep > 0 ? "" : "hidden";
+  $("stepNext").style.visibility = currentStep < reach ? "" : "hidden";
+  $("stepCount").textContent = t("stepOf", currentStep + 1, stepNo);
+  // "No criteria fulfilled" can't be ticked while a criterion on its page is ticked (untick those first).
+  $("guideCards").querySelectorAll(".none-box").forEach(b => {
+    b.disabled = !!$("guideCards").querySelector(`.card.guide[data-step="${b.dataset.step}"] input:checked`);
+  });
+}
+// Goes to page s; dir 1 slides it in from the right, -1 from the left. If the card's top is out of view, the window
+// first jumps up to it at once: scrolling smoothly while the page slides made the slide stutter.
+function showStep(s, dir) {
+  currentStep = s;
+  revisited = pageDone(s);
+  updateGuideResult();
+  const first = stepEls(s)[0];
+  const top = first ? first.getBoundingClientRect().top : 0;
+  if (top < 16) window.scrollBy(0, top - 16);
+  // The No TTA card on the Cautions page slides in with it.
+  [...stepEls(s), ...document.querySelectorAll(".guide-result.inline")].forEach(el => {
+    el.classList.remove("slide-next", "slide-back");
+    void el.offsetWidth;   // restart the animation
+    el.classList.add(dir > 0 ? "slide-next" : "slide-back");
+  });
+}
+$("stepBack").addEventListener("click", () => { if (currentStep > 0) showStep(currentStep - 1, -1); });
+$("stepNext").addEventListener("click", () => { if (currentStep < reachableStep()) showStep(currentStep + 1, 1); });
+// lvl1 / lvl2 as soon as such a criterion is ticked; "none" once Mechanism of injury is ticked as
+// "No criteria fulfilled" (all three groups checked); "incomplete" while the checklist is not finished.
+function guideLevel() {
+  if (tickedTexts("1").length) return "lvl1";
+  if (tickedTexts("2").length) return "lvl2";
+  return pageDone(0) && pageDone(1) ? "none" : "incomplete";   // both alarm pages answered "No criteria fulfilled"
+}
+const GUIDE_LABELS = { lvl1: "tta1", lvl2: "tta2", none: "ttaNone", incomplete: "guidePending" };
+function updateGuideResult() {
+  updateSteps();
+  const n1 = tickedTexts("1").length, n2 = tickedTexts("2").length, nObs = tickedTexts("obs").length;
+  const level = guideLevel();
+  // The result only appears once the checklist gives one: a Level 1 or 2 criterion ticked, or all three
+  // groups checked as "No criteria fulfilled". There is no "not finished" state on screen.
+  // No TTA is never shown floating: only as its own card on the Cautions page (placeGuideResultBox). Elsewhere,
+  // e.g. in the short pause before that page opens, or after going back, it stays hidden.
+  const fin = $("guideCards").querySelector(".guide-summary");
+  document.querySelector(".guide-result").hidden =
+    level === "incomplete" || (level === "none" && !(fin && !fin.hidden));
+  $("guideRef").hidden = !(fin && !fin.hidden);
+  $("guideVerdict").className = "guide-verdict " + level;
+  $("guideLabel").textContent = t(GUIDE_LABELS[level]);
+  $("guideSub").textContent = level === "incomplete" ? t("guidePendingSub") : t("guideSub", n1, n2, nObs);
+  const finEl = $("guideCards").querySelector(".guide-summary");
+  $("tta").hidden = !(finEl && !finEl.hidden);   // report: final page only
+  $("nextCase").hidden = $("tta").hidden;
+  syncReportLevel();
+  syncCurrentCase();
+  placeGuideResultBox();
+  updateNotes();
+  alignStack();
+}
+$("refText").textContent = GUIDELINES.source;
+buildGuidelines();
+renderPending();
+// ⓘ in the result box: lists the ticked criteria (and observandum), grouped, in the details window.
+// Criteria window: the ticked criteria by level (Level 1, Level 2, Cautions), coloured like the cards. Opened
+// from the ⓘ on the result box, or on the second card's box; opener: the ⓘ pressed (focus returns there).
+function showGuideInfo(opener) {
+  const m1 = tickedTexts("1"), m2 = tickedTexts("2"), mObs = tickedTexts("obs");
+  const state = guideLevel(), level = t(GUIDE_LABELS[state]);
+  const body = document.createDocumentFragment();
+  const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; body.append(el); return el; };
+  const group = (heading, items, cls) => {   // cls: lvl1 / lvl2 / obs, colours the list like the cards
+    const h = add("h3", heading + " ");
+    const n = document.createElement("span");   // count pill, same style as next to "Unfinished cases"
+    n.className = "n"; n.textContent = items.length;
+    h.append(n);
+    if (cls === "obs") {   // cautions are not criteria: say so next to the heading
+      const tag = document.createElement("span");
+      tag.className = "lvl-tag lvlobs"; tag.textContent = t("notAlarm");
+      h.append(" ", tag);
+    }
+    const ul = add("ul", ""); ul.className = "met-list " + cls;
+    items.forEach(x => { const li = document.createElement("li"); li.textContent = x; ul.append(li); });
+  };
+  if (m1.length) group(t("infoL1"), m1, "lvl1");
+  if (m2.length) group(t("infoL2"), m2, "lvl2");
+  if (mObs.length) group(t("infoObs"), mObs, "obs");
+  add("p", t(state === "incomplete" ? "explainPending"
+           : m1.length ? "explainL1" : m2.length ? "explainL2" : mObs.length ? "explainObs" : "explainNone"));
+  openInfoWindow(t("guideTitle", level), body, opener);
+}
+$("guideInfo").addEventListener("click", () => showGuideInfo($("guideInfo")));
+// Adult / Child selector. Child mode replaces adult criteria that have a children's version (marked adult:
+// true) with that version; other criteria apply to both. Switching unticks the hidden ones so they don't count.
+// group: "geri" (≥65 years), "adult" or "child" (<15 years). Geriatric shows only a note: there are no Swedish
+// geriatric criteria. The ticks are kept, so switching back to Adult restores the checklist as it was.
+let ageGroup = "adult";   // sent with the report
+function setAgeGroup(group) {
+  ageGroup = group;
+  const child = group === "child";
+  $("guidePanel").classList.toggle("child-mode", child);
+  $("ageGeri").setAttribute("aria-pressed", String(group === "geri"));
+  $("ageAdult").setAttribute("aria-pressed", String(group === "adult"));
+  $("ageChild").setAttribute("aria-pressed", String(child));
+  $("geriNote").hidden = group !== "geri";
+  $("guidePanel").classList.toggle("geri-mode", group === "geri");   // hides the checklist, result and reference
+  $("guidePanel").querySelectorAll(child ? "li.adult input:checked" : "li.child input:checked")
+    .forEach(b => b.checked = false);
+  updateGuideResult();
+}
+$("ageGeri").addEventListener("click", () => setAgeGroup("geri"));
+$("ageAdult").addEventListener("click", () => setAgeGroup("adult"));
+$("ageChild").addEventListener("click", () => setAgeGroup("child"));
+
+/* ---------- Language switch ----------
+   Re-applies every text in the chosen language without reloading: nothing ticked or chosen is lost.
+   An open details window is closed (it is reopened in the new language with one click). */
+function setLang(l) {
+  if (l === lang || !STR[l]) return;
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
+  if (infoDialog.open) infoDialog.close();
+  applyStaticText();
+  applyIdMode();
+  if (!$("patientIdError").hidden) showIdError(patientIdProblem(patientId.value));
+  if (ttaSubmit.querySelector(".spinner")) ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
+  paintTTAStatus();
+  buildGuidelines();
+  renderPending();
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+</script>
+</body>
+</html>

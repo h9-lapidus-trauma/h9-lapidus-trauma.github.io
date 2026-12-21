@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">AI-based Triage</title>
+<style>
+  /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+     Variable font: one file per character set covers every weight. */
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+    --pos: #B3261E; --pos-bg: #FBEAE8; --neg: #1E6B3A; --neg-bg: #E6F3EA;
+    /* Hover colours, shared by everything (see "Hover" notes below):
+       --hover-bg: plain controls (icons, menu rows, ×, model picker, tabs): a faint grey wash that
+                   works on white, grey and coloured backgrounds alike.
+       --accent-dark / --accent-tint: filled (blue) and outlined buttons. */
+    --hover-bg: rgba(26, 26, 26, .07); --accent-dark: #163A5C; --accent-tint: #E8EEF5;
+  }
+  * { box-sizing: border-box; }
+  /* Stop pull-to-refresh on tool pages so a case in progress is not lost. Copy this line
+     into new tool pages; the start page (index.html) deliberately leaves it out. */
+  html, body { overscroll-behavior-y: none; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  body { overflow-x: clip; }   /* a page sliding in from the right must not widen the page (scrollbar flicker) */
+  /* Page layout: the tool stays centred; the "Unfinished cases" list sits at the left edge of the window
+     on wide screens, and below the tool on narrower ones. */
+  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 44rem); justify-content: center; align-content: start; }
+  main { width: 100%; padding: 32px 20px 40px; }
+  .pending { padding: 0 20px 32px; }   /* narrow screens: below the tool */
+  @media (min-width: 1320px) {   /* room for the list (centred on the footer divider) beside the 44rem tool, with a ~30px gap */
+    /* align-content: stretch lets the row fill the space above the footer, so the list can use it. */
+    .layout { grid-template-columns: 1fr minmax(0, 44rem) 1fr; justify-content: stretch; align-content: stretch; }
+    main { grid-column: 2; grid-row: 1; }
+    .pending {
+      grid-column: 1; grid-row: 1; justify-self: start;
+      /* Centred (horizontally) on the footer's divider line between the KI logo and the department
+         text. That line is at: footer padding 28px + logo width (80px tall × 1269.9/639) − 2 × 12px
+         trimmed margin + 12px gap + half the 1px line ≈ 175.5px from the left. The 15rem column is
+         placed so its middle is there. Update --divider-x if the footer logo or spacing changes. */
+      --divider-x: calc(28px + 80px * 1269.9 / 639 - 24px + 12px + 0.5px);
+      --stack-left: calc(var(--divider-x) - 7.5rem);
+      /* The 110px top padding puts the heading on the same line as the intro text under "Trauma
+         Triage" (32px page padding + "← Home" line + title). Adjust it if the header changes. */
+      width: calc(15rem + var(--stack-left)); padding: 110px 0 110px var(--stack-left);
+      position: sticky; top: 0;   /* same space below as above */
+      /* The list never makes the page taller: "height: 0" means it adds nothing to the row's
+         height, and it then fills the row (the space the tool and window already give it), at most
+         one window high. When the cases do not fit, the list scrolls instead of the page. */
+      align-self: stretch; height: 0; min-height: min(100%, 100vh);
+      display: flex; flex-direction: column;
+    }
+    /* "aside" so this wins over the general .pending ul rule further down */
+    /* 14px padding keeps a clear gap between the cards and the scroll bar; the negative margin
+       moves that gap outside the list column so the cards keep their width. */
+    aside.pending ul { min-height: 0; overflow-y: auto; padding: 4px 14px 4px 4px; margin: -4px -14px -4px -4px; }   /* 4px: room for the focus ring */
+    /* When cases are hidden above or below, that edge of the list fades out and an arrow appears
+       on top of the faded part (overlaid, so the list does not jump when an arrow shows or hides). */
+    .pending .list-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+    aside.pending ul { --fade-top: 0px; --fade-bottom: 0px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+              mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent); }
+    aside.pending ul.has-above { --fade-top: 40px; }
+    aside.pending ul.has-more { --fade-bottom: 40px; }
+    button.scroll-cases {
+      position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
+      padding: 2px 14px; border: 0; border-radius: 999px; line-height: 0;
+      background: #ECECE6; color: var(--muted); box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+    button.scroll-cases.up { top: 4px; }
+    button.scroll-cases.down { bottom: 4px; }
+    button.scroll-cases svg { width: 18px; height: 18px; }
+    button.scroll-cases:hover { background: #DCDCD5; color: var(--ink); }   /* = its grey + --hover-bg */
+  }
+  .pending h2 {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 4px 2px;
+    font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+  }
+  .pending h2 .n, .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; }
+  .pending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pending li { position: relative; }
+  button.pending-item {
+    display: block; width: 100%; text-align: left; padding: 10px 34px 10px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--ink); font-size: .9rem; font-weight: 400; line-height: 1.35;
+  }
+  button.pending-item:hover { border-color: var(--accent); }
+  /* The case on screen: same highlight as the chosen model in the model menu. */
+  button.pending-item.current { background: #E4ECF4; border-color: #E4ECF4; }
+  button.pending-item.current .pi-id { color: var(--accent); }
+  button.pending-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pending-item .pi-id { display: block; font-weight: 600; }
+  .pending-item .pi-id.none { color: var(--muted); font-weight: 500; font-style: italic; }
+  .pending-item .pi-text {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 2px 0 4px; color: var(--muted);
+  }
+  .pending-item .pi-meta { display: block; font-size: .78rem; color: var(--muted); }
+  button.pi-remove {
+    position: absolute; top: 6px; right: 6px; padding: 2px 8px; border: 0; border-radius: 6px;
+    background: none; color: var(--muted); font-size: 1.1rem; font-weight: 400; line-height: 1.2;
+  }
+  button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .actions { margin-top: 18px; }
+  .picker { position: relative; display: flex; }  /* flex: no text-line gap under the button, so it centres on Predict */
+  button.model-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0;
+    color: var(--ink); font-weight: 500; font-size: .95rem; padding: 8px 12px; border-radius: 8px;
+  }
+  button.model-btn:hover, button.model-btn[aria-expanded="true"] { background: var(--hover-bg); }
+  button.model-btn:focus-visible { outline: 2px solid var(--accent); }
+  .chev { width: 14px; height: 14px; transition: transform .15s; }
+  button.model-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 18rem;
+    margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .menu li {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .menu li:hover, .menu li.active { background: var(--hover-bg); }
+  .menu li + li { margin-top: 6px; }  /* same as the menu's 6px inner padding, so the spacing is even all round */
+  .menu .name { font-weight: 500; }
+  .menu .desc { grid-column: 1; font-size: .82rem; color: var(--muted); }
+  /* Info icon: click (or press I in the menu) to open a details window about the model. */
+  .menu .info {
+    grid-row: 1 / span 2; grid-column: 2;
+    width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; color: var(--muted); cursor: pointer;
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  .menu .info:hover { color: var(--accent); background: var(--hover-bg); }
+
+  /* Model details window (native <dialog>). Long content scrolls inside the body. */
+  .model-info {
+    /* One fixed size for every details window (models and guideline results), whatever the content;
+       longer content scrolls inside. */
+    width: min(44rem, calc(100vw - 32px)); height: min(80vh, 44rem);
+    margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
+    padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  }
+  .model-info[open] { display: flex; flex-direction: column; }
+  .model-info::backdrop { background: rgba(20,20,20,.35); }
+  .model-info .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex: none; padding: 14px 14px 14px 19px; border-bottom: 1px solid var(--line);
+  }
+  .model-info .dlg-head h2 { margin: 0; font-size: 1.15rem; }
+  .model-info .dlg-close {
+    border: 0; background: none; color: var(--muted); padding: 4px 10px; border-radius: 8px;
+    font-size: 1.5rem; line-height: 1; font-weight: 400;
+  }
+  .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
+  /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
+     as wide as the page column (44rem), its text lines up with the page title and intro. */
+  .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
+  .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
+  .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
+  /* Criteria fulfilled (Guidelines ⓘ): one tinted row per criterion with a coloured left edge, as on the cards. */
+  .model-info .dlg-body ul.met-list { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .met-list li { padding: 6px 12px; border-left: 5px solid; border-radius: 6px; }
+  .met-list.lvl1 li { border-left-color: #AD3533; background: #F7DCDA; }
+  .met-list.lvl2 li { border-left-color: #F2DC1F; background: #FFF3A8; }
+  .met-list.obs li { border-left-color: #2E56A6; background: var(--accent-tint); }
+  .model-info .dlg-body ul { padding-left: 1.2rem; }
+  .model-info .dlg-body a { color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Selected model: tinted background and accent-coloured name instead of a check mark. */
+  .menu li[aria-selected="true"], .menu li[aria-selected="true"].active { background: #E4ECF4; }
+  .menu li[aria-selected="true"] .name { color: var(--accent); font-weight: 600; }
+  /* Triage mode switch (AI-based / Guidelines): two equal segments, the chosen one raised. */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px;
+    background: #ECECE6; border-radius: 12px;
+  }
+  .mode-switch button[role="tab"] {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 1rem; font-weight: 600;
+  }
+  .mode-switch button[role="tab"][aria-selected="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .mode-switch button[role="tab"][aria-selected="true"] {
+    background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .mode-switch button[role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Guidelines tab: criteria checklist and the resulting TTA level. */
+  fieldset.criteria { margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset.criteria legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+  /* Small level tag next to each card title, in the level's colour. */
+  .lvl-tag { padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  /* Each Level 1 / Level 2 card gets a coloured left edge in the
+     colour of that level's TTA button. The group adds no border or padding, so cards keep full width. */
+  .level-group .card { border-left-width: 5px; }
+  .level-group.lvl1 .card { border-left-color: #AD3533; }
+  .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
+  /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
+  .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
+  .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: #AD3533; }
+  .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
+  .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
+  /* Explanation under the Observandum title, and example lines under a criterion. */
+  fieldset.criteria .crit-note { margin: -2px 0 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+  fieldset.criteria .crit-hint { display: block; margin-top: 2px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Child mode swaps adult criteria that have a children's version for that version. */
+  #guidePanel:not(.child-mode) li.child, #guidePanel.child-mode li.adult { display: none; }
+  /* Adult / Child selector: a smaller version of the triage-method switch. */
+  .age-switch {
+    display: grid; width: fit-content; margin: 0 auto 20px;   /* centred */
+    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+    background: #ECECE6; border-radius: 12px;
+  }
+  .age-switch button {
+    padding: 7px 16px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: .95rem; font-weight: 600;
+  }
+  .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .age-switch button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
+  fieldset.criteria label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; margin: 0 -10px;
+    border-radius: 8px; cursor: pointer; line-height: 1.4;
+  }
+  fieldset.criteria label:hover { background: var(--hover-bg); }
+  fieldset.criteria input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer; }
+  fieldset.criteria.lvl1 input { accent-color: #AD3533; }
+  fieldset.criteria.lvl2 input { accent-color: #B8A200; }
+  /* Ticked criteria get a light tint of their level's colour. */
+  fieldset.criteria.lvl1 label:has(input:checked) { background: #F7DCDA; }
+  fieldset.criteria.lvl2 label:has(input:checked) { background: #FFF3A8; }
+  fieldset.criteria.lvlobs input { accent-color: var(--accent); }
+  fieldset.criteria.lvlobs label:has(input:checked) { background: var(--accent-tint); }
+  .guide-verdict {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px; border-radius: 11px; border: 2px solid;
+  }
+  .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+  /* Same colours as the TTA buttons. */
+  .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
+  .guide-verdict.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }   /* dark text: olive looked green */
+  .guide-verdict.none { background: #E8F3E9; border-color: #2E7D32; color: #2E7D32; }
+  /* Checklist not finished: a white box with a grey border, like the Level 1 / Level 2 boxes with nothing ticked
+     (a grey fill disappeared against the page background when floating beside the cards). */
+  .guide-verdict.incomplete { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .guide-verdict.incomplete .gv-sub { color: var(--muted); opacity: 1; }
+  .guide-verdict button.info-btn { flex: none; color: inherit; }   /* red / olive / green, like the box */
+  .guide-verdict button.info-btn:hover { color: inherit; background: var(--hover-bg); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%; min-height: 10rem; max-height: 24rem; resize: vertical; padding: 12px;
+    font: inherit; border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; resize: none; }  /* no resizing once locked */
+  textarea[readonly]:focus { outline: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .count { display: block; text-align: right; margin-top: 4px; color: var(--muted); font-size: .88rem; }
+  .buttons { display: flex; align-items: center; gap: 8px; margin-left: auto; }  /* stay right even when Clear is hidden */
+  button {
+    font-family: inherit; font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+    border-radius: 999px; padding: 11px 24px;
+    cursor: pointer; border: 2px solid var(--accent);
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: none; color: var(--accent); }
+  /* Hover: filled buttons darken, outlined buttons get a light blue tint. */
+  button.primary:hover:not(:disabled):not(.busy) { background: var(--accent-dark); border-color: var(--accent-dark); }
+  button.secondary:hover:not(:disabled) { background: var(--accent-tint); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.busy { cursor: progress; }
+
+  #result { display: none; }
+  #result.show { display: block; }
+  .verdict {
+    display: flex; align-items: center; gap: 13px; padding: 13px 15px; border-radius: 11px;
+  }
+  .verdict.pos { background: var(--pos-bg); color: var(--pos); }
+  .verdict.neg { background: var(--neg-bg); color: var(--neg); }
+  .verdict .icon { font-size: 1.75rem; line-height: 1; }
+  .verdict .label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .verdict .sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+
+  .meter { margin: 18px 0 22px; }  /* bottom space for the threshold label */
+  .verdict-info { margin-left: auto; flex: none; }
+  .verdict-info button.info-btn { color: inherit; }   /* green or red, like the rest of the box */
+  .verdict-info button.info-btn:hover { color: inherit; background: var(--hover-bg); }   /* keeps the box colour */
+  /* Small round ⓘ button, same look as the one in the model menu. */
+  button.info-btn {
+    width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; background: none; color: var(--muted);
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  button.info-btn:hover { color: var(--accent); background: var(--hover-bg); }
+  button.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
+  .bar { position: relative; height: 14px; background: #ECECE6; border-radius: 999px; overflow: visible; }
+  .fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .threshold {
+    position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink);
+  }
+  .threshold span {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    font-size: .75rem; color: var(--muted); white-space: nowrap;
+  }
+  /* TTA decision card (normal .card look). Buttons are outlined until chosen, then filled in their colour. */
+  .tta-head { margin: 0; font-size: 1rem; font-weight: 600; }
+  /* Header button that opens/closes the TTA details; fills the card width so the whole row is clickable. */
+  button.tta-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 20px);
+    /* 10px side padding (offset by the negative margin) so the hover wash has room around the text,
+       while the text itself stays lined up with the rest of the card. */
+    margin: -6px -10px; padding: 6px 10px; border: 0; border-radius: 9px; background: none;
+    color: var(--ink); font: inherit; text-align: left;
+  }
+  /* Hover: same faint grey wash as the triage switch and other plain controls. */
+  button.tta-toggle:hover { background: var(--hover-bg); }
+  button.tta-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  button.tta-toggle .chev { width: 18px; height: 18px; flex: none; transition: transform .15s; }
+  button.tta-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .tta-body { margin-top: 14px; }
+  .tta-sub { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }   /* same style as the "Patient ID" label */
+  .tta-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  button.tta-btn {
+    font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 2px solid; background: #fff;
+    transition: background .12s, color .12s;
+  }
+  button.tta-btn.lvl1 { border-color: #AD3533; color: #AD3533; }  /* rgb(173, 53, 51) */
+  button.tta-btn.lvl2 { border-color: #F2DC1F; color: var(--ink); }  /* same yellow as the Level 2 card edges */
+  button.tta-btn.none { border-color: #2E7D32; color: #2E7D32; }   /* green: 5.1:1 on white */
+  button.tta-btn.lvl1:hover { background: #F7E7E6; }
+  button.tta-btn.lvl2:hover { background: #FFFBDC; }
+  button.tta-btn.none:hover { background: #E8F3E9; }
+  /* Chosen: all three have the same dark text. The yellow is the exact rgb(255, 241, 81); red and green
+     are lighter shades of the outline colours so dark text stays readable, with the outline colour kept
+     as the border. */
+  button.tta-btn.lvl1[aria-pressed="true"] { background: #F47A72; border-color: #AD3533; color: #1A1A1A; }   /* 6.5:1 */
+  button.tta-btn.lvl2[aria-pressed="true"] { background: #FFF151; border-color: #F2DC1F; color: #1A1A1A; }   /* rgb(255, 241, 81); 14.9:1 */
+  button.tta-btn.none[aria-pressed="true"] { background: #4FCB60; border-color: #2E7D32; color: #1A1A1A; }   /* 8.3:1 */
+  button.tta-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* After submitting, the choice is locked: the chosen button stays bright, the others fade. */
+  button.tta-btn:disabled { cursor: not-allowed; }   /* same "locked" cursor as the case text box */
+  button.tta-btn[aria-pressed="true"]:disabled { opacity: 1; }
+  .tta-id { margin-top: 20px; }
+  .tta-id > label { display: block; font-size: 1rem; font-weight: 600; margin-bottom: 8px; }  /* matches the TTA heading */
+  .tta-id .req { color: var(--pos); }
+  .tta-id .field-error { margin-top: 6px; font-size: .85rem; color: var(--pos); }
+  /* ID field with the "Reserve ID" checkbox beside it (wraps under it on narrow screens). */
+  .tta-id .id-row { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+  .tta-id #patientId[aria-invalid="true"] { border-color: var(--pos); }
+  .tta-id #patientId {
+    flex: 1 1 12rem; max-width: 18rem; padding: 10px 12px; font: inherit;
+    border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
+  }
+  .tta-id #patientId:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tta-id #patientId[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; }
+  .tta-id #patientId[readonly]:focus { outline: none; }
+  .tta-id .reserve { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; cursor: pointer; user-select: none; }
+  .tta-id .reserve input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .tta-id .reserve:has(input:disabled) { color: var(--muted); cursor: not-allowed; }
+  .tta-id .reserve input:disabled { cursor: not-allowed; }
+  /* The status line only takes space once it has text (it stays in the page so screen readers hear it). */
+  .tta-status:not(:empty) { display: block; margin-top: 10px; }
+  .tta-id #ttaSubmit { margin-left: auto; }   /* right end of the Patient ID row */
+  .next-case { display: flex; justify-content: flex-end; }
+  .tta-status { font-size: .9rem; color: var(--muted); }
+  .tta-status.ok { color: var(--neg); font-weight: 600; }
+  .tta-status.err { color: var(--pos); font-weight: 600; }
+  @media (max-width: 520px) { .tta-options { grid-template-columns: 1fr; } }
+  .error { color: var(--pos); font-weight: 600; }
+  .spinner {
+    width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Footer sits at the bottom of the window, or below the content if the page is taller. */
+  footer {
+    width: 100%; padding: 18px 28px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+  }
+
+  [hidden] { display: none !important; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* The logo file has ~16% built-in clear space on each side; negative margins trim it
+     so the visible mark is ~49px tall and lines up with the text. */
+  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
+  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
+  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
+  .brand .group { font-weight: 600; color: var(--ink); }
+  .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
+  body { position: relative; }
+  .lang-switch {
+    position: absolute; top: 14px; right: 16px; z-index: 30;
+    display: flex; gap: 2px; padding: 3px; background: #ECECE6; border-radius: 10px;
+  }
+  .lang-switch button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
+     of the screen and settles in its normal place at the end of the list. */
+  .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+  .guide-side { display: contents; }   /* no box of its own here, so the result can stick within the whole panel */
+  /* No TTA on the Cautions page: an ordinary card in the page, not floating. */
+  .guide-result.inline { position: static; box-shadow: none; }
+  .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
+  /* Final page: reference card under Back / step counter. */
+  .ref-title { margin: 0 0 6px; font-size: 1.05rem; }
+  .ref-text { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+  /* Wide screens: the result box floats in the free space to the right of the cards, 20px from them (the
+     same gap as between the cards); the script moves it there and back. It starts level with the card of the
+     page shown and follows the scroll down a long card, with notes for the groups already answered above it. Narrower screens: no
+     room beside the cards, so it hovers at the bottom of the screen. */
+  /* Pages: Back, "Step 2 of 4", Next under the card. Back / Next stay in place (visibility) when not usable. */
+  .guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 20px; }
+  .guide-nav button { font-size: .95rem; padding: 8px 18px; }
+  .guide-nav .step-count { font-size: .9rem; color: var(--muted); }
+  /* A new page slides in from the right (forward) or the left (back). */
+  @keyframes slideFromRight { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-40px); } }
+  .slide-next { animation: slideFromRight .28s ease-out; }
+  .slide-back { animation: slideFromLeft .28s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .slide-next, .slide-back { animation: none; } }
+  /* "No criteria fulfilled" card under the page's cards: smaller, same gap above it as between cards. */
+  .none-card { padding: 10px 20px; }
+  .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
+  .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
+  .none-card:has(input:checked) label { color: var(--ink); }
+  /* No coloured left edge on these: a plain card. */
+  .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
+  .level-stack { display: none; }
+  .note-layer { display: none; }
+  .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
+  @media (min-width: 1320px) {
+    .guide-result { position: static; box-shadow: none; }
+    #guideCards { position: relative; }
+    .level-stack {
+      display: block; position: absolute; top: 0; bottom: 20px; left: calc(100% + 20px);   /* bottom: last card's margin */
+      width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px);
+    }
+    /* Starts level with the top of the page's card and follows the scroll down a long card. */
+    .level-stack-inner { position: sticky; top: 24px; display: grid; gap: 12px; }
+    /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
+    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px); }
+    .none-note {
+      position: absolute; left: 0; right: 0;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted);
+      font-size: .9rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    }
+    /* In the stack the result is just its coloured box, without the surrounding card. */
+    .level-stack .guide-result { margin: 0; padding: 0; border: 0; background: none; }
+  }
+</style>
+</head>
+<body>
+<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+  <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
+    <span>SV</span>
+  </button>
+  <button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#ukS)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <span>EN</span>
+  </button>
+</div>
+<div class="layout">
+<main>
+  <header>
+    <a class="back" href="index.html" data-i18n="back">← Home</a>
+    <h1 data-i18n="title">AI-based Triage</h1>
+    <p id="intro" data-i18n="intro">Support for trauma team activation, using an AI model.</p>
+  </header>
+
+  <div id="aiPanel">
+
+  <section class="card">
+    <form id="form">
+      <textarea id="input" aria-label="Case description" placeholder="e.g. 34-year-old male, motorcycle collision, GCS 9, systolic BP 85 mmHg…" required
+                data-i18n-attr="aria-label:caseDescription; placeholder:casePlaceholder"></textarea>
+      <span class="count" id="count">0 characters</span>
+
+      <div class="row actions" id="actions">
+        <button type="button" class="secondary" id="clear" data-i18n="clear">Clear</button>
+        <div class="buttons">
+        <div class="picker">
+          <button type="button" class="model-btn" id="modelBtn"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="modelMenu" aria-label="Choose model"
+                  data-i18n-attr="aria-label:chooseModel">
+            <span id="modelName"></span>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                 aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <ul class="menu" id="modelMenu" role="listbox" aria-label="Models" tabindex="-1" hidden
+              data-i18n-attr="aria-label:models"></ul>
+        </div>
+          <button type="submit" class="primary" id="submit">Predict</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" id="result" aria-live="polite">
+    <div class="verdict" id="verdict">
+      <div class="icon" id="icon"></div>
+      <div>
+        <div class="label" id="label"></div>
+        <div class="sub" id="sub"></div>
+      </div>
+      <span class="verdict-info" id="verdictInfo"></span>   <!-- ⓘ model details, right-aligned -->
+    </div>
+    <div class="meter">
+      <div class="meter-head">
+        <span data-i18n="probHead">Predicted probability of outcome</span>
+        <strong id="prob"></strong>
+      </div>
+      <div class="bar">
+        <div class="fill" id="fill"></div>
+        <div class="threshold" id="thr"><span id="thrLabel"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="disclaimer" id="disclaimer" data-i18n="disclaimer">Research prototype. Not for clinical decision-making.</p>
+
+  <!-- The user's own decision, in its own card, separate from the model's prediction.
+       Shown once a prediction has been made. -->
+  <section class="card tta" id="tta" aria-labelledby="ttaHead" hidden>
+    <!-- Collapsed by default: click the header to open the decision details. -->
+    <h2 class="tta-head">
+      <button type="button" class="tta-toggle" id="ttaToggle" aria-expanded="false" aria-controls="ttaBody">
+        <span id="ttaHead" data-i18n="report">Report</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+             aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+    </h2>
+    <div class="tta-body" id="ttaBody" hidden>
+      <h3 class="tta-sub" id="ttaSub" data-i18n="ttaHeading">Trauma team activation</h3>
+      <div class="tta-options" role="group" aria-labelledby="ttaSub">
+        <button type="button" class="tta-btn lvl1" data-level="1" aria-pressed="false" data-i18n="tta1">TTA level 1</button>
+        <button type="button" class="tta-btn lvl2" data-level="2" aria-pressed="false" data-i18n="tta2">TTA level 2</button>
+        <button type="button" class="tta-btn none" data-level="none" aria-pressed="false" data-i18n="ttaNone">No TTA</button>
+      </div>
+      <div class="tta-id">
+        <label for="patientId"><span data-i18n="patientId">Patient ID</span> <span class="req" aria-hidden="true">*</span></label>
+        <div class="id-row">
+          <input type="text" id="patientId" placeholder="YYYYMMDD-XXXX" inputmode="numeric" maxlength="13"
+                 autocomplete="off" spellcheck="false" required aria-describedby="patientIdError">
+          <!-- Ticked: the ID may be any text (reserve/temporary number), instead of YYYYMMDD-XXXX. -->
+          <label class="reserve"><input type="checkbox" id="reserveId"> <span data-i18n="reserveId">Reserve ID</span></label>
+          <!-- Submit sits on the same row, pushed to the right. -->
+          <button type="button" class="primary" id="ttaSubmit" disabled>Submit</button>
+        </div>
+        <div class="field-error" id="patientIdError" hidden></div>
+      </div>
+      <!-- Status after submitting ("✓ Decision submitted" or an error); takes no space when empty. -->
+      <div class="tta-foot">
+        <span class="tta-status" id="ttaStatus" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Starts over with an empty case. Shown together with the TTA card. -->
+  <div class="next-case" id="nextCase" hidden>
+    <button type="button" class="secondary" id="newCase" data-i18n="newCase">New case</button>
+  </div>
+  </div>
+</main>
+<!-- Cases left without a submitted decision ("New case" before "Submit"). Click one to finish it. -->
+<aside class="pending" id="pending" aria-labelledby="pendingHead" hidden>
+  <h2 id="pendingHead"><span data-i18n="unfinished">Unfinished cases</span> <span class="n" id="pendingCount">0</span></h2>
+  <div class="list-wrap">
+    <!-- Arrows shown when cases are hidden above / below; click to scroll that way. -->
+    <button type="button" class="scroll-cases up" id="lessCases" hidden aria-label="Scroll up to earlier unfinished cases"
+            data-i18n-attr="aria-label:scrollUp">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+    </button>
+    <ul id="pendingList"></ul>
+    <button type="button" class="scroll-cases down" id="moreCases" hidden aria-label="Scroll down to more unfinished cases"
+            data-i18n-attr="aria-label:scrollDown">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+    </button>
+  </div>
+</aside>
+</div>
+
+<footer>
+  <div class="brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div class="dept">
+      <span class="group" data-i18n="group">Data-driven trauma science</span>
+      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Model details window, opened from the ⓘ icon in the model menu. -->
+<dialog class="model-info" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="dlg-head">
+    <h2 id="infoTitle"></h2>
+    <button type="button" class="dlg-close" id="infoClose" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="dlg-body" id="infoBody"></div>
+</dialog>
+<span class="sr-only" id="infoHint" data-i18n="infoHint">Press I for model details.</span>
+
+<!-- Model details: one <template> per model and language. id="info-" + the model's id from CONFIG.models
+     is the English text; the same id + "-sv" is the Swedish text (if missing, the English one is shown).
+     Write any HTML: headings, paragraphs, lists, links. A model without a template gets no ⓘ icon.
+     The texts below are placeholders. -->
+<template id="info-model-a">
+  <h3>Overview</h3>
+  <p>Placeholder: what the model predicts and who it is intended for.</p>
+  <h3>Training data</h3>
+  <p>Placeholder: registry, years, number of patients, inclusion criteria.</p>
+  <h3>Performance</h3>
+  <p>Placeholder: validation cohort and metrics.</p>
+  <h3>Limitations</h3>
+  <p>Placeholder: known limitations.</p>
+</template>
+<template id="info-model-a-sv">
+  <h3>Översikt</h3>
+  <p>Platshållare: vad modellen predikterar och vem den är avsedd för.</p>
+  <h3>Träningsdata</h3>
+  <p>Platshållare: register, år, antal patienter, inklusionskriterier.</p>
+  <h3>Prestanda</h3>
+  <p>Platshållare: valideringskohort och mått.</p>
+  <h3>Begränsningar</h3>
+  <p>Platshållare: kända begränsningar.</p>
+</template>
+<template id="info-model-b">
+  <h3>What changed from v1.0</h3>
+  <p>Placeholder.</p>
+  <h3>Training data</h3>
+  <p>Placeholder.</p>
+  <h3>Performance</h3>
+  <p>Placeholder.</p>
+</template>
+<template id="info-model-b-sv">
+  <h3>Vad som ändrats sedan v1.0</h3>
+  <p>Platshållare.</p>
+  <h3>Träningsdata</h3>
+  <p>Platshållare.</p>
+  <h3>Prestanda</h3>
+  <p>Platshållare.</p>
+</template>
+<template id="info-model-c">
+  <h3>Why experimental</h3>
+  <p>Placeholder.</p>
+  <h3>Evaluation</h3>
+  <p>Placeholder.</p>
+</template>
+<template id="info-model-c-sv">
+  <h3>Varför experimentell</h3>
+  <p>Platshållare.</p>
+  <h3>Utvärdering</h3>
+  <p>Platshållare.</p>
+</template>
+
+<script>
+/* ---------- Configuration ---------- */
+const CONFIG = {
+  demo: true,                    // set to false to call the real backend
+  endpoint: "/predict",          // backend expects POST {"text": "...", "model": "<id>"} → {"probability": 0.87}
+  // Where submitted TTA decisions are sent: POST {"text", "model", "probability", "threshold", "patientId",
+  // "patientIdType": "personnummer" | "reserve",
+  // "decision": "1" | "2" | "none", "submittedAt"}; any 2xx reply counts as saved. Not called in demo mode.
+  decisionEndpoint: "/decision",
+  // Every prediction takes at least this long (ms), so the wait is the same each time, in demo
+  // mode and with the real backend alike. Set to 0 to show results as soon as they arrive.
+  minPredictMs: 3000,
+  // Texts below can be one string, or { en: "…", sv: "…" } for both languages.
+  positiveLabel: { en: "Positive", sv: "Positiv" },     // e.g. "Massive transfusion likely"
+  negativeLabel: { en: "Negative", sv: "Negativ" },     // e.g. "Massive transfusion unlikely"
+  // Models shown in the dropdown. "id" is sent to the backend; each model has its own threshold.
+  // Longer model details for the ⓘ window live in the <template id="info-<id>"> blocks above the script.
+  models: [
+    { id: "model-a", name: "Model A (v1.0)", threshold: 0.5,
+      description: { en: "Baseline model.", sv: "Basmodell." }, demoBias: 0, demoForce: "neg" },
+    { id: "model-b", name: "Model B (v2.0)", threshold: 0.4,
+      description: { en: "Updated model, tuned for higher sensitivity.", sv: "Uppdaterad modell, inställd för högre sensitivitet." }, demoBias: 0.4, demoForce: "pos" },
+    { id: "model-c", name: { en: "Model C (experimental)", sv: "Modell C (experimentell)" }, threshold: 0.6,
+      description: { en: "Experimental model, tuned for higher specificity.", sv: "Experimentell modell, inställd för högre specificitet." }, demoBias: -0.3 },
+  ],
+};
+
+/* ---------- Demo predictor (replace with real model via backend) ---------- */
+function demoPredict(text, model) {
+  const t = text.toLowerCase();
+  let score = 0;
+  const rules = [
+    [/gcs\s*(3|4|5|6|7|8)\b/, 1.4], [/gcs\s*(9|10|11|12|13)\b/, 0.5],
+    [/(systolic|sbp)[^0-9]*([0-8]\d)\b/, 1.5], [/(systolic|sbp)[^0-9]*(9\d|10\d)\b/, 0.5],
+    [/hr\s*(1[2-9]\d)/, 0.9], [/positive fast/, 1.0], [/pelvic/, 0.7],
+    [/lactate\s*([4-9]|\d{2})/, 1.0], [/high-speed|motorcycle|ejected|penetrating|stab|gunshot/, 0.6],
+    [/gcs\s*15/, -1.0], [/isolated/, -0.8], [/standing height/, -0.8],
+  ];
+  for (const [re, w] of rules) if (re.test(t)) score += w;
+  // small deterministic jitter so different inputs give different numbers
+  let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  score += ((h % 100) / 100 - 0.5) * 0.4;
+  score += model.demoBias || 0;
+  return 1 / (1 + Math.exp(-(score - 1.5)));
+}
+
+async function predict(text, model) {
+  if (CONFIG.demo) {
+    let p = demoPredict(text, model);
+    // Per-model forced outcome (demo only), keeping a plausible probability on that side
+    const forced = model.demoForce;
+    const t = model.threshold;
+    if (forced === "pos" && p < t + 0.1) p = t + 0.1 + Math.random() * (0.88 - t);
+    if (forced === "neg" && p >= t - 0.1) p = 0.04 + Math.random() * (t - 0.16);
+    return { probability: p };
+  }
+  const res = await fetch(CONFIG.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, model: model.id }),
+  });
+  if (!res.ok) throw new Error(t("serverError", res.status));
+  return res.json();
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+
+/* ---------- Language (English / Swedish) ----------
+   Every interface text is in STR below, once per language. Static text in the HTML is marked with
+   data-i18n="key" (the element's text) or data-i18n-attr="attribute:key; …" (placeholder, aria-label,
+   title). Entries that contain numbers or names are functions. Texts in CONFIG and GUIDELINES can be
+   { en: "…", sv: "…" }. The choice is stored in localStorage ("site-lang") and shared with the start
+   page; the first visit follows the browser's language. */
+const LANG_KEY = "site-lang";
+let lang = (() => {
+  try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
+  return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+})();
+const STR = {
+  en: {
+    language: "Language",
+    title: "AI-based Triage",
+    back: "← Home",
+    intro: "Support for trauma team activation, using an AI model.",
+    triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
+    caseDescription: "Case description",
+    casePlaceholder: "e.g. 34-year-old male, motorcycle collision, GCS 9, systolic BP 85 mmHg…",
+    chars: n => `${n} characters`,
+    clear: "Clear", chooseModel: "Choose model", models: "Models",
+    predict: "Predict", predicting: "Predicting", predictKey: k => `Predict (${k} Enter)`,
+    thresholdSentence: t => `Threshold ${t}.`, thresholdLabel: t => `threshold ${t}`,
+    modelDetails: "Model details", detailsAbout: name => `Details about ${name}`,
+    infoHint: "Press I for model details.", close: "Close",
+    probHead: "Predicted probability of outcome",
+    predictFailed: "Prediction failed", serverError: s => `Server returned ${s}`,
+    confBorder: "Borderline: close to the decision threshold",
+    confModerate: "Moderate confidence", confHigh: "High confidence",
+    disclaimer: "Research prototype. Not for clinical decision-making.",
+    report: "Report", ttaHeading: "Trauma team activation",
+    tta1: "TTA level 1", tta2: "TTA level 2", ttaNone: "No TTA",
+    patientId: "Patient ID", reserveId: "Reserve ID", idPlaceholder: "YYYYMMDD-XXXX",
+    submit: "Submit", submitting: "Submitting", newCase: "New case",
+    errReserve: "Enter the reserve ID.", errFormat: "Use the format YYYYMMDD-XXXX.",
+    errDate: "The date part (YYYYMMDD) is not a valid date.",
+    submitted: "✓ Decision submitted", submitFailed: m => `Could not submit (${m}). Please try again.`,
+    unfinished: "Unfinished cases",
+    scrollUp: "Scroll up to earlier unfinished cases", scrollDown: "Scroll down to more unfinished cases",
+    reserveSuffix: " (reserve ID)", noPatientId: "No patient ID yet",
+    discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
+    confirmReplace: "Replace the text you have typed with this unfinished case?",
+    confirmDiscard: "Discard this case? Its decision will not be submitted.",
+    patientAge: "Patient age", geriatric: "Geriatric (≥65 years)", adult: "Adult", child: "Child (<15 years)",
+    criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
+    lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
+    noneFulfilled: "No criteria fulfilled",
+    noneObs: "No cautions fulfilled",
+    refTitle: "Reference",
+    stepBack: "← Back",
+    stepNext: "Next →",
+    stepOf: (n, m) => `Step ${n} of ${m}`,
+    obsNote: "If no criteria are fulfilled but one or more of these apply, contact the doctor on call " +
+             "to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
+    // Count for one card; k: the card's kind (phys / anat / mech).
+    cardCrit: (k, n) => `${n} ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
+                        `criteri${n === 1 ? "on" : "a"} fulfilled`,
+    guideSub: (n1, n2, nObs) => {
+      // Just the number of criteria fulfilled; the level is in the label above. Cautions never change the result box.
+      const n = n1 + n2;
+      return n ? `${n} criteri${n === 1 ? "on" : "a"} fulfilled`
+           : "No criteria fulfilled";
+    },
+    guideTitle: level => `Guidelines: ${level}`,
+    infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
+    explainL1: "At least one Level 1 criterion is fulfilled, so the guidelines give TTA level 1.",
+    explainL2: "No Level 1 criterion is fulfilled but at least one Level 2 criterion is, so the guidelines give TTA level 2.",
+    explainObs: "No criteria are fulfilled, so the guidelines give No TTA. Because one or more cautions apply, the doctor " +
+                "on call should be contacted to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
+    explainNone: "All groups were checked and no criteria are fulfilled, so the guidelines give No TTA.",
+    guidePending: "Checklist not finished",
+    guidePendingSub: "Tick a criterion, or No criteria fulfilled, to go on",
+    explainPending: "The checklist is not finished yet. In each group shown, tick the criteria that apply, " +
+                    "or No criteria fulfilled to go on to the next group.",
+    group: "Data-driven trauma science",
+    dept: "Department of Clinical Science, Intervention and Technology",
+  },
+  sv: {
+    language: "Språk",
+    title: "AI-baserad triage",
+    back: "← Startsida",
+    intro: "Stöd för traumalarm med en AI-modell.",
+    triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
+    caseDescription: "Fallbeskrivning",
+    casePlaceholder: "t.ex. 34-årig man, MC-olycka, GCS 9, systoliskt BT 85 mmHg…",
+    chars: n => `${n} tecken`,
+    clear: "Rensa", chooseModel: "Välj modell", models: "Modeller",
+    predict: "Prediktera", predicting: "Predikterar", predictKey: k => `Prediktera (${k} Enter)`,
+    thresholdSentence: t => `Tröskel ${t}.`, thresholdLabel: t => `tröskel ${t}`,
+    modelDetails: "Modellinformation", detailsAbout: name => `Information om ${name}`,
+    infoHint: "Tryck I för modellinformation.", close: "Stäng",
+    probHead: "Predikterad sannolikhet för utfall",
+    predictFailed: "Prediktionen misslyckades", serverError: s => `Servern svarade ${s}`,
+    confBorder: "Gränsfall: nära beslutströskeln",
+    confModerate: "Måttlig säkerhet", confHigh: "Hög säkerhet",
+    disclaimer: "Forskningsprototyp. Inte avsedd för kliniska beslut.",
+    report: "Rapportera", ttaHeading: "Traumalarm",
+    tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm",
+    patientId: "Patient-ID", reserveId: "Reservnummer", idPlaceholder: "ÅÅÅÅMMDD-XXXX",
+    submit: "Skicka", submitting: "Skickar", newCase: "Nytt fall",
+    errReserve: "Ange reservnumret.", errFormat: "Använd formatet ÅÅÅÅMMDD-XXXX.",
+    errDate: "Datumdelen (ÅÅÅÅMMDD) är inte ett giltigt datum.",
+    submitted: "✓ Beslutet har skickats", submitFailed: m => `Kunde inte skicka (${m}). Försök igen.`,
+    unfinished: "Ofärdiga fall",
+    scrollUp: "Bläddra upp till tidigare ofärdiga fall", scrollDown: "Bläddra ner till fler ofärdiga fall",
+    reserveSuffix: " (reservnummer)", noPatientId: "Inget patient-ID ännu",
+    discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
+    confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
+    confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
+    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65 år)", adult: "Vuxen", child: "Barn (<15 år)",
+    criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
+    lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
+    noneFulfilled: "Inga kriterier uppfyllda",
+    noneObs: "Inga observandum uppfyllda",
+    refTitle: "Referens",
+    stepBack: "← Tillbaka",
+    stepNext: "Nästa →",
+    stepOf: (n, m) => `Steg ${n} av ${m}`,
+    obsNote: "Om inga kriterier för traumalarm är uppfyllda, men ett eller flera observandum föreligger, ska detta " +
+             "föranleda kontakt med jourhavande läkare för att prioritera handläggning av patient, anpassa behov av " +
+             "larm eller korrigera larmnivå.",
+    cardCrit: (k, n) => `${n} ` + ({
+      phys: n === 1 ? "fysiologiskt kriterium uppfyllt" : "fysiologiska kriterier uppfyllda",
+      anat: n === 1 ? "anatomiskt kriterium uppfyllt" : "anatomiska kriterier uppfyllda",
+      mech: n === 1 ? "kriterium för skademekanism uppfyllt" : "kriterier för skademekanism uppfyllda",
+    }[k] || (n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda")),
+    guideSub: (n1, n2, nObs) => {
+      const n = n1 + n2;
+      return n ? `${n} ${n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda"}`
+           : "Inga kriterier uppfyllda";
+    },
+    guideTitle: level => `Riktlinjer: ${level}`,
+    infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
+    explainL1: "Minst ett kriterium för nivå 1 är uppfyllt, så riktlinjerna ger traumalarm nivå 1.",
+    explainL2: "Inget kriterium för nivå 1 är uppfyllt men minst ett för nivå 2, så riktlinjerna ger traumalarm nivå 2.",
+    explainObs: "Inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm. Eftersom ett eller flera observandum " +
+                "föreligger bör jourhavande läkare kontaktas för att prioritera handläggning av patienten, anpassa behov " +
+                "av larm eller korrigera larmnivå.",
+    explainNone: "Alla grupper är genomgångna och inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm.",
+    guidePending: "Checklistan är inte klar",
+    guidePendingSub: "Kryssa ett kriterium, eller Inga kriterier uppfyllda, för att gå vidare",
+    explainPending: "Checklistan är inte klar än. Kryssa i de kriterier som gäller i varje grupp som visas, " +
+                    "eller Inga kriterier uppfyllda för att gå vidare till nästa grupp.",
+    group: "Datadriven traumaforskning",
+    dept: "Institutionen för klinisk vetenskap, intervention och teknik",
+  },
+};
+function t(key, ...args) {
+  const v = STR[lang][key] ?? STR.en[key];
+  return typeof v === "function" ? v(...args) : (v ?? key);
+}
+// Numbers in the local style (Swedish uses a decimal comma): num(0.5) → "0.5" / "0,5"; pct(0.123) → "12.3 %".
+const num = x => x.toLocaleString(lang === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 3 });
+const pct = p => (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB",
+  { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+// A text from CONFIG / GUIDELINES: { en, sv } in the current language, or a plain string as it is.
+const L = v => (v && typeof v === "object") ? (v[lang] ?? v.en) : v;
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el =>
+    el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, t(key));
+    }));
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+applyStaticText();
+const input = $("input"), submit = $("submit");
+
+/* Model picker: one button that opens a popup menu */
+const modelBtn = $("modelBtn"), menu = $("modelMenu");
+let selected = 0, active = 0;
+const currentModel = () => CONFIG.models[selected];
+
+CONFIG.models.forEach((m, i) => {
+  const li = document.createElement("li");
+  li.setAttribute("role", "option"); li.id = "opt-" + i;
+  li.innerHTML = `<span class="name"></span>
+                  <span class="desc"></span>`;
+  if (infoTemplate(m)) {
+    const info = document.createElement("span");
+    info.className = "info"; info.textContent = "i";   // title set in refreshModelText()
+    info.setAttribute("aria-hidden", "true");
+    li.append(info);
+    li.setAttribute("aria-describedby", "infoHint");   // screen readers: "Press I for model details."
+    // Clicking the icon opens the details instead of choosing the model.
+    info.addEventListener("click", e => { e.stopPropagation(); showInfo(i); });
+  }
+  li.addEventListener("click", () => choose(i));
+  li.addEventListener("mousemove", () => setActive(i));
+  menu.append(li);
+});
+const items = [...menu.children];
+// Model names, descriptions and the ⓘ tooltip, in the current language (also called on a language switch).
+function refreshModelText() {
+  items.forEach((li, i) => {
+    const m = CONFIG.models[i];
+    li.querySelector(".name").textContent = L(m.name);
+    li.querySelector(".desc").textContent = `${L(m.description)} ${t("thresholdSentence", num(m.threshold))}`;
+    const info = li.querySelector(".info");
+    if (info) info.title = t("modelDetails");
+  });
+}
+refreshModelText();
+
+function render() {
+  $("modelName").textContent = L(currentModel().name);
+  items.forEach((li, i) => li.setAttribute("aria-selected", i === selected));
+}
+function setActive(i) {
+  active = (i + items.length) % items.length;
+  items.forEach((li, j) => li.classList.toggle("active", j === active));
+  menu.setAttribute("aria-activedescendant", items[active].id);
+}
+function openMenu() {
+  menu.hidden = false; modelBtn.setAttribute("aria-expanded", "true");
+  setActive(selected); menu.focus();
+}
+function closeMenu(refocus = true) {
+  menu.hidden = true; modelBtn.setAttribute("aria-expanded", "false");
+  if (refocus) modelBtn.focus();
+}
+
+/* Model details window: fills from the model's <template id="info-<id>"> and opens as a dialog. */
+// Swedish details are in <template id="info-<id>-sv">; without one, the English template is used.
+function infoTemplate(m) {
+  return (lang === "sv" && document.getElementById("info-" + m.id + "-sv")) || document.getElementById("info-" + m.id);
+}
+const infoDialog = $("infoDialog");
+let infoOpener = null;   // element to give focus back to when the window closes
+/* Opens the details window with a title and content (used for model details and guideline results). */
+function openInfoWindow(title, content, opener) {
+  $("infoTitle").textContent = title;
+  $("infoBody").replaceChildren(content);
+  infoOpener = opener;
+  infoDialog.showModal();
+  $("infoBody").scrollTop = 0;
+}
+function showInfo(i, opener = modelBtn) {
+  const m = CONFIG.models[i], tpl = infoTemplate(m);
+  if (!tpl) return;
+  closeMenu(false);
+  openInfoWindow(L(m.name), tpl.content.cloneNode(true), opener);
+}
+$("infoClose").addEventListener("click", () => infoDialog.close());
+// Clicking the dimmed area outside the window closes it, but only when the press and the release
+// are both outside: selecting text inside and letting go elsewhere must not close the window.
+const outsideInfo = e => {
+  const r = infoDialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let infoPressOutside = false;
+infoDialog.addEventListener("pointerdown", e => { infoPressOutside = outsideInfo(e); });
+infoDialog.addEventListener("click", e => {
+  if (infoPressOutside && outsideInfo(e)) infoDialog.close();
+  infoPressOutside = false;
+});
+infoDialog.addEventListener("close", () => (infoOpener || modelBtn).focus());
+function choose(i) {
+  if (i !== selected) { $("result").classList.remove("show"); showTTA(false); } // old result belongs to the previous model
+  selected = i; render(); closeMenu();
+}
+
+modelBtn.addEventListener("click", () => menu.hidden ? openMenu() : closeMenu());
+menu.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+  else if (e.key === "i" || e.key === "I") { e.preventDefault(); showInfo(active); }
+  else if (e.key === "Escape" || e.key === "Tab") { closeMenu(e.key === "Escape"); }
+});
+document.addEventListener("click", e => {
+  if (!menu.hidden && !e.target.closest(".picker")) closeMenu(false);
+});
+render();
+
+/* Clear only shows when there is text to clear, and not while the case is locked. */
+function updateClear() {
+  $("clear").hidden = input.readOnly || input.value.length === 0;
+}
+/* Cmd+Enter (Mac) or Ctrl+Enter (Windows/Linux) runs the prediction */
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    if (!submit.disabled) $("form").requestSubmit();
+  }
+});
+const setPredictText = () => {
+  submit.title = t("predictKey", /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl");
+  if (submit.classList.contains("busy")) submit.innerHTML = `<span class="spinner"></span> ${t("predicting")}`;
+  else submit.textContent = t("predict");
+};
+setPredictText();
+input.addEventListener("input", () => {
+  $("count").textContent = t("chars", input.value.length);
+  updateClear();
+});
+updateClear();
+/* After a prediction the input is locked so the case can't be tweaked to see the
+   probability move. "New case" (in the TTA card, where the user finishes) clears everything
+   and unlocks it; the top "Clear" button is hidden while locked. */
+function setLocked(locked) {
+  input.readOnly = locked;
+  modelBtn.disabled = locked;
+  submit.disabled = locked;
+  if (!locked) $("actions").hidden = false;   // back for a new case or a retry after a failure
+  updateClear();
+}
+function startNewCase() {
+  parkCurrentCase();   // an unsubmitted case goes to (or stays in) "Unfinished cases"
+  clearScreen();
+}
+$("clear").addEventListener("click", startNewCase);
+$("newCase").addEventListener("click", startNewCase);
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || input.readOnly) return;
+  setLocked(true);
+  // While predicting, Predict keeps its full colour (not faded like a disabled button) but
+  // ignores clicks: the check on input.readOnly above stops a second request.
+  submit.disabled = false; submit.classList.add("busy"); submit.setAttribute("aria-busy", "true");
+  setPredictText();
+  const model = currentModel();
+  try {
+    // Wait for both the model and the minimum time; a failure still shows as soon as it happens.
+    const [out] = await Promise.all([predict(text, model),
+                                     new Promise(r => setTimeout(r, CONFIG.minPredictMs || 0))]);
+    show(out, model);
+  } catch (err) {
+    $("result").classList.add("show");
+    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("verdict").className = "verdict";
+    $("icon").textContent = "⚠️";
+    $("prob").textContent = "–"; $("fill").style.width = "0";
+    resultState = { error: err.message, model };
+    paintResultText();
+    showTTA(false);  // nothing to decide on without a prediction
+    setLocked(false); // failed: let the user retry with the same text
+  } finally {
+    submit.classList.remove("busy"); setPredictText(); submit.removeAttribute("aria-busy");
+    submit.disabled = input.readOnly;   // locked after a prediction, usable again after a failure
+    updateClear();
+  }
+});
+
+/* Texts of the result box (verdict, confidence, threshold, ⓘ), in the current language. resultState is
+   the last result shown: { p, model } or { error, model }; repainted on a language switch. */
+let resultState = null;
+function paintResultText() {
+  const r = resultState;
+  if (!r) return;
+  if (r.error !== undefined) {
+    const s = document.createElement("span");
+    s.className = "error"; s.textContent = t("predictFailed");
+    $("label").replaceChildren(s);
+    $("sub").textContent = r.error;
+  } else {
+    const thr = r.model.threshold, pos = r.p >= thr, margin = Math.abs(r.p - thr);
+    $("label").textContent = L(pos ? CONFIG.positiveLabel : CONFIG.negativeLabel);
+    $("sub").textContent = t(margin < 0.1 ? "confBorder" : margin < 0.3 ? "confModerate" : "confHigh");
+    $("thrLabel").textContent = t("thresholdLabel", num(thr));
+    $("prob").textContent = pct(r.p);
+  }
+  showModelUsed(r.model);
+}
+
+/* ⓘ button in the result box that opens the details of the model that made the prediction. */
+function showModelUsed(model) {
+  const slot = $("verdictInfo");
+  slot.replaceChildren();
+  // ⓘ at the right of the coloured result box: same model details as the ⓘ in the model menu.
+  if (infoTemplate(model)) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "info-btn"; btn.textContent = "i";
+    btn.title = t("modelDetails"); btn.setAttribute("aria-label", t("detailsAbout", L(model.name)));
+    btn.addEventListener("click", () => showInfo(CONFIG.models.indexOf(model), btn));
+    slot.append(btn);
+  }
+}
+
+function show(out, model) {
+  const p = out.probability;
+  const thr = model.threshold;
+  const pos = p >= thr;
+  $("result").classList.add("show");
+  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("verdict").className = "verdict " + (pos ? "pos" : "neg");
+  $("icon").textContent = pos ? "●" : "○";
+  const fill = $("fill");
+  fill.style.background = pos ? "var(--pos)" : "var(--neg)";
+  fill.style.width = "0";
+  requestAnimationFrame(() => { fill.style.width = (p * 100) + "%"; });
+  $("thr").style.left = (thr * 100) + "%";
+  resultState = { p, model };
+  paintResultText();
+  // Remember what the decision is about, so it can be submitted together with it.
+  // "key" and "createdAt" identify the case if it is parked in "Unfinished cases" and reopened.
+  lastCase = { text: input.value.trim(), model: model.id, probability: p, threshold: thr,
+               key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+               createdAt: new Date().toISOString(), submitted: false };
+  showTTA(true);
+  $("actions").hidden = true;   // model picker and Predict are done for this case; "New case" brings them back
+  resetTTA();               // each new prediction starts with no decision
+}
+
+/* The TTA card replaces the disclaimer: the disclaimer shows until a prediction is made,
+   then the TTA card takes over; a new case or a new model brings the disclaimer back. */
+function showTTA(visible) {
+  $("tta").hidden = !visible;
+  $("disclaimer").hidden = visible;
+  $("nextCase").hidden = !visible;
+}
+
+/* TTA decision: the user picks one of "1", "2", "none" (click again to unselect), enters the
+   patient ID, then presses "Submit". After a successful submit everything is locked
+   until "New case". */
+let ttaDecision = null, lastCase = null, currentKey = null;   // currentKey: unfinished case on screen
+const ttaButtons = [...document.querySelectorAll(".tta-btn")];
+const ttaSubmit = $("ttaSubmit"), ttaStatus = $("ttaStatus"), patientId = $("patientId");
+const reserveId = $("reserveId");
+/* Patient ID must be YYYYMMDD-XXXX with a real, non-future date. Coordination numbers
+   (samordningsnummer: day + 60) are accepted too. With "Reserve ID" ticked, any non-empty text is
+   accepted (reserve/temporary numbers have no fixed format). */
+function patientIdProblem(v) {
+  if (reserveId.checked) return v.trim() ? "" : t("errReserve");
+  const m = /^(\d{4})(\d{2})(\d{2})-\d{4}$/.exec(v);
+  if (!m) return t("errFormat");
+  const y = +m[1], mo = +m[2];
+  let d = +m[3]; if (d > 60) d -= 60;
+  const date = new Date(y, mo - 1, d);
+  const real = date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
+  if (!real || y < 1890 || date > new Date()) return t("errDate");
+  return "";
+}
+function showIdError(msg) {
+  $("patientIdError").textContent = msg;
+  $("patientIdError").hidden = !msg;
+  patientId.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+// Submit needs both a decision and a correctly formatted patient ID.
+function updateTTASubmit() {
+  ttaSubmit.disabled = ttaDecision === null || patientIdProblem(patientId.value) !== "";
+}
+// Personal identity number: keep only digits and add the hyphen automatically (also makes a
+// digits-only phone keypad work). Reserve IDs are left exactly as typed.
+patientId.addEventListener("input", e => {
+  if (!reserveId.checked) {
+    const digits = patientId.value.replace(/\D/g, "").slice(0, 12);
+    // The hyphen appears as soon as the 8 date digits are in. When deleting, it is only kept while
+    // digits follow it, so Backspace can go back past it.
+    const deleting = (e.inputType || "").startsWith("delete");
+    const withHyphen = deleting ? digits.length > 8 : digits.length >= 8;
+    patientId.value = withHyphen ? digits.slice(0, 8) + "-" + digits.slice(8) : digits;
+  }
+  const problem = patientIdProblem(patientId.value);
+  // Complain about a wrong date as soon as it is typed; about the format only once the field is left.
+  if (!problem || patientId.value.length === 13) showIdError(problem);
+});
+// Switch the field between the two kinds of ID.
+function applyIdMode() {
+  const reserve = reserveId.checked;
+  patientId.placeholder = t(reserve ? "reserveId" : "idPlaceholder");
+  patientId.inputMode = reserve ? "text" : "numeric";
+  if (reserve) patientId.removeAttribute("maxlength"); else patientId.maxLength = 13;
+}
+reserveId.addEventListener("change", () => {
+  applyIdMode();
+  showIdError("");
+  // Back to a personal identity number: reformat what is there (digits only, hyphen added).
+  patientId.dispatchEvent(new Event("input"));
+  if (!reserveId.checked && patientId.value) showIdError(patientIdProblem(patientId.value));
+  patientId.focus();
+});
+patientId.addEventListener("blur", () => {
+  if (patientId.value && !patientId.readOnly) showIdError(patientIdProblem(patientId.value));
+});
+// Status line under the Report: null (empty), "ok" (submitted) or { error }. Kept so it can be repainted
+// in another language.
+let ttaStatusState = null;
+function paintTTAStatus() {
+  const s = ttaStatusState;
+  ttaStatus.className = "tta-status" + (s === "ok" ? " ok" : s ? " err" : "");
+  ttaStatus.textContent = s === "ok" ? t("submitted") : s ? t("submitFailed", s.error) : "";
+}
+function setTTA(level) {
+  ttaDecision = level;
+  ttaButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.level === level));
+  ttaStatusState = null; paintTTAStatus();
+  updateTTASubmit();
+  syncCurrentCase();
+}
+/* Open or close the TTA details (the card header works like a dropdown). */
+function setTTAOpen(open) {
+  $("ttaBody").hidden = !open;
+  $("ttaToggle").setAttribute("aria-expanded", open);
+}
+$("ttaToggle").addEventListener("click", () => setTTAOpen($("ttaBody").hidden));
+function resetTTA() {
+  setTTAOpen(false);   // each new prediction starts with the details closed
+  ttaButtons.forEach(b => b.disabled = false);
+  patientId.value = ""; patientId.readOnly = false; showIdError("");
+  reserveId.checked = false; reserveId.disabled = false; applyIdMode();
+  ttaSubmit.hidden = false; ttaSubmit.textContent = t("submit");
+  $("newCase").className = "secondary"; $("newCase").disabled = false;
+  setTTA(null);
+}
+ttaButtons.forEach(b => b.addEventListener("click", () =>
+  setTTA(b.dataset.level === ttaDecision ? null : b.dataset.level)));
+patientId.addEventListener("input", () => { updateTTASubmit(); syncCurrentCase(); });
+// Enter in the ID field submits, if everything needed is filled in.
+patientId.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !ttaSubmit.disabled && !ttaSubmit.hidden) { e.preventDefault(); ttaSubmit.click(); }
+});
+
+async function saveDecision(record) {
+  if (CONFIG.demo) { await new Promise(r => setTimeout(r, 500)); return; }   // demo: pretend to save
+  const res = await fetch(CONFIG.decisionEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  });
+  if (!res.ok) throw new Error(t("serverError", res.status));
+}
+ttaSubmit.addEventListener("click", async () => {
+  const id = patientId.value.trim();
+  if (!ttaDecision || patientIdProblem(id) || !lastCase) return;
+  ttaButtons.forEach(b => b.disabled = true);
+  patientId.readOnly = true; reserveId.disabled = true;
+  ttaSubmit.disabled = true; $("newCase").disabled = true;   // no leaving mid-submit
+  ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
+  try {
+    const { key, submitted, ...caseData } = lastCase;   // key/submitted are page-internal
+    await saveDecision({ ...caseData, patientId: id,
+                         patientIdType: reserveId.checked ? "reserve" : "personnummer",
+                         decision: ttaDecision, submittedAt: new Date().toISOString() });
+    lastCase.submitted = true;   // done: "New case" will not park it
+    pending = pending.filter(c => c.key !== lastCase.key);   // finished: off the unfinished list
+    currentKey = null; savePending();
+    ttaSubmit.hidden = true;
+    $("newCase").className = "primary"; $("newCase").disabled = false;   // only thing left: start the next case
+    ttaStatusState = "ok"; paintTTAStatus();
+  } catch (err) {
+    ttaButtons.forEach(b => b.disabled = false);   // failed: let the user try again
+    patientId.readOnly = false; reserveId.disabled = false; $("newCase").disabled = false;
+    ttaSubmit.disabled = false; ttaSubmit.textContent = t("submit");
+    ttaStatusState = { error: err.message }; paintTTAStatus();
+  }
+});
+
+/* ---------- Unfinished cases ----------
+   A case that has a prediction but no submitted decision is "parked" when the user leaves it
+   (New case, or opening another unfinished case). Parked cases are listed in the left column and
+   can be reopened exactly as they were — same text, model, prediction, TTA choice and patient ID —
+   without running the model again. The case being worked on stays in the list, highlighted, and
+   leaves the list once its decision is submitted. Cases are kept in sessionStorage: they survive a
+   reload of the page, but are cleared when the browser tab is closed. */
+const PENDING_KEY = "trauma-triage-unfinished";
+let pending = [];
+try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY)) || []; } catch { pending = []; }
+function savePending() {
+  try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch { /* storage full or blocked */ }
+  renderPending();
+}
+// Busy = a prediction or a submit is in progress; switching cases then is not allowed.
+const busy = () => submit.classList.contains("busy") || $("newCase").disabled;
+// The unfinished case currently on screen, as a list entry.
+const unfinishedOnScreen = () => !$("tta").hidden && lastCase && !lastCase.submitted;
+const entryFor = c => ({ ...c, decision: ttaDecision, patientId: patientId.value, reserveId: reserveId.checked });
+
+// keepOnScreen: save a copy but leave the case open (used when the page is being left).
+function parkCurrentCase(keepOnScreen = false) {
+  if (unfinishedOnScreen()) {
+    const entry = entryFor(lastCase);
+    const i = pending.findIndex(c => c.key === entry.key);
+    if (i >= 0) pending[i] = entry;      // already listed: update it where it is
+    else pending.unshift(entry);         // new: most recent first
+  }
+  if (!keepOnScreen) { lastCase = null; currentKey = null; }
+  savePending();
+}
+
+// Keep the highlighted entry up to date while its TTA choice or patient ID is being filled in.
+function syncCurrentCase() {
+  if (!currentKey || !unfinishedOnScreen() || lastCase.key !== currentKey) return;
+  const i = pending.findIndex(c => c.key === currentKey);
+  if (i >= 0) { pending[i] = entryFor(lastCase); savePending(); }
+}
+
+/* Clears the screen for a new case (without parking anything). */
+function clearScreen() {
+  setLocked(false);
+  input.value = ""; input.dispatchEvent(new Event("input"));
+  $("result").classList.remove("show"); showTTA(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  input.focus({ preventScroll: true });
+}
+
+function openPending(key) {
+  if (busy() || key === currentKey) return;
+  // Text typed for a new case (not yet predicted) would be replaced: ask first.
+  if (!input.readOnly && input.value.trim() &&
+      !confirm(t("confirmReplace"))) return;
+  const c = pending.find(x => x.key === key);
+  if (!c) return;
+  parkCurrentCase();
+  // Restore the case exactly as it was.
+  const i = Math.max(0, CONFIG.models.findIndex(m => m.id === c.model));
+  selected = i; render();
+  input.value = c.text; input.dispatchEvent(new Event("input"));
+  setLocked(true);
+  show({ probability: c.probability }, CONFIG.models[i]);
+  Object.assign(lastCase, { key: c.key, createdAt: c.createdAt });   // same case, not a new one
+  setTTA(c.decision);
+  reserveId.checked = !!c.reserveId; applyIdMode();   // before the ID, so it is formatted the right way
+  patientId.value = c.patientId || "";
+  patientId.dispatchEvent(new Event("input"));
+  setTTAOpen(true);   // an unfinished case is opened to finish the report: show it straight away
+  currentKey = key;
+  renderPending();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function discardPending(key) {
+  if (!confirm(t("confirmDiscard"))) return;
+  pending = pending.filter(x => x.key !== key);
+  if (key === currentKey) { currentKey = null; lastCase = null; clearScreen(); }   // it was on screen
+  savePending();
+}
+
+const ttaName = d => t({ "1": "tta1", "2": "tta2", "none": "ttaNone" }[d]);
+function renderPending() {
+  const list = $("pendingList");
+  list.replaceChildren();
+  $("pendingCount").textContent = pending.length;
+  $("pending").hidden = pending.length === 0;
+  for (const c of pending) {
+    const li = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button"; open.className = "pending-item";
+    if (c.key === currentKey) {   // the case on screen
+      open.classList.add("current");
+      open.setAttribute("aria-current", "true");
+    }
+    const id = document.createElement("span");
+    id.className = "pi-id" + (c.patientId ? "" : " none");
+    id.textContent = c.patientId ? c.patientId + (c.reserveId ? t("reserveSuffix") : "") : t("noPatientId");
+    const text = document.createElement("span");
+    text.className = "pi-text"; text.textContent = c.text;
+    const meta = document.createElement("span");
+    meta.className = "pi-meta";
+    const time = new Date(c.createdAt).toLocaleTimeString(lang === "sv" ? "sv-SE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+    const model = L((CONFIG.models.find(m => m.id === c.model) || {}).name) || c.model;
+    meta.textContent = [time, model, pct(c.probability),
+                        c.decision ? ttaName(c.decision) : null].filter(Boolean).join(" · ");
+    open.append(id, text, meta);
+    open.addEventListener("click", () => openPending(c.key));
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "pi-remove"; remove.textContent = "×";
+    remove.setAttribute("aria-label", t("discardCase", c.patientId || t("withoutId")));
+    remove.title = t("discard");
+    remove.addEventListener("click", () => discardPending(c.key));
+    li.append(open, remove);
+    list.append(li);
+  }
+  updateMoreCases();
+}
+renderPending();
+// Show the fade and the arrow only while there are cases hidden below the visible part of the list.
+function updateMoreCases() {
+  const ul = $("pendingList");
+  const above = ul.scrollTop > 2;
+  const more = ul.scrollHeight - ul.scrollTop - ul.clientHeight > 2;
+  ul.classList.toggle("has-above", above);
+  ul.classList.toggle("has-more", more);
+  $("lessCases").hidden = !above;
+  $("moreCases").hidden = !more;
+}
+$("pendingList").addEventListener("scroll", updateMoreCases);
+// The list changes height with the window and with the page (e.g. when Report opens).
+new ResizeObserver(updateMoreCases).observe($("pendingList"));
+const scrollCases = dir => {
+  const ul = $("pendingList");
+  ul.scrollBy({ top: dir * ul.clientHeight * 0.8, behavior: "smooth" });
+};
+$("moreCases").addEventListener("click", () => scrollCases(1));
+$("lessCases").addEventListener("click", () => scrollCases(-1));
+// Leaving or reloading the page also parks an unfinished case, so it is in the list on return.
+window.addEventListener("pagehide", () => parkCurrentCase(true));
+// If the browser brings the page back as it was (back/forward), the case is still open on
+// screen and now in the list: highlight it as the current one.
+window.addEventListener("pageshow", e => {
+  if (e.persisted && unfinishedOnScreen()) { currentKey = lastCase.key; renderPending(); }
+});
+
+/* ---------- Language switch ----------
+   Re-applies every text in the chosen language without reloading: nothing typed, ticked or chosen is lost.
+   An open details window is closed (it is reopened in the new language with one click). */
+function setLang(l) {
+  if (l === lang || !STR[l]) return;
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
+  if (infoDialog.open) infoDialog.close();
+  applyStaticText();
+  refreshModelText(); render();
+  $("count").textContent = t("chars", input.value.length);
+  setPredictText();
+  paintResultText();
+  applyIdMode();
+  if (!$("patientIdError").hidden) showIdError(patientIdProblem(patientId.value));
+  if (ttaSubmit.querySelector(".spinner")) ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
+  else ttaSubmit.textContent = t("submit");
+  paintTTAStatus();
+  renderPending();
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+</script>
+</body>
+</html>
