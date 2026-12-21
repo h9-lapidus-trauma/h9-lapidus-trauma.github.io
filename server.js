@@ -11,16 +11,17 @@ const GROUP_SERVER = {
   address: "",                    // e.g. "https://grp-lapidus-trauma.kh.sll.se"
   check: "/health",               // any HTTPS answer from here counts (no CORS needed: no-cors)
   waitMs: 4000,                   // how long to wait for it
-  // Simulate being on the hospital network, so the pages can be tried as they are there: set by GRP Lapidus Trauma's
-  // preview of the site on this Mac (its Simulate Hospital Network switch) and nowhere else, never on the published
-  // site; the server's tools then open their demo
-  simulated: window.groupServerSimulated === true,
+  // Simulate being on the hospital network, so the pages can be tried as they are there: a copy of the site opened
+  // from this Mac's files with ?simulate in its address (GRP Lapidus Trauma's Preview ▸ Open Simulating the Hospital
+  // Network), never the published site; the links between the pages keep it (below); the server's tools then open
+  // their demo
+  simulated: location.protocol === "file:" && new URLSearchParams(location.search).has("simulate"),
 };
 
 // Where a tool on the server is opened: its address there ("/triage/" → "https://…/triage/"), or while simulated its
 // demo page on this site (demo, e.g. "classifier.html"); "" while no server is set
 function groupToolURL(path, demo) {
-  return GROUP_SERVER.simulated ? demo : groupServerURL(path);
+  return GROUP_SERVER.simulated ? demo + "?simulate" : groupServerURL(path);
 }
 
 // The address a path on the server has ("/decision" → "https://…/decision"); "" while no server is set
@@ -44,4 +45,12 @@ async function groupServerReachable() {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// While simulated, the links between the site's own pages keep ?simulate, so the simulation goes on from page to page
+if (GROUP_SERVER.simulated) {
+  const keep = () => document.querySelectorAll('a[href$=".html"]').forEach(link => {
+    if (!/^[a-z]+:|^\/\//i.test(link.getAttribute("href"))) link.href = link.getAttribute("href") + "?simulate";
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keep); else keep();
 }

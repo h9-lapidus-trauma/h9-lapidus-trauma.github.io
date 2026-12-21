@@ -15,17 +15,17 @@ offer it.
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
-  hidden, then shown as any card, its "Internal" badge ("Intern") in KI's plum (`--network`, #4F0433 on #F1E4EC), its Open button the others' blue;
-  the simulator's switch stays teal and linking straight to the server once it
-  answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
+  hidden, then shown as any card, its "Internal" badge ("Intern") in KI's plum (`--network`, #4F0433 on #F1E4EC), its Open button the others' blue,
+  linking straight to the server once it answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
   always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
-  **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview opens this folder's
-  site in a window of the app's with a Simulate Hospital Network switch, which sets `window.groupServerSimulated`
-  before the pages run (`server.js`'s `GROUP_SERVER.simulated`): the server counts as answering, so the server's
-  tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with them.
-  The published site has no switch (the user's decision, 2026-12-21, after a switch on the site and `?simulate`).
+  **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview menu opens this
+  folder's site in the default browser, and Open Simulating the Hospital Network with `?simulate` in the address,
+  which `server.js` (`GROUP_SERVER.simulated`) honours on a `file:` address alone, never on the published site; while
+  simulated the links between the pages keep it, and the server counts as answering, so its tools show (opening their
+  demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with them (the user's decisions,
+  2026-12-21, after a switch on the site and a public `?simulate`).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
@@ -48,6 +48,8 @@ offer it.
 - `VERSION`: its version, raised by the app's Release as the packages' are (the kind of change chosen in its row;
   the user's request, 2026-12-21, from 0.1.1, its last as a package). Public on GitHub as every file here.
 
+- On a phone (520px wide or less, each page alike): the footer's logo above the group's name, and the language
+  switch on the back link's line, its right edge the content's (the user's requests, 2026-12-21).
 - The site's files are kept as they were supplied; don't reformat them. Everything in the repository is served, so
   a file that isn't the site's (notes, sources such as PDFs) is not kept here.
 - Every push to `main` publishes the site, a minute or two after GitLab mirrors it. It is public: who may see it is
