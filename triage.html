@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-i18n="title">AI-based Triage</title>
+<style>
+  /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+     Variable font: one file per character set covers every weight. */
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  }
+  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 56px 20px 40px; }
+  .back { display: inline-block; margin: 0 0 24px; color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .back:hover { color: var(--ink); }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* One card: either "Checking…" while the server is asked, or the message once it hasn't answered. */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px 26px;
+  }
+  .card h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.25; }
+  .card p { margin: 0 0 12px; color: var(--muted); }
+  .card p:last-of-type { margin-bottom: 0; }
+  .checking { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+  .spinner {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    border: 3px solid #ECECE6; border-top-color: var(--accent); animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+  .icon {
+    display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 0 16px;
+    border-radius: 50%; background: #ECECE6; color: var(--accent);
+  }
+  .icon svg { width: 24px; height: 24px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; }
+  .button {
+    font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; cursor: pointer;
+    border-radius: 999px; padding: 10px 20px; text-decoration: none; white-space: nowrap;
+  }
+  .button:hover { filter: brightness(1.12); }
+  .link { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .button:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  footer {
+    width: 100%; padding: 18px 28px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* The logo file has ~16% built-in clear space on each side; negative margins trim it. */
+  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
+  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
+  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
+  .brand .group { font-weight: 600; color: var(--ink); }
+  /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
+  body { position: relative; }
+  .lang-switch {
+    position: absolute; top: 14px; right: 16px; z-index: 30;
+    display: flex; gap: 2px; padding: 3px; background: #ECECE6; border-radius: 10px;
+  }
+  .lang-switch button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+  <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
+    <span>SV</span>
+  </button>
+  <button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#ukS)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <span>EN</span>
+  </button>
+</div>
+<main>
+  <a class="back" href="index.html" data-i18n="back">← All tools</a>
+
+  <!-- While the server is asked (at most server.js's waitMs) -->
+  <div class="card checking" id="checking" role="status" hidden>
+    <span class="spinner" aria-hidden="true"></span>
+    <span data-i18n="checking">Connecting to the group's server…</span>
+  </div>
+
+  <!-- When it hasn't answered: shown at once without JavaScript, or while no server is configured -->
+  <div class="card" id="unavailable">
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    </div>
+    <h1 data-i18n="h1">Only available on KI's network</h1>
+    <p data-i18n="body1">AI-based triage runs on our research group's own server, which can only be reached from Karolinska Institutet's network.</p>
+    <p data-i18n="body2">Connect to KI's network and try again.</p>
+    <div class="actions">
+      <button type="button" class="button" id="retry" data-i18n="retry" hidden>Try again</button>
+      <a class="link" id="anyway" href="#" data-i18n="anyway" hidden>Open anyway</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div class="dept">
+      <span class="group" data-i18n="group">Data-driven trauma science</span>
+      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+</footer>
+<script src="server.js"></script>
+<script>
+/* AI-based triage is served by the group's server, reachable only on KI's network (server.js: its address and the
+   check). This page asks whether the server answers; if it does, the visitor is sent on to the tool, otherwise told
+   it is only on KI's network. Anyone who refused Chrome's question about their local network gets the message even
+   there, so "Open anyway" goes to the tool directly. */
+const PAGE = "/triage/";          // where on the server the tool is
+
+const LANG_KEY = "site-lang";
+const STR = {
+  en: {
+    language: "Language", title: "AI-based Triage", back: "← All tools",
+    checking: "Connecting to the group's server…",
+    h1: "Only available on KI's network",
+    body1: "AI-based triage runs on our research group's own server, which can only be reached from Karolinska Institutet's network.",
+    body2: "Connect to KI's network and try again.",
+    retry: "Try again", anyway: "Open anyway",
+    group: "Data-driven trauma science",
+    dept: "Department of Clinical Science, Intervention and Technology",
+  },
+  sv: {
+    language: "Språk", title: "AI-baserad triage", back: "← Alla verktyg",
+    checking: "Ansluter till gruppens server…",
+    h1: "Endast tillgänglig i KI:s nätverk",
+    body1: "AI-baserad triage körs på vår forskargrupps egen server, som bara går att nå från Karolinska Institutets nätverk.",
+    body2: "Anslut till KI:s nätverk och försök igen.",
+    retry: "Försök igen", anyway: "Öppna ändå",
+    group: "Datadriven traumaforskning",
+    dept: "Institutionen för klinisk vetenskap, intervention och teknik",
+  },
+};
+let lang;
+try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
+if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el =>
+    el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, STR[lang][key]);
+    }));
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch { /* blocked */ }
+  applyLang();
+}));
+applyLang();
+
+const checking = document.getElementById("checking");
+const unavailable = document.getElementById("unavailable");
+const retry = document.getElementById("retry");
+const anyway = document.getElementById("anyway");
+const tool = groupServerURL(PAGE);
+
+async function check() {
+  checking.hidden = false;
+  unavailable.hidden = true;
+  if (await groupServerReachable()) {
+    location.replace(tool);
+    return;
+  }
+  checking.hidden = true;
+  unavailable.hidden = false;
+  retry.focus();
+}
+
+if (tool) {
+  anyway.href = tool;
+  anyway.hidden = false;
+  retry.hidden = false;
+  retry.addEventListener("click", check);
+  check();
+}
+</script>
+</body>
+</html>

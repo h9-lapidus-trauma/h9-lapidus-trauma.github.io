@@ -1,9 +1,0 @@
-deploy:
-  image: node:20
-  script:
-    - mkdir -p public
-    - cp -r *.html *.svg fonts public/
-    - npx wrangler pages project create h9-lapidus-trauma --production-branch=main || true
-    - npx wrangler pages deploy public --project-name=h9-lapidus-trauma --branch=main --commit-dirty=true
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"

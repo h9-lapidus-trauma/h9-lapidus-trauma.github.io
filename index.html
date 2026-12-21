@@ -20,6 +20,8 @@
   :root {
     --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
     --line: #DADAD4; --accent: #1F4E79;
+    /* Tools on the group's server (KI's network alone): KI's plum */
+    --network: #4F0433; --network-line: #D9BFCF; --network-tint: #FCF8FA;
   }
   * { box-sizing: border-box; }
   body {
@@ -68,6 +70,17 @@
   .tool .go {
     flex: none; font-weight: 600; color: #fff; background: var(--accent);
     border-radius: 999px; padding: 10px 20px; white-space: nowrap;
+  }
+  /* Tools that run on the group's server: hidden until the server answers (server.js), then in KI's plum with a
+     "KI network" badge, so they read as different without the colour too. */
+  .tool[hidden] { display: none; }
+  .tool.server { background: var(--network-tint); border-color: var(--network-line); }
+  a.tool.server:hover { border-color: var(--network); }
+  a.tool.server:focus-visible { outline-color: var(--network); }
+  .tool.server .go { background: var(--network); }
+  .tool .badge {
+    display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #F1E4EC;
   }
   /* Not-yet-available tools: same card, muted, not clickable. */
   .tool.soon { background: #FBFBF9; border-style: dashed; cursor: default; }
@@ -135,9 +148,11 @@
 
   <nav aria-label="Tools" data-i18n-attr="aria-label:tools">
   <div class="tools">
-    <a class="tool" href="classifier.html">
+    <!-- Tools on the group's server: data-server-page is where on the server; shown, linking there, only while
+         the server answers (see the script below and server.js) -->
+    <a class="tool server" href="triage.html" data-server-page="/triage/" hidden>
       <div>
-        <h2 data-i18n="triageName">AI-based Triage</h2>
+        <h2><span data-i18n="triageName">AI-based Triage</span><span class="badge" data-i18n="network">KI network</span></h2>
         <p data-i18n="triageDesc">Describe a trauma case and an AI model suggests whether to activate the trauma team.</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
@@ -187,6 +202,7 @@
     </div>
   </div>
 </footer>
+<script src="server.js"></script>
 <script>
 /* Language switch (English / Swedish). Texts are marked with data-i18n="key" or
    data-i18n-attr="attribute:key"; the choice is shared with the tool pages via localStorage. */
@@ -200,7 +216,7 @@ const STR = {
     triageDesc: "Describe a trauma case and an AI model suggests whether to activate the trauma team.",
     guideName: "Guideline-based Triage",
     guideDesc: "Step through the national trauma team activation criteria to get the TTA level.",
-    open: "Open →", soon: "Coming soon",
+    open: "Open →", soon: "Coming soon", network: "KI network",
     mortName: "Mortality Predictor", mortDesc: "Estimate the probability of in-hospital mortality after trauma.",
     regName: "Registry Explorer", regDesc: "Browse summary statistics and trends from the trauma registry.",
     group: "Data-driven trauma science",
@@ -214,7 +230,7 @@ const STR = {
     triageDesc: "Beskriv ett traumafall så föreslår en AI-modell om traumateamet ska larmas.",
     guideName: "Riktlinjebaserad triage",
     guideDesc: "Gå igenom de nationella traumalarmskriterierna steg för steg och få fram larmnivån.",
-    open: "Öppna →", soon: "Kommer snart",
+    open: "Öppna →", soon: "Kommer snart", network: "KI-nätverket",
     mortName: "Mortalitetsprediktion", mortDesc: "Skatta sannolikheten för död på sjukhus efter trauma.",
     regName: "Registerutforskare", regDesc: "Utforska sammanfattande statistik och trender från traumaregistret.",
     group: "Datadriven traumaforskning",
@@ -240,6 +256,15 @@ document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener
   applyLang();
 }));
 applyLang();
+
+// The tools on the group's server: shown, linking straight to it, once it answers; never otherwise
+groupServerReachable().then(reachable => {
+  if (!reachable) return;
+  document.querySelectorAll("[data-server-page]").forEach(tool => {
+    tool.href = groupServerURL(tool.dataset.serverPage);
+    tool.hidden = false;
+  });
+});
 </script>
 </body>
 </html>
