@@ -428,6 +428,7 @@
     .brand { flex-direction: column; text-align: center; gap: 14px; }
     .brand .divider { width: 48px; height: 1px; align-self: center; }
     .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
+    footer { display: none; }   /* on a phone the footer is the start page's alone (the user's request, 2026-12-21) */
   }
   .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
@@ -444,8 +445,9 @@
   .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* On a phone the switch on the back link's line, its right edge the content's (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .lang-switch { top: 26px; right: 20px; } }
+  /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
+     (the user's request, 2026-12-21) */
+  @media (max-width: 520px) { .lang-switch { display: none; } }
   /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
      of the screen and settles in its normal place at the end of the list. */
   .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }

@@ -50,9 +50,11 @@ offer it.
 - `VERSION`: its version, raised by the app's Release as the packages' are (the kind of change chosen in its row;
   the user's request, 2026-12-21, from 0.1.1, its last as a package). Public on GitHub as every file here.
 
-- On a phone (520px wide or less, each page alike): the footer's logo above the group's name (the department's name
+- On a phone (520px wide or less, each page alike): the footer (KI's logo and the group) on the start page alone,
+  the others without it (the user's request, 2026-12-21); its logo above the group's name (the department's name
   in two even lines, `text-wrap: balance`), and the language
-  switch on the back link's line, its right edge the content's (the user's requests, 2026-12-21).
+  switch on the start page alone, its right edge the content's (the choice kept for every page, `site-lang`; the
+  user's requests, 2026-12-21).
 - The site's files are kept as they were supplied; don't reformat them. Everything in the repository is served, so
   a file that isn't the site's (notes, sources such as PDFs) is not kept here.
 - Every push to `main` publishes the site, a minute or two after GitLab mirrors it. It is public: who may see it is
