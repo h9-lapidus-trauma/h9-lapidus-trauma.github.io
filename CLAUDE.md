@@ -11,7 +11,7 @@ group's Finder package until 2026-12-20, when it stopped being a Python package 
 installs it, and the GitLab project carries the topic `not-a-package`, so the app's Packages section doesn't
 offer it.
 
-- `index.html`: the landing page, the group's tools (Available, and Coming soon folded); a tool still being tried out
+- `index.html`: the landing page, the group's tools (Available, and Coming soon folded, none now); a tool still being tried out
   has a "Prototype" badge ("Prototyp", amber, `.badge.prototype`: Guideline-based Triage, the user's request, 2026-12-21), beside its page's title too, as
   "Internal" is beside `classifier.html`'s (each page's tags as its card's on the landing page).
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
@@ -32,6 +32,12 @@ offer it.
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
 - `classifier.html`: the AI-based Triage tool itself, in demo mode here (`CONFIG.demo`); the server is to serve it.
+- `mortality.html`: the Mortality Predictor (a Prototype; the user's request, 2026-12-22): the patient's values
+  (age, mechanism, GCS, systolic blood pressure, respiratory rate, heart rate, ISS) in, each score worked out in the
+  page as they are typed (nothing sent): **RTS** (Champion 1989, its score) and **TRISS** (Boyd 1987, the MTOS
+  coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two prototypes,
+  Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Prototype badge). Each says
+  which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
 - `guidelines.html`: Guideline-based Triage, a checklist of the Swedish national trauma team activation criteria (Säker Traumavård, 2024; its source PDF is not kept here).
 - `KI_digital_logotyp_positiv_RGB.svg`: Karolinska Institutet's logo, as KI supplies it.
 - `fonts/`: DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
@@ -41,8 +47,8 @@ offer it.
   GitHub Pages publishes from `main`, the repository's root. No CI: the project has no `.gitlab-ci.yml`. The whole
   repository is public there, its history and notes too, so nothing secret ever goes in.
   `.nojekyll` (empty) keeps GitHub from running Jekyll, which would turn `README.md` and `CLAUDE.md` into pages.
-- Every page is self-contained (its CSS and JavaScript inline) but for `server.js`, which all four share
-  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`); nothing is built. Supplied together on 2026-12-21
+- Every page is self-contained (its CSS and JavaScript inline) but for `server.js`, which all five share
+  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`, `mortality.html`); nothing is built. Supplied together on 2026-12-21
   (the user's `frontend` folder), replacing the earlier landing page.
 
 ## Conventions

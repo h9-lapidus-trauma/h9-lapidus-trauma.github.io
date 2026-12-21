@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-i18n="title">Mortality Predictor</title>
+<style>
+  /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+     Variable font: one file per character set covers every weight. */
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  }
+  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 56px 20px 40px; }
+  .back { display: inline-block; margin: 0 0 24px; color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .back:hover { color: var(--ink); }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .back { color: var(--accent); }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.25; }
+  header p { margin: 0 0 24px; color: var(--muted); }
+  /* "Prototype" ("Prototyp") beside the title and on a made-up model, as on the landing page's card */
+  .badge {
+    display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #7A4B00; background: #FBEFD5;
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 14px; font-size: 1.05rem; }
+  /* The patient's values: two columns, one on a phone */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .field label { display: block; margin-bottom: 5px; font-size: .9rem; font-weight: 600; }
+  .field .hint { font-weight: 400; color: var(--muted); }
+  .field input {
+    width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .field input[aria-invalid="true"] { border-color: #B3261E; }
+  .choice { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .choice button {
+    flex: 1; font: inherit; font-size: .95rem; padding: 6px 8px; border: 0; border-radius: 7px; background: none;
+    color: var(--muted); cursor: pointer;
+  }
+  .choice button[aria-pressed="true"] { background: #E4EAF2; color: var(--accent); font-weight: 600; }
+  .choice button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+  /* Each score: its name, what it is, its value, and how far it is from complete */
+  .score { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .score h3 { margin: 0 0 4px; font-size: 1rem; }
+  .score h3 .badge { margin-left: 8px; vertical-align: 1px; font-size: .72rem; padding: 1px 8px; }
+  .score p { margin: 0; font-size: .9rem; color: var(--muted); }
+  .score .value { flex: none; text-align: right; font-size: 1.6rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+  .score .value small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  .score .value.missing { font-size: .9rem; font-weight: 400; color: var(--muted); max-width: 12rem; white-space: normal; }
+  .bar { height: 6px; margin-top: 14px; border-radius: 3px; background: #ECECE6; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .2s; }
+  .bar.fake span { background: #C58A1A; }
+  .card.fake { border-style: dashed; }
+  .disclaimer { margin: 8px 4px 0; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+  .ref { margin: 28px 4px 0; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+  .ref h3 { margin: 0 0 4px; font-size: .85rem; color: var(--ink); }
+  [hidden] { display: none !important; }
+
+  footer {
+    width: 100%; padding: 18px 28px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* The logo file has ~16% built-in clear space on each side; negative margins trim it. */
+  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
+  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
+  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
+  .brand .group { font-weight: 600; color: var(--ink); }
+  /* On a phone the logo above the group's name, the divider a short line between them (the user's request, 2026-12-21) */
+  @media (max-width: 520px) {
+    footer { justify-content: center; }
+    .brand { flex-direction: column; text-align: center; gap: 14px; }
+    .brand .divider { width: 48px; height: 1px; align-self: center; }
+    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
+    footer { display: none; }   /* on a phone the footer is the start page's alone (the user's request, 2026-12-21) */
+  }
+  /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
+  body { position: relative; }
+  .lang-switch {
+    position: absolute; top: 14px; right: 16px; z-index: 30;
+    display: flex; gap: 2px; padding: 3px; background: #ECECE6; border-radius: 10px;
+  }
+  .lang-switch button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
+     (the user's request, 2026-12-21) */
+  @media (max-width: 520px) { .lang-switch { display: none; } }
+</style>
+</head>
+<body>
+<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+  <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
+    <span>SV</span>
+  </button>
+  <button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#ukS)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <span>EN</span>
+  </button>
+</div>
+<main>
+  <a class="back" href="index.html" data-i18n="back">← Home</a>
+  <header>
+    <h1><span data-i18n="title">Mortality Predictor</span><span class="badge" data-i18n="prototype">Prototype</span></h1>
+    <p data-i18n="intro">Enter the patient's values to estimate the probability of in-hospital death with several scores.</p>
+  </header>
+
+  <!-- The patient's values: each score uses those it needs and says which are missing -->
+  <section class="card" aria-labelledby="valuesHead">
+    <h2 id="valuesHead" data-i18n="values">Patient</h2>
+    <div class="fields">
+      <div class="field"><label for="age"><span data-i18n="age">Age</span> <span class="hint" data-i18n="years">(years)</span></label>
+        <input id="age" type="number" inputmode="numeric" min="0" max="120" step="1"></div>
+      <div class="field"><label id="mechHead" data-i18n="mechanism">Mechanism</label>
+        <div class="choice" role="group" aria-labelledby="mechHead">
+          <button type="button" id="blunt" aria-pressed="true" data-i18n="blunt">Blunt</button>
+          <button type="button" id="penetrating" aria-pressed="false" data-i18n="penetrating">Penetrating</button>
+        </div></div>
+      <div class="field"><label for="gcs"><span data-i18n="gcs">GCS</span> <span class="hint">(3–15)</span></label>
+        <input id="gcs" type="number" inputmode="numeric" min="3" max="15" step="1"></div>
+      <div class="field"><label for="sbp"><span data-i18n="sbp">Systolic blood pressure</span> <span class="hint">(mmHg)</span></label>
+        <input id="sbp" type="number" inputmode="numeric" min="0" max="300" step="1"></div>
+      <div class="field"><label for="rr"><span data-i18n="rr">Respiratory rate</span> <span class="hint" data-i18n="perMin">(/min)</span></label>
+        <input id="rr" type="number" inputmode="numeric" min="0" max="80" step="1"></div>
+      <div class="field"><label for="hr"><span data-i18n="hr">Heart rate</span> <span class="hint" data-i18n="perMin">(/min)</span></label>
+        <input id="hr" type="number" inputmode="numeric" min="0" max="300" step="1"></div>
+      <div class="field"><label for="iss"><span data-i18n="iss">ISS</span> <span class="hint">(1–75)</span></label>
+        <input id="iss" type="number" inputmode="numeric" min="1" max="75" step="1"></div>
+    </div>
+  </section>
+
+  <!-- The scores, worked out as the values are typed (scores below) -->
+  <div id="scores"></div>
+
+  <p class="disclaimer" data-i18n="disclaimer">For research and education only, never for decisions about a patient. The prototypes' numbers are made up.</p>
+
+  <section class="ref">
+    <h3 data-i18n="refTitle">References</h3>
+    <p data-i18n="refText">RTS: Champion HR et al. A revision of the Trauma Score. J Trauma 1989;29:623–9. TRISS: Boyd CR, Tolson MA, Copes WS. Evaluating trauma care: the TRISS method. J Trauma 1987;27:370–8, with the Major Trauma Outcome Study's coefficients (Champion HR et al., J Trauma 1990;30:1356–65).</p>
+  </section>
+</main>
+
+<footer>
+  <div class="brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div class="dept">
+      <span class="group" data-i18n="group">Data-driven trauma science</span>
+      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+</footer>
+<script src="server.js"></script>
+<script>
+/* Mortality Predictor: the patient's values in, each score's estimate out, worked out in this page alone (nothing is
+   sent anywhere). RTS and TRISS are the published ones; the two prototypes are made up, to show how the group's own
+   models will sit beside them, and say so (the user's request, 2026-12-22). */
+const LANG_KEY = "site-lang";
+const STR = {
+  en: {
+    language: "Language", title: "Mortality Predictor", back: "← Home", prototype: "Prototype",
+    intro: "Enter the patient's values to estimate the probability of in-hospital death with several scores.",
+    values: "Patient", age: "Age", years: "(years)", mechanism: "Mechanism", blunt: "Blunt", penetrating: "Penetrating",
+    gcs: "GCS", sbp: "Systolic blood pressure", rr: "Respiratory rate", hr: "Heart rate", perMin: "(/min)", iss: "ISS",
+    rtsName: "Revised Trauma Score (RTS)",
+    rtsDesc: "Physiology at arrival: GCS, systolic blood pressure and respiratory rate, coded and weighted. 7.84 is normal; lower is worse.",
+    trissName: "TRISS",
+    trissDesc: "Probability of death from RTS, ISS, age (55 or over) and mechanism, with the Major Trauma Outcome Study's coefficients.",
+    fakeAName: "Physiology model",
+    fakeADesc: "A model of the group's on age, GCS, blood pressure and heart rate. Made-up numbers: not a real model.",
+    fakeBName: "AI model",
+    fakeBDesc: "A machine-learning model of the group's on every value above. Made-up numbers: not a real model.",
+    score: "score", mortality: "mortality",
+    needs: names => `Enter ${names}`,
+    and: "and",
+    disclaimer: "For research and education only, never for decisions about a patient. The prototypes' numbers are made up.",
+    refTitle: "References",
+    refText: "RTS: Champion HR et al. A revision of the Trauma Score. J Trauma 1989;29:623–9. TRISS: Boyd CR, Tolson MA, Copes WS. Evaluating trauma care: the TRISS method. J Trauma 1987;27:370–8, with the Major Trauma Outcome Study's coefficients (Champion HR et al., J Trauma 1990;30:1356–65).",
+    group: "Data-driven trauma science",
+    dept: "Department of Clinical Science, Intervention and Technology",
+  },
+  sv: {
+    language: "Språk", title: "Mortalitetsprediktion", back: "← Startsida", prototype: "Prototyp",
+    intro: "Fyll i patientens värden för att skatta sannolikheten för död på sjukhus med flera olika scorer.",
+    values: "Patient", age: "Ålder", years: "(år)", mechanism: "Skademekanism", blunt: "Trubbigt", penetrating: "Penetrerande",
+    gcs: "GCS", sbp: "Systoliskt blodtryck", rr: "Andningsfrekvens", hr: "Hjärtfrekvens", perMin: "(/min)", iss: "ISS",
+    rtsName: "Revised Trauma Score (RTS)",
+    rtsDesc: "Fysiologi vid ankomst: GCS, systoliskt blodtryck och andningsfrekvens, kodade och viktade. 7,84 är normalt; lägre är sämre.",
+    trissName: "TRISS",
+    trissDesc: "Sannolikhet för död utifrån RTS, ISS, ålder (55 eller äldre) och skademekanism, med Major Trauma Outcome Studys koefficienter.",
+    fakeAName: "Fysiologimodell",
+    fakeADesc: "En modell från gruppen byggd på ålder, GCS, blodtryck och hjärtfrekvens. Påhittade siffror: ingen riktig modell.",
+    fakeBName: "AI-modell",
+    fakeBDesc: "En maskininlärningsmodell från gruppen byggd på alla värden ovan. Påhittade siffror: ingen riktig modell.",
+    score: "poäng", mortality: "mortalitet",
+    needs: names => `Fyll i ${names}`,
+    and: "och",
+    disclaimer: "Endast för forskning och utbildning, aldrig för beslut om en patient. Prototypernas siffror är påhittade.",
+    refTitle: "Referenser",
+    refText: "RTS: Champion HR m.fl. A revision of the Trauma Score. J Trauma 1989;29:623–9. TRISS: Boyd CR, Tolson MA, Copes WS. Evaluating trauma care: the TRISS method. J Trauma 1987;27:370–8, med Major Trauma Outcome Studys koefficienter (Champion HR m.fl., J Trauma 1990;30:1356–65).",
+    group: "Datadriven traumaforskning",
+    dept: "Institutionen för klinisk vetenskap, intervention och teknik",
+  },
+};
+const t = key => STR[lang][key] ?? STR.en[key];
+let lang = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null);   // ?lang=sv or ?lang=en first
+if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
+if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el =>
+    el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, STR[lang][key]);
+    }));
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch { /* blocked */ }
+  if (typeof siteLangToAddress === "function") siteLangToAddress(lang);
+  applyLang(); render();
+}));
+applyLang();
+
+const $ = id => document.getElementById(id);
+
+/* ---------- The values ---------- */
+let mechanism = "blunt";
+const LIMITS = { age: [0, 120], gcs: [3, 15], sbp: [0, 300], rr: [0, 80], hr: [0, 300], iss: [1, 75] };
+// A value typed, or null while empty or out of its range (marked as such)
+function value(id) {
+  const el = $(id), text = el.value.trim();
+  if (text === "") { el.removeAttribute("aria-invalid"); return null; }
+  const n = Number(text.replace(",", ".")), [lo, hi] = LIMITS[id];
+  const ok = Number.isFinite(n) && n >= lo && n <= hi;
+  el.setAttribute("aria-invalid", ok ? "false" : "true");
+  return ok ? n : null;
+}
+const logistic = b => 1 / (1 + Math.exp(-b));
+
+/* ---------- The scores ---------- */
+// RTS (Champion 1989): each value coded 0–4, weighted
+const gcsCode = g => g >= 13 ? 4 : g >= 9 ? 3 : g >= 6 ? 2 : g >= 4 ? 1 : 0;
+const sbpCode = s => s > 89 ? 4 : s >= 76 ? 3 : s >= 50 ? 2 : s >= 1 ? 1 : 0;
+const rrCode = r => r > 29 ? 3 : r >= 10 ? 4 : r >= 6 ? 2 : r >= 1 ? 1 : 0;
+const rts = v => 0.9368 * gcsCode(v.gcs) + 0.7326 * sbpCode(v.sbp) + 0.2908 * rrCode(v.rr);
+// TRISS (Boyd 1987, MTOS coefficients, Champion 1990): probability of survival; under 15 always the blunt ones
+const TRISS = { blunt: [-0.4499, 0.8085, -0.0835, -1.7430], penetrating: [-2.5355, 0.9934, -0.0651, -1.1360] };
+function trissDeath(v) {
+  const [b0, bRts, bIss, bAge] = TRISS[v.age < 15 ? "blunt" : v.mechanism];
+  return 1 - logistic(b0 + bRts * rts(v) + bIss * v.iss + bAge * (v.age >= 55 ? 1 : 0));
+}
+// The prototypes: made-up formulas, nothing fitted to any data
+const fakeA = v => logistic(-6.2 + 0.045 * v.age + 0.32 * (15 - v.gcs) + 0.025 * Math.max(0, 110 - v.sbp)
+                            + 0.012 * Math.max(0, v.hr - 100));
+const fakeB = v => logistic(-5.4 + 0.038 * v.age + 0.28 * (15 - v.gcs) + 0.03 * Math.max(0, 100 - v.sbp)
+                            + 0.02 * Math.abs(v.rr - 16) + 0.01 * Math.max(0, v.hr - 110) + 0.045 * v.iss
+                            + (v.mechanism === "penetrating" ? 0.35 : 0));
+const SCORES = [
+  { key: "rts", needs: ["gcs", "sbp", "rr"], show: v => ({ number: rts(v).toFixed(2), unit: t("score") }) },
+  { key: "triss", needs: ["age", "gcs", "sbp", "rr", "iss"], show: v => percent(trissDeath(v)) },
+  { key: "fakeA", fake: true, needs: ["age", "gcs", "sbp", "hr"], show: v => percent(fakeA(v)) },
+  { key: "fakeB", fake: true, needs: ["age", "gcs", "sbp", "rr", "hr", "iss"], show: v => percent(fakeB(v)) },
+];
+function percent(p) {
+  const shown = (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  return { number: `${shown} %`, unit: t("mortality"), share: p };
+}
+// (a value's name inside a sentence: GCS and ISS as they are, the rest in lower case)
+const fieldName = id => ["gcs", "iss"].includes(id) ? t(id) : t(id).toLowerCase();
+function listed(names) {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${t("and")} ${names[names.length - 1]}`;
+}
+
+/* ---------- Drawing ---------- */
+function render() {
+  const v = { mechanism };
+  for (const id of Object.keys(LIMITS)) v[id] = value(id);
+  const box = $("scores");
+  box.textContent = "";
+  for (const s of SCORES) {
+    const card = document.createElement("section");
+    card.className = "card" + (s.fake ? " fake" : "");
+    const row = document.createElement("div"); row.className = "score";
+    const text = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = t(s.key + "Name");
+    if (s.fake) { const b = document.createElement("span"); b.className = "badge"; b.textContent = t("prototype"); h.append(b); }
+    const p = document.createElement("p"); p.textContent = t(s.key + "Desc");
+    text.append(h, p);
+    const out = document.createElement("div"); out.className = "value";
+    const missing = s.needs.filter(id => v[id] === null);
+    let share = null;
+    if (missing.length) {
+      out.classList.add("missing");
+      out.textContent = STR[lang].needs(listed(missing.map(fieldName)));
+    } else {
+      const r = s.show(v);
+      out.textContent = r.number;
+      const unit = document.createElement("small"); unit.textContent = r.unit; out.append(unit);
+      share = r.share ?? null;
+    }
+    row.append(text, out); card.append(row);
+    if (share !== null) {
+      const bar = document.createElement("div"); bar.className = "bar" + (s.fake ? " fake" : "");
+      const fill = document.createElement("span"); fill.style.width = `${(share * 100).toFixed(1)}%`;
+      bar.append(fill); card.append(bar);
+    }
+    box.append(card);
+  }
+}
+for (const id of Object.keys(LIMITS)) $(id).addEventListener("input", render);
+for (const m of ["blunt", "penetrating"]) $(m).addEventListener("click", () => {
+  mechanism = m;
+  $("blunt").setAttribute("aria-pressed", String(m === "blunt"));
+  $("penetrating").setAttribute("aria-pressed", String(m === "penetrating"));
+  render();
+});
+render();
+</script>
+</body>
+</html>

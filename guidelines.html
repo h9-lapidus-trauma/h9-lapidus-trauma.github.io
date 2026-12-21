@@ -481,11 +481,10 @@
   .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
   .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
   .none-card:has(input:checked) label { color: var(--ink); }
-  /* Greyed while a criterion on its page is ticked (it can't be chosen then); on a phone gone instead, so the decision
-     takes its place below the list (the user's requests, 2026-12-21 and 2026-12-22: on a computer it always shows) */
+  /* "No criteria fulfilled" and "No cautions fulfilled" always shown, on a phone too: greyed while something on their
+     page is ticked, as they can't be chosen then (the user's decision, 2026-12-22, after hiding them on phones) */
   .none-card:has(input:disabled) label { opacity: .45; cursor: not-allowed; }
   .none-card input:disabled { cursor: not-allowed; }
-  @media (max-width: 520px) { .none-card:has(input:disabled) { display: none; } }
   /* No coloured left edge on these: a plain card. */
   .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
   .level-stack { display: none; }
@@ -548,9 +547,9 @@
   <div id="guidePanel">
     <!-- Adult / child (<15 years): child mode swaps adult criteria that have a children's version for it. -->
     <div class="age-switch" role="group" aria-label="Patient age" data-i18n-attr="aria-label:patientAge">
-      <button type="button" id="ageGeri" aria-pressed="false" data-i18n="geriatric">Geriatric (≥65 years)</button>
+      <button type="button" id="ageGeri" aria-pressed="false" data-i18n="geriatric">Geriatric (≥65&nbsp;years)</button>
       <button type="button" id="ageAdult" aria-pressed="true" data-i18n="adult">Adult</button>
-      <button type="button" id="ageChild" aria-pressed="false" data-i18n="child">Child (&lt;15 years)</button>
+      <button type="button" id="ageChild" aria-pressed="false" data-i18n="child">Child (&lt;15&nbsp;years)</button>
     </div>
     <!-- Shown instead of the checklist when Geriatric is chosen: there is no Swedish set of geriatric criteria. -->
     <p class="geri-note" id="geriNote" data-i18n="geriNote" hidden>There are no geriatric trauma team activation criteria in Sweden.</p>
@@ -715,7 +714,8 @@ const STR = {
     discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
     confirmReplace: "Replace the text you have typed with this unfinished case?",
     confirmDiscard: "Discard this case? Its decision will not be submitted.",
-    patientAge: "Patient age", geriatric: "Geriatric (≥65 years)", adult: "Adult", child: "Child (<15 years)",
+    // (the age in brackets never split: a narrow button breaks before the bracket; the user's request, 2026-12-22)
+    patientAge: "Patient age", geriatric: "Geriatric (≥65\u00A0years)", adult: "Adult", child: "Child (<15\u00A0years)",
     criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
     lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
     noneFulfilled: "No criteria fulfilled",
@@ -788,7 +788,7 @@ const STR = {
     discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
     confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
     confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
-    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65 år)", adult: "Vuxen", child: "Barn (<15 år)",
+    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65\u00A0år)", adult: "Vuxen", child: "Barn (<15\u00A0år)",
     criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
     lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
     noneFulfilled: "Inga kriterier uppfyllda",
@@ -1574,7 +1574,7 @@ $("guideInfo").addEventListener("click", () => showGuideInfo($("guideInfo")));
 // Adult / Child selector. Child mode replaces adult criteria that have a children's version (marked adult:
 // true) with that version; other criteria apply to both. Switching unticks the hidden ones so they don't count.
 // group: "geri" (≥65 years), "adult" or "child" (<15 years). Geriatric shows only a note: there are no Swedish
-// geriatric criteria. The ticks are kept, so switching back to Adult restores the checklist as it was.
+// geriatric criteria. Chosen by the user, it starts over (chooseAgeGroup); a case opened again sets it as it was.
 let ageGroup = "adult";   // sent with the report
 function setAgeGroup(group) {
   ageGroup = group;
@@ -1589,9 +1589,17 @@ function setAgeGroup(group) {
     .forEach(b => b.checked = false);
   updateGuideResult();
 }
-$("ageGeri").addEventListener("click", () => setAgeGroup("geri"));
-$("ageAdult").addEventListener("click", () => setAgeGroup("adult"));
-$("ageChild").addEventListener("click", () => setAgeGroup("child"));
+// Choosing another age group starts over, as New case does: an unfinished case is kept among the Unfinished cases
+// (where they are offered), then the checklist is emptied from its first page (the user's request, 2026-12-22)
+function chooseAgeGroup(group) {
+  if (group === ageGroup || submitting()) return;
+  parkCurrentCase();
+  setAgeGroup(group);
+  clearCase();
+}
+$("ageGeri").addEventListener("click", () => chooseAgeGroup("geri"));
+$("ageAdult").addEventListener("click", () => chooseAgeGroup("adult"));
+$("ageChild").addEventListener("click", () => chooseAgeGroup("child"));
 
 /* ---------- Language switch ----------
    Re-applies every text in the chosen language without reloading: nothing ticked or chosen is lost.
