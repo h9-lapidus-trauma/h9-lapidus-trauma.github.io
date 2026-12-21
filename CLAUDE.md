@@ -20,12 +20,12 @@ offer it.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
   always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
-  **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview menu opens this
-  folder's site in the default browser, and Open Simulating the Hospital Network with `?simulate` in the address,
-  which `server.js` (`GROUP_SERVER.simulated`) honours on a `file:` address alone, never on the published site; while
-  simulated the links between the pages keep it, and the server counts as answering, so its tools show (opening their
-  demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with them (the user's decisions,
-  2026-12-21, after a switch on the site and a public `?simulate`).
+  **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview serves this folder's
+  site to the default browser from the app (127.0.0.1 alone), every page with a Simulate hospital network switch put
+  in, which sets `window.groupServerSimulated` before the page's scripts run (`server.js`'s `GROUP_SERVER.simulated`):
+  the server counts as answering, so its tools show (opening their demo, `data-demo-page`, `groupToolURL`;
+  `triage.html` its `DEMO`) and Report with them. The published site has no switch (the user's decisions,
+  2026-12-21, after a switch on the site, a public `?simulate` and a choice made in the app before opening).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
