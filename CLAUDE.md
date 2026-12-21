@@ -12,7 +12,8 @@ installs it, and the GitLab project carries the topic `not-a-package`, so the ap
 offer it.
 
 - `index.html`: the landing page, the group's tools (Available, and Coming soon folded, none now); a tool still being tried out
-  has a "Prototype" badge ("Prototyp", amber, `.badge.prototype`: Guideline-based Triage, the user's request, 2026-12-21), beside its page's title too, as
+  has a "Proof of concept" badge ("Konceptbevis", amber, `.badge.poc`: Guideline-based Triage; Prototype until the
+  user's request, 2026-12-22), beside its page's title too, as
   "Internal" is beside `classifier.html`'s (each page's tags as its card's on the landing page).
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
@@ -32,11 +33,18 @@ offer it.
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
 - `classifier.html`: the AI-based Triage tool itself, in demo mode here (`CONFIG.demo`); the server is to serve it.
-- `mortality.html`: the Mortality Predictor (a Prototype; the user's request, 2026-12-22): the patient's values
+- **Developer tools** (the user's decision, 2026-12-22): never published, seen in the app's preview alone. Their pages
+  are `NAME.dev.html`, which `.gitignore` leaves out (`*.dev.html`), so they are never committed nor mirrored to
+  GitHub (nor kept on GitLab: this Mac's folder is their only copy); their cards on `index.html` carry
+  `data-developer` and `hidden`, a magenta "Developer" badge ("Utvecklare", `.badge.developer`), and are shown only
+  where `window.groupPreview` is true, which the app's preview sets. Made public by renaming the page without `.dev`,
+  taking `data-developer` and `hidden` off its card, and its badge as it should be then.
+- `mortality.dev.html`: the Mortality Predictor (a developer tool since 2026-12-22, `mortality.html` released once
+  before that; the user's request, 2026-12-22): the patient's values
   (age, mechanism, GCS, systolic blood pressure, respiratory rate, heart rate, ISS) in, each score worked out in the
   page as they are typed (nothing sent): **RTS** (Champion 1989, its score) and **TRISS** (Boyd 1987, the MTOS
-  coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two prototypes,
-  Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Prototype badge). Each says
+  coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two proofs of concept,
+  Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Proof of concept badge). Each says
   which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
 - `guidelines.html`: Guideline-based Triage, a checklist of the Swedish national trauma team activation criteria (Säker Traumavård, 2024; its source PDF is not kept here).
 - `KI_digital_logotyp_positiv_RGB.svg`: Karolinska Institutet's logo, as KI supplies it.
@@ -48,7 +56,7 @@ offer it.
   repository is public there, its history and notes too, so nothing secret ever goes in.
   `.nojekyll` (empty) keeps GitHub from running Jekyll, which would turn `README.md` and `CLAUDE.md` into pages.
 - Every page is self-contained (its CSS and JavaScript inline) but for `server.js`, which all five share
-  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`, `mortality.html`); nothing is built. Supplied together on 2026-12-21
+  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`, `mortality.dev.html`); nothing is built. Supplied together on 2026-12-21
   (the user's `frontend` folder), replacing the earlier landing page.
 
 ## Conventions

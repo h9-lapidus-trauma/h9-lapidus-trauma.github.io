@@ -80,8 +80,12 @@
     display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
     font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #F1E4EC;
   }
-  /* A tool still being tried out: its "Prototype" badge ("Prototyp") in amber (the user's request, 2026-12-21) */
-  .tool .badge.prototype { color: #7A4B00; background: #FBEFD5; }
+  /* A tool still being tried out: its "Proof of concept" badge ("Konceptbevis") in amber (the user's requests,
+     2026-12-21, as Prototype, and 2026-12-22) */
+  .tool .badge.poc { color: #7A4B00; background: #FBEFD5; }
+  /* A developer tool's "Developer" badge ("Utvecklare") in magenta, as the app marks what is a developer's alone; seen in
+     the app's preview alone (the user's decision, 2026-12-22) */
+  .tool .badge.developer { color: #8C1478; background: #F8E1F3; }
   /* Not-yet-available tools: same card, muted, not clickable. */
   .tool.soon { background: #FBFBF9; border-style: dashed; cursor: default; }
   .tool.soon h2 { color: #767671; }
@@ -168,14 +172,16 @@
     </a>
     <a class="tool" href="guidelines.html">
       <div>
-        <h2><span data-i18n="guideName">Guideline-based Triage</span><span class="badge prototype" data-i18n="prototype">Prototype</span></h2>
+        <h2><span data-i18n="guideName">Guideline-based Triage</span><span class="badge poc" data-i18n="poc">Proof of concept</span></h2>
         <p data-i18n="guideDesc">Step through the national trauma team activation criteria to get the TTA level.</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
     </a>
-    <a class="tool" href="mortality.html">
+    <!-- Developer tools (data-developer): their pages are *.dev.html, which git ignores, so they are never published;
+         shown in GRP Lapidus Trauma's preview alone (window.groupPreview, set by it), hidden everywhere else -->
+    <a class="tool" href="mortality.dev.html" data-developer hidden>
       <div>
-        <h2><span data-i18n="mortName">Mortality Predictor</span><span class="badge prototype" data-i18n="prototype">Prototype</span></h2>
+        <h2><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
         <p data-i18n="mortDesc">Estimate the probability of in-hospital mortality after trauma.</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
@@ -212,7 +218,7 @@ const STR = {
     triageDesc: "Describe a trauma case and an AI model suggests whether to activate the trauma team.",
     guideName: "Guideline-based Triage",
     guideDesc: "Step through the national trauma team activation criteria to get the TTA level.",
-    open: "Open →", soon: "Coming soon", network: "Internal", prototype: "Prototype",
+    open: "Open →", soon: "Coming soon", network: "Internal", poc: "Proof of concept", developer: "Developer",
     mortName: "Mortality Predictor", mortDesc: "Estimate the probability of in-hospital mortality after trauma.",
     group: "Data-driven trauma science",
     dept: "Department of Clinical Science, Intervention and Technology",
@@ -225,7 +231,7 @@ const STR = {
     triageDesc: "Beskriv ett traumafall så föreslår en AI-modell om traumateamet ska larmas.",
     guideName: "Riktlinjebaserad triage",
     guideDesc: "Gå igenom de nationella traumalarmskriterierna steg för steg och få fram larmnivån.",
-    open: "Öppna →", soon: "Kommer snart", network: "Intern", prototype: "Prototyp",
+    open: "Öppna →", soon: "Kommer snart", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare",
     mortName: "Mortalitetsprediktion", mortDesc: "Skatta sannolikheten för död på sjukhus efter trauma.",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
@@ -260,6 +266,9 @@ groupServerReachable().then(reachable => {
     tool.hidden = false;
   });
 });
+// Developer tools: in the app's preview alone (window.groupPreview), never on the published site, where their pages
+// aren't either
+if (window.groupPreview === true) document.querySelectorAll("[data-developer]").forEach(tool => { tool.hidden = false; });
 </script>
 </body>
 </html>
