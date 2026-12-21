@@ -244,9 +244,11 @@
   .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #guidePanel.geri-mode #guideCards, #guidePanel.geri-mode .guide-nav,
   #guidePanel.geri-mode .guide-ref, #guidePanel.geri-mode .guide-side { display: none; }
+  /* A plain card, as the checklist's: the accent's blue tint is the chosen age group's, never a message's (the user's
+     report, 2026-12-22) */
   .geri-note {
-    margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
-    background: var(--accent-tint); color: var(--ink); font-size: .9rem; line-height: 1.45;
+    margin: 0 0 20px; padding: 14px 18px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: .95rem; line-height: 1.45;
   }
   fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
   fieldset.criteria label {
