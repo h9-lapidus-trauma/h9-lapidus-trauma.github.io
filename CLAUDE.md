@@ -11,7 +11,9 @@ group's Finder package until 2026-12-20, when it stopped being a Python package 
 installs it, and the GitLab project carries the topic `not-a-package`, so the app's Packages section doesn't
 offer it.
 
-- `index.html`: the landing page, the group's tools (Available, and Coming soon folded).
+- `index.html`: the landing page, the group's tools (Available, and Coming soon folded); a tool still being tried out
+  has a "Prototype" badge ("Prototyp", amber, `.badge.prototype`: Guideline-based Triage, the user's request, 2026-12-21), beside its page's title too, as
+  "Internal" is beside `classifier.html`'s (each page's tags as its card's on the landing page).
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
@@ -48,7 +50,8 @@ offer it.
 - `VERSION`: its version, raised by the app's Release as the packages' are (the kind of change chosen in its row;
   the user's request, 2026-12-21, from 0.1.1, its last as a package). Public on GitHub as every file here.
 
-- On a phone (520px wide or less, each page alike): the footer's logo above the group's name, and the language
+- On a phone (520px wide or less, each page alike): the footer's logo above the group's name (the department's name
+  in two even lines, `text-wrap: balance`), and the language
   switch on the back link's line, its right edge the content's (the user's requests, 2026-12-21).
 - The site's files are kept as they were supplied; don't reformat them. Everything in the repository is served, so
   a file that isn't the site's (notes, sources such as PDFs) is not kept here.

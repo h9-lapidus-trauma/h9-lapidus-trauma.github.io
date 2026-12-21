@@ -116,6 +116,11 @@
   }
   button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
   header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  /* "Internal" ("Intern") beside the title, as on the landing page's card, in KI's plum (the user's request, 2026-12-21) */
+  header h1 .badge {
+    display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #4F0433; background: #F1E4EC;
+  }
   header p { margin: 0 0 20px; color: var(--muted); }
   .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
   .back:hover { text-decoration: underline; }
@@ -415,6 +420,7 @@
     footer { justify-content: center; }
     .brand { flex-direction: column; text-align: center; gap: 14px; }
     .brand .divider { width: 48px; height: 1px; align-self: center; }
+    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
   }
   .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
@@ -515,7 +521,7 @@
 <main>
   <header>
     <a class="back" href="index.html" data-i18n="back">← Home</a>
-    <h1 data-i18n="title">AI-based Triage</h1>
+    <h1><span data-i18n="title">AI-based Triage</span><span class="badge internal" data-i18n="network">Internal</span></h1>
     <p id="intro" data-i18n="intro">Support for trauma team activation, using an AI model.</p>
   </header>
 
@@ -789,7 +795,7 @@ let lang = (() => {
 const STR = {
   en: {
     language: "Language",
-    title: "AI-based Triage",
+    title: "AI-based Triage", network: "Internal",
     back: "← Home",
     intro: "Support for trauma team activation, using an AI model.",
     triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
@@ -855,7 +861,7 @@ const STR = {
   },
   sv: {
     language: "Språk",
-    title: "AI-baserad triage",
+    title: "AI-baserad triage", network: "Intern",
     back: "← Startsida",
     intro: "Stöd för traumalarm med en AI-modell.",
     triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",

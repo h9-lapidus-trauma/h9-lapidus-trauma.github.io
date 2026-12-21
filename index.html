@@ -80,6 +80,8 @@
     display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
     font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #F1E4EC;
   }
+  /* A tool still being tried out: its "Prototype" badge ("Prototyp") in amber (the user's request, 2026-12-21) */
+  .tool .badge.prototype { color: #7A4B00; background: #FBEFD5; }
   /* Not-yet-available tools: same card, muted, not clickable. */
   .tool.soon { background: #FBFBF9; border-style: dashed; cursor: default; }
   .tool.soon h2 { color: #767671; }
@@ -101,6 +103,7 @@
     footer { justify-content: center; }
     .brand { flex-direction: column; text-align: center; gap: 14px; }
     .brand .divider { width: 48px; height: 1px; align-self: center; }
+    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
   }
 
   @media (max-width: 520px) {
@@ -165,7 +168,7 @@
     </a>
     <a class="tool" href="guidelines.html">
       <div>
-        <h2 data-i18n="guideName">Guideline-based Triage</h2>
+        <h2><span data-i18n="guideName">Guideline-based Triage</span><span class="badge prototype" data-i18n="prototype">Prototype</span></h2>
         <p data-i18n="guideDesc">Step through the national trauma team activation criteria to get the TTA level.</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
@@ -214,7 +217,7 @@ const STR = {
     triageDesc: "Describe a trauma case and an AI model suggests whether to activate the trauma team.",
     guideName: "Guideline-based Triage",
     guideDesc: "Step through the national trauma team activation criteria to get the TTA level.",
-    open: "Open →", soon: "Coming soon", network: "Internal",
+    open: "Open →", soon: "Coming soon", network: "Internal", prototype: "Prototype",
     mortName: "Mortality Predictor", mortDesc: "Estimate the probability of in-hospital mortality after trauma.",
     group: "Data-driven trauma science",
     dept: "Department of Clinical Science, Intervention and Technology",
@@ -227,7 +230,7 @@ const STR = {
     triageDesc: "Beskriv ett traumafall så föreslår en AI-modell om traumateamet ska larmas.",
     guideName: "Riktlinjebaserad triage",
     guideDesc: "Gå igenom de nationella traumalarmskriterierna steg för steg och få fram larmnivån.",
-    open: "Öppna →", soon: "Kommer snart", network: "Intern",
+    open: "Öppna →", soon: "Kommer snart", network: "Intern", prototype: "Prototyp",
     mortName: "Mortalitetsprediktion", mortDesc: "Skatta sannolikheten för död på sjukhus efter trauma.",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",

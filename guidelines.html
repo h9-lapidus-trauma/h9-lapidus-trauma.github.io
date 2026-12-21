@@ -116,6 +116,11 @@
   }
   button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
   header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  /* "Prototype" ("Prototyp") beside the title, as on the landing page's card (the user's request, 2026-12-21) */
+  header h1 .badge {
+    display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #7A4B00; background: #FBEFD5;
+  }
   header p { margin: 0 0 20px; color: var(--muted); }
   .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
   .back:hover { text-decoration: underline; }
@@ -422,6 +427,7 @@
     footer { justify-content: center; }
     .brand { flex-direction: column; text-align: center; gap: 14px; }
     .brand .divider { width: 48px; height: 1px; align-self: center; }
+    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
   }
   .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
@@ -473,8 +479,9 @@
   .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
   .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
   .none-card:has(input:checked) label { color: var(--ink); }
-  .none-card:has(input:disabled) label { opacity: .45; cursor: not-allowed; }
-  .none-card input:disabled { cursor: not-allowed; }
+  /* Gone while a criterion on its page is ticked (it can't be chosen then), so the decision takes its place (the user's
+     request, 2026-12-21: greyed, it sat between the list and the decision) */
+  .none-card:has(input:disabled) { display: none; }
   /* No coloured left edge on these: a plain card. */
   .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
   .level-stack { display: none; }
@@ -528,7 +535,7 @@
 <main>
   <header>
     <a class="back" href="index.html" data-i18n="back">← Home</a>
-    <h1 data-i18n="gTitle">Guideline-based Triage</h1>
+    <h1><span data-i18n="gTitle">Guideline-based Triage</span><span class="badge prototype" data-i18n="prototype">Prototype</span></h1>
     <p id="intro" data-i18n="gIntro">Trauma team activation according to the national criteria.</p>
   </header>
 
@@ -673,7 +680,7 @@ const STR = {
     title: "Trauma Triage",
     back: "← Home",
     intro: "Support for trauma team activation, using an AI model or the national guidelines.",
-    gTitle: "Guideline-based Triage",
+    gTitle: "Guideline-based Triage", prototype: "Prototype",
     gIntro: "Trauma team activation according to the national criteria.",
     geriNote: "There are no geriatric trauma team activation criteria in Sweden.",
     triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
@@ -742,7 +749,7 @@ const STR = {
     title: "Traumatriage",
     back: "← Startsida",
     intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
-    gTitle: "Riktlinjebaserad triage",
+    gTitle: "Riktlinjebaserad triage", prototype: "Prototyp",
     gIntro: "Traumalarm enligt de nationella traumalarmskriterierna.",
     geriNote: "Det finns inga geriatriska traumalarmskriterier i Sverige.",
     triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
