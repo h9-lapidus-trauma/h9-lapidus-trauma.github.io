@@ -20,11 +20,11 @@ offer it.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
   always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
-  **Simulating KI's network**: any page opened with `?simulate` in its address (e.g.
-  `h9-lapidus-trauma.github.io/?simulate`; `GROUP_SERVER.simulated`): the server counts as answering, so the
-  server's tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with
-  them; the links between the site's pages keep `?simulate`. No switch, nothing remembered (the user's decision,
-  2026-12-21).
+  **Simulate KI network**: a switch under every page's language switch (made by `server.js`, top left on narrow
+  screens), kept in the browser (`localStorage` `site-simulate-network`): on, the server counts as answering, so the
+  server's tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report
+  with them; changing it reloads the page. Shown to every visitor (the user's decision, 2026-12-21, after `?simulate`
+  in the address was tried and taken back).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on KI's network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
