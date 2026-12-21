@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 `golgi` (upstream at `h9.gitlab.ki.se/530950/lapidus-trauma/eukaryote/golgi`, one project of the `eukaryote`
-subgroup) is the KI trauma research group's web front end: static HTML published on Cloudflare Pages (project `ki-lapidus-trauma`; GitLab Pages
+subgroup) is the KI trauma research group's web front end: static HTML published on Cloudflare Pages (project `h9-lapidus-trauma`, at h9-lapidus-trauma.pages.dev, renamed from ki-lapidus-trauma on 2026-12-21; GitLab Pages
 until 2026-12-21, when the user moved it). It was the
 group's Finder package until 2026-12-20, when it stopped being a Python package (the user's decision): nothing
 installs it, and the GitLab project carries the topic `not-a-package`, so the app's Packages section doesn't
@@ -19,6 +19,9 @@ offer it.
 - `.gitlab-ci.yml`: the `deploy` job (the user's, written on GitLab, 2026-12-21): on `main` alone, copies every
   `.html` and `.svg` and `fonts/` into `public/` and deploys it with Cloudflare's `wrangler` (its token a CI variable
   of the project's, never here).
+- GitHub Pages too (the user's, 2026-12-21): GitLab push-mirrors the project to GitHub's
+  `h9-lapidus-trauma/h9-lapidus-trauma.github.io` (public), published from `main` at h9-lapidus-trauma.github.io.
+  `.nojekyll` (empty) keeps GitHub from running Jekyll, which would turn `README.md` and `CLAUDE.md` into pages.
 - Every page is self-contained (its CSS and JavaScript inline); nothing is built. Supplied together on 2026-12-21
   (the user's `frontend` folder), replacing the earlier landing page.
 
