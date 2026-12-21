@@ -1,8 +1,9 @@
-/* The group's server, for the tools that run on it (AI-based triage): reachable from KI's network alone. Shared by
+/* The group's server, for the tools that run on it (AI-based triage): reachable from Region Stockholm's hospital
+   network alone (all of Stockholm's hospitals, KI's too). Shared by
    index.html (which shows those tools only while the server answers) and triage.html (which says the tool is only on
-   KI's network when it doesn't). Browsers don't let a public page see a private network's error, so "reachable" is
+   the hospital network when it doesn't). Browsers don't let a public page see a private network's error, so "reachable" is
    a request that either succeeds or doesn't within waitMs. Outside KI the server's name doesn't resolve, so nothing
-   is asked; on KI's network Chrome (142 and later) may ask the visitor once to let the site reach their local
+   is asked; on the hospital network Chrome (142 and later) may ask the visitor once to let the site reach their local
    network. */
 const GROUP_SERVER = {
   // HTTPS, with a certificate browsers trust; empty until the server serves the tools (then nothing is asked and
@@ -10,7 +11,7 @@ const GROUP_SERVER = {
   address: "",                    // e.g. "https://grp-lapidus-trauma.kh.sll.se"
   check: "/health",               // any HTTPS answer from here counts (no CORS needed: no-cors)
   waitMs: 4000,                   // how long to wait for it
-  // Simulate being on KI's network, so the pages can be tried as they are there: the switch under every page's
+  // Simulate being on the hospital network, so the pages can be tried as they are there: the switch under every page's
   // language switch (below), kept in this browser alone (localStorage); the server's tools then open their demo
   simulated: false,
 };
@@ -46,11 +47,11 @@ async function groupServerReachable() {
   }
 }
 
-/* The simulator's switch, under the language switch on every page: "Simulate KI network", plum while on (the user's
+/* The simulator's switch, under the language switch on every page: "Simulate hospital network", teal while on (the user's
    decision, 2026-12-21, after ?simulate in the address was tried). Changing it reloads the page, which then asks
    again (an unfinished case is kept, as on any reload). */
 (function addSimulator() {
-  const TEXT = { en: "Simulate KI network", sv: "Simulera KI-nätverket" };
+  const TEXT = { en: "Simulate hospital network", sv: "Simulera sjukhusnätet" };
   const style = document.createElement("style");
   style.textContent = `
     .simulate {
@@ -68,8 +69,8 @@ async function groupServerReachable() {
       content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
       background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s;
     }
-    .simulate[aria-checked="true"] { background: #F1E4EC; color: #4F0433; }
-    .simulate[aria-checked="true"] .track { background: #4F0433; }
+    .simulate[aria-checked="true"] { background: #E1F1EF; color: #0B6E69; }
+    .simulate[aria-checked="true"] .track { background: #0B6E69; }
     .simulate[aria-checked="true"] .track::after { transform: translateX(10px); }
     /* (narrow screens: the page's heading starts right below the language switch, so the switch goes to the left) */
     @media (max-width: 720px) { .simulate { top: 14px; right: auto; left: 16px; } }

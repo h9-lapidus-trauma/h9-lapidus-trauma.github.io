@@ -1179,7 +1179,7 @@ function show(out, model) {
 /* The TTA card replaces the disclaimer: the disclaimer shows until a prediction is made,
    then the TTA card takes over; a new case or a new model brings the disclaimer back. */
 // (the TTA card, Report, only while the group's server answers, server.js: a report holds a patient ID, so it is
-// made on KI's network alone; without it the disclaimer stays, and there are no unfinished cases; the user's
+// made on the hospital network alone; without it the disclaimer stays, and there are no unfinished cases; the user's
 // request, 2026-12-21)
 function showTTA(visible) {
   ttaWanted = visible;

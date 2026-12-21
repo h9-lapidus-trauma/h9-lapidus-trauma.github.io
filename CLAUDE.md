@@ -15,18 +15,18 @@ offer it.
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
-  hidden, then shown in KI's plum (`--network`) with a "KI network" badge and linking straight to the server once it
+  hidden, then shown in teal (`--network`) with an "Internal" badge ("Intern") and linking straight to the server once it
   answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
   always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
-  **Simulate KI network**: a switch under every page's language switch (made by `server.js`, top left on narrow
+  **Simulate hospital network**: a switch under every page's language switch (made by `server.js`, top left on narrow
   screens), kept in the browser (`localStorage` `site-simulate-network`): on, the server counts as answering, so the
   server's tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report
   with them; changing it reloads the page. Shown to every visitor (the user's decision, 2026-12-21, after `?simulate`
   in the address was tried and taken back).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
-  available on KI's network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
+  available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
 - `classifier.html`: the AI-based Triage tool itself, in demo mode here (`CONFIG.demo`); the server is to serve it.
 - `guidelines.html`: Guideline-based Triage, a checklist of the Swedish national trauma team activation criteria (Säker Traumavård, 2024; its source PDF is not kept here).

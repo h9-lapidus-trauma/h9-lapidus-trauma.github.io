@@ -440,7 +440,8 @@
   .guide-result.inline { position: static; box-shadow: none; }
   .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
   /* Final page: the reference under Back / step counter, as plain text on the page background (no card). */
-  .card.guide-ref { background: none; border: 0; border-radius: 0; padding: 0 4px; text-align: center; margin: 16px 0 0; }
+  /* (well below Back's row, so it reads as the page's source and not part of the steps: the user's report, 2026-12-21) */
+  .card.guide-ref { background: none; border: 0; border-radius: 0; padding: 0 4px; text-align: center; margin: 56px 0 0; }
   .ref-title { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: var(--muted); }
   .ref-text { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Wide screens: the result box floats in the free space to the right of the cards, 20px from them (the
@@ -852,7 +853,7 @@ infoDialog.addEventListener("close", () => { if (infoOpener) infoOpener.focus();
    "Reserve ID"), Submit. The level is pre-selected from the checklist and follows it until the user picks
    a level themselves. Demo: submitting only pretends to save (set REPORT.demo to false for the backend).
    Shown only while the group's server answers (server.js; the user's request, 2026-12-21): a report holds a patient
-   ID, so it is made on KI's network alone; without it there are no unfinished cases either. */
+   ID, so it is made on the hospital network alone; without it there are no unfinished cases either. */
 const REPORT = { demo: true, path: "/decision" };   // on the group's server
 let reportAvailable = false;
 const ttaButtons = [...document.querySelectorAll(".tta-btn")];
@@ -979,6 +980,16 @@ function resetReport() {
   $("newCase").className = "secondary"; $("newCase").disabled = false;
   reportDone = false; ttaAuto = true;
   setTTA(null, true);
+}
+// New case: under the report while there is one; without it (off the hospital network), in Back's row where Next is
+// on the other pages, as large as Back, so it isn't left alone above the row (the user's report, 2026-12-21)
+function placeNewCase(onFinal) {
+  const inNav = onFinal && !reportAvailable;
+  const nav = $("guideNav"), button = $("newCase");
+  if (inNav && button.parentNode !== nav) nav.append(button);
+  if (!inNav && button.parentNode !== $("nextCase")) $("nextCase").append(button);
+  $("stepNext").hidden = inNav;
+  $("nextCase").hidden = !onFinal || inNav;
 }
 $("newCase").addEventListener("click", () => { if (!submitting()) { parkCurrentCase(); clearCase(); } });
 applyIdMode();
@@ -1474,7 +1485,7 @@ function updateGuideResult() {
   const finEl = $("guideCards").querySelector(".guide-summary");
   const onFinal = !!(finEl && !finEl.hidden);
   $("tta").hidden = !onFinal || !reportAvailable;   // report: final page only, and on the server's network alone
-  $("nextCase").hidden = !onFinal;
+  placeNewCase(onFinal);
   syncReportLevel();
   syncCurrentCase();
   placeGuideResultBox();

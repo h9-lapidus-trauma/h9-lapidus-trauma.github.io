@@ -127,9 +127,9 @@
         <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
       </svg>
     </div>
-    <h1 data-i18n="h1">Only available on KI's network</h1>
-    <p data-i18n="body1">AI-based triage runs on our research group's own server, which can only be reached from Karolinska Institutet's network.</p>
-    <p data-i18n="body2">Connect to KI's network and try again.</p>
+    <h1 data-i18n="h1">Only available on the hospital network</h1>
+    <p data-i18n="body1">AI-based triage runs on our research group's own server, which can only be reached from the network shared by Region Stockholm's hospitals.</p>
+    <p data-i18n="body2">Connect to the hospital network and try again.</p>
     <div class="actions">
       <button type="button" class="button" id="retry" data-i18n="retry" hidden>Try again</button>
       <a class="link" id="anyway" href="#" data-i18n="anyway" hidden>Open anyway</a>
@@ -149,21 +149,21 @@
 </footer>
 <script src="server.js"></script>
 <script>
-/* AI-based triage is served by the group's server, reachable only on KI's network (server.js: its address and the
+/* AI-based triage is served by the group's server, reachable only on Region Stockholm's hospital network (server.js: its address and the
    check). This page asks whether the server answers; if it does, the visitor is sent on to the tool, otherwise told
-   it is only on KI's network. Anyone who refused Chrome's question about their local network gets the message even
+   it is only on the hospital network. Anyone who refused Chrome's question about their local network gets the message even
    there, so "Open anyway" goes to the tool directly. */
 const PAGE = "/triage/";          // where on the server the tool is
-const DEMO = "classifier.html";   // what opens instead while KI's network is simulated (server.js)
+const DEMO = "classifier.html";   // what opens instead while the hospital network is simulated (server.js)
 
 const LANG_KEY = "site-lang";
 const STR = {
   en: {
     language: "Language", title: "AI-based Triage", back: "← All tools",
     checking: "Connecting to the group's server…",
-    h1: "Only available on KI's network",
-    body1: "AI-based triage runs on our research group's own server, which can only be reached from Karolinska Institutet's network.",
-    body2: "Connect to KI's network and try again.",
+    h1: "Only available on the hospital network",
+    body1: "AI-based triage runs on our research group's own server, which can only be reached from the network shared by Region Stockholm's hospitals.",
+    body2: "Connect to the hospital network and try again.",
     retry: "Try again", anyway: "Open anyway",
     group: "Data-driven trauma science",
     dept: "Department of Clinical Science, Intervention and Technology",
@@ -171,9 +171,9 @@ const STR = {
   sv: {
     language: "Språk", title: "AI-baserad triage", back: "← Alla verktyg",
     checking: "Ansluter till gruppens server…",
-    h1: "Endast tillgänglig i KI:s nätverk",
-    body1: "AI-baserad triage körs på vår forskargrupps egen server, som bara går att nå från Karolinska Institutets nätverk.",
-    body2: "Anslut till KI:s nätverk och försök igen.",
+    h1: "Endast tillgänglig på sjukhusnätet",
+    body1: "AI-baserad triage körs på vår forskargrupps egen server, som bara går att nå från det nätverk som Region Stockholms sjukhus delar.",
+    body2: "Anslut till sjukhusnätet och försök igen.",
     retry: "Försök igen", anyway: "Öppna ändå",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
