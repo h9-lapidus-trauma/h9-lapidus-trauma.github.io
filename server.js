@@ -45,3 +45,22 @@ async function groupServerReachable() {
     clearTimeout(timer);
   }
 }
+
+// The language an address asks for (?lang=sv or ?lang=en: a bookmark or a link to a page in that language), kept as
+// this browser's choice for every page (site-lang, as the language switch keeps it); null when it asks for none
+// (the user's request, 2026-12-21)
+function siteLangFromAddress() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked !== "en" && asked !== "sv") return null;
+  try { localStorage.setItem("site-lang", asked); } catch { /* blocked */ }
+  return asked;
+}
+// The address made to say the language chosen with the switch, so a bookmark or a shared link keeps it (the page
+// not loaded again)
+function siteLangToAddress(lang) {
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
+  } catch { /* an address that can't be changed: the choice is still kept */ }
+}

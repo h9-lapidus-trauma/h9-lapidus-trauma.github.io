@@ -55,6 +55,10 @@ offer it.
   in two even lines, `text-wrap: balance`), and the language
   switch on the start page alone, its right edge the content's (the choice kept for every page, `site-lang`; the
   user's requests, 2026-12-21).
+- **A page in a language by its address**: `?lang=sv` or `?lang=en` (`server.js`'s `siteLangFromAddress`) opens any
+  page in it and keeps it as the browser's choice; the switch writes the language into the address
+  (`siteLangToAddress`, the page not loaded again), so a bookmark keeps it. Without it, the choice kept, else the
+  browser's language (the user's request, 2026-12-21).
 - The site's files are kept as they were supplied; don't reformat them. Everything in the repository is served, so
   a file that isn't the site's (notes, sources such as PDFs) is not kept here.
 - Every push to `main` publishes the site, a minute or two after GitLab mirrors it. It is public: who may see it is

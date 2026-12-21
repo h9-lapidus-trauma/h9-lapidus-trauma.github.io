@@ -791,6 +791,7 @@ const $ = id => document.getElementById(id);
    page; the first visit follows the browser's language. */
 const LANG_KEY = "site-lang";
 let lang = (() => {
+  const asked = siteLangFromAddress(); if (asked) return asked;   // ?lang=sv or ?lang=en first
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 })();
@@ -1492,6 +1493,7 @@ function setLang(l) {
   if (l === lang || !STR[l]) return;
   lang = l;
   try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
+  siteLangToAddress(l);
   if (infoDialog.open) infoDialog.close();
   applyStaticText();
   refreshModelText(); render();

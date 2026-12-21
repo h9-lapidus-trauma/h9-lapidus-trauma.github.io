@@ -236,8 +236,8 @@ const STR = {
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
   },
 };
-let lang;
-try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
+let lang = siteLangFromAddress();   // ?lang=sv or ?lang=en first
+if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
 if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 function applyLang() {
   document.documentElement.lang = lang;
@@ -252,6 +252,7 @@ function applyLang() {
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => {
   lang = b.dataset.lang;
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* blocked */ }
+  siteLangToAddress(lang);
   applyLang();
 }));
 applyLang();

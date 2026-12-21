@@ -673,6 +673,7 @@ const LANG_KEY = "site-lang";
 // The page moving on by itself after "No criteria fulfilled" (-1: none): its Next stays hidden meanwhile
 let advancing = -1;
 let lang = (() => {
+  const asked = siteLangFromAddress(); if (asked) return asked;   // ?lang=sv or ?lang=en first
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 })();
@@ -1473,13 +1474,21 @@ function updateSteps() {
 }
 // Goes to page s; dir 1 slides it in from the right, -1 from the left. If the card's top is out of view, the window
 // first jumps up to it at once: scrolling smoothly while the page slides made the slide stutter.
+// Going back, a page comes back scrolled as it was left (Next or No criteria fulfilled was often clicked well down
+// the page; the user's request, 2026-12-21); going on, a page starts at its top. (Where each page was left: scrollY)
+const stepScroll = {};
 function showStep(s, dir) {
+  stepScroll[currentStep] = window.scrollY;
   currentStep = s;
   revisited = pageDone(s);
   updateGuideResult();
-  const first = stepEls(s)[0];
-  const top = first ? first.getBoundingClientRect().top : 0;
-  if (top < 16) window.scrollBy(0, top - 16);
+  if (dir < 0 && stepScroll[s] !== undefined) {
+    window.scrollTo({ top: stepScroll[s], behavior: "instant" });
+  } else {
+    const first = stepEls(s)[0];
+    const top = first ? first.getBoundingClientRect().top : 0;
+    if (top < 16) window.scrollBy(0, top - 16);
+  }
   // The No TTA card on the Cautions page slides in with it.
   [...stepEls(s), ...document.querySelectorAll(".guide-result.inline")].forEach(el => {
     el.classList.remove("slide-next", "slide-back");
@@ -1583,6 +1592,7 @@ function setLang(l) {
   if (l === lang || !STR[l]) return;
   lang = l;
   try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
+  siteLangToAddress(l);
   if (infoDialog.open) infoDialog.close();
   applyStaticText();
   applyIdMode();
