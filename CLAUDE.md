@@ -15,16 +15,17 @@ offer it.
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server
   serves them, its check and wait; `groupServerReachable`, `groupServerURL`), the one place its address is. A tool
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
-  hidden, then shown as any card, its "Internal" badge ("Intern") and Open button in KI's plum (`--network`; the simulator's switch stays teal) and linking straight to the server once it
+  hidden, then shown as any card, its "Internal" badge ("Intern") in KI's plum (`--network`, #4F0433 on #F1E4EC), its Open button the others' blue;
+  the simulator's switch stays teal and linking straight to the server once it
   answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
   **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
   always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
-  **Simulate hospital network**: a switch under every page's language switch (made by `server.js`, top left on narrow
-  screens), kept in the browser (`localStorage` `site-simulate-network`): on, the server counts as answering, so the
-  server's tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report
-  with them; changing it reloads the page. Shown to every visitor (the user's decision, 2026-12-21, after `?simulate`
-  in the address was tried and taken back).
+  **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview opens this folder's
+  site in a window of the app's with a Simulate Hospital Network switch, which sets `window.groupServerSimulated`
+  before the pages run (`server.js`'s `GROUP_SERVER.simulated`): the server counts as answering, so the server's
+  tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with them.
+  The published site has no switch (the user's decision, 2026-12-21, after a switch on the site and `?simulate`).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).

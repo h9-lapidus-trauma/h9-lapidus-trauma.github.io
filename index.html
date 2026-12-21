@@ -20,7 +20,7 @@
   :root {
     --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
     --line: #DADAD4; --accent: #1F4E79;
-    /* Tools on the group's server (Region Stockholm's hospital network alone): their badge and button in KI's plum
+    /* Tools on the group's server (Region Stockholm's hospital network alone): their badge in KI's plum
        (the user's decision, 2026-12-21) */
     --network: #4F0433;
   }
@@ -73,10 +73,9 @@
     border-radius: 999px; padding: 10px 20px; white-space: nowrap;
   }
   /* Tools that run on the group's server: hidden until the server answers (server.js), then a card as the others
-     with its "Internal" badge and Open button in KI's plum (the card itself left uncoloured: the user's decision,
+     with its "Internal" badge in KI's plum, its Open button the blue of the others (the card itself left uncoloured: the user's decision,
      2026-12-21); the badge's word says it without the colour too. */
   .tool[hidden] { display: none; }
-  .tool.server .go { background: var(--network); }
   .tool .badge {
     display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
     font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #F1E4EC;
