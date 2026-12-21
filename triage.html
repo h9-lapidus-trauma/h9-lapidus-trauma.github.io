@@ -154,6 +154,7 @@
    it is only on KI's network. Anyone who refused Chrome's question about their local network gets the message even
    there, so "Open anyway" goes to the tool directly. */
 const PAGE = "/triage/";          // where on the server the tool is
+const DEMO = "classifier.html";   // what opens instead while KI's network is simulated (server.js)
 
 const LANG_KEY = "site-lang";
 const STR = {
@@ -202,7 +203,7 @@ const checking = document.getElementById("checking");
 const unavailable = document.getElementById("unavailable");
 const retry = document.getElementById("retry");
 const anyway = document.getElementById("anyway");
-const tool = groupServerURL(PAGE);
+const tool = groupToolURL(PAGE, DEMO);
 
 async function check() {
   checking.hidden = false;

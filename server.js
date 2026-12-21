@@ -10,9 +10,18 @@ const GROUP_SERVER = {
   address: "",                    // e.g. "https://grp-lapidus-trauma.kh.sll.se"
   check: "/health",               // any HTTPS answer from here counts (no CORS needed: no-cors)
   waitMs: 4000,                   // how long to wait for it
+  // Simulate being on KI's network, so the pages can be tried as they are there: any page opened with ?simulate in
+  // its address (kept on the links between the site's pages, below); the server's tools then open their demo
+  simulated: new URLSearchParams(location.search).has("simulate"),
 };
 
-// The address a tool on the server has ("/triage/" → "https://…/triage/"); "" while no server is set
+// Where a tool on the server is opened: its address there ("/triage/" → "https://…/triage/"), or while simulated its
+// demo page on this site (demo, e.g. "classifier.html"); "" while no server is set
+function groupToolURL(path, demo) {
+  return GROUP_SERVER.simulated ? demo + "?simulate" : groupServerURL(path);
+}
+
+// The address a path on the server has ("/decision" → "https://…/decision"); "" while no server is set
 function groupServerURL(path) {
   const base = GROUP_SERVER.address.replace(/\/+$/, "");
   return base ? base + path : "";
@@ -20,6 +29,7 @@ function groupServerURL(path) {
 
 // Whether the server answers: a promise of true or false, asked anew each call
 async function groupServerReachable() {
+  if (GROUP_SERVER.simulated) return true;
   if (!GROUP_SERVER.address) return false;
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), GROUP_SERVER.waitMs);
@@ -32,4 +42,13 @@ async function groupServerReachable() {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* While simulated, the links between the site's own pages keep ?simulate, so the simulation goes on from page to
+   page (the user's decision, 2026-12-21: no switch, the address alone) */
+if (GROUP_SERVER.simulated) {
+  const keep = () => document.querySelectorAll('a[href$=".html"]').forEach(link => {
+    if (!/^[a-z]+:|^\/\//i.test(link.getAttribute("href"))) link.href = link.getAttribute("href") + "?simulate";
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keep); else keep();
 }

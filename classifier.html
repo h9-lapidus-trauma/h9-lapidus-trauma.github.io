@@ -697,8 +697,10 @@
   <p>Platshållare.</p>
 </template>
 
+<script src="server.js"></script>
 <script>
 /* ---------- Configuration ---------- */
+let reportAvailable = false, ttaWanted = false;   // Report: see showTTA
 const CONFIG = {
   demo: true,                    // set to false to call the real backend
   endpoint: "/predict",          // backend expects POST {"text": "...", "model": "<id>"} → {"probability": 0.87}
@@ -1176,9 +1178,13 @@ function show(out, model) {
 
 /* The TTA card replaces the disclaimer: the disclaimer shows until a prediction is made,
    then the TTA card takes over; a new case or a new model brings the disclaimer back. */
+// (the TTA card, Report, only while the group's server answers, server.js: a report holds a patient ID, so it is
+// made on KI's network alone; without it the disclaimer stays, and there are no unfinished cases; the user's
+// request, 2026-12-21)
 function showTTA(visible) {
-  $("tta").hidden = !visible;
-  $("disclaimer").hidden = visible;
+  ttaWanted = visible;
+  $("tta").hidden = !(visible && reportAvailable);
+  $("disclaimer").hidden = visible && reportAvailable;
   $("nextCase").hidden = !visible;
 }
 
@@ -1285,7 +1291,7 @@ patientId.addEventListener("keydown", e => {
 
 async function saveDecision(record) {
   if (CONFIG.demo) { await new Promise(r => setTimeout(r, 500)); return; }   // demo: pretend to save
-  const res = await fetch(CONFIG.decisionEndpoint, {
+  const res = await fetch(groupServerURL(CONFIG.decisionEndpoint) || CONFIG.decisionEndpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(record),
@@ -1403,7 +1409,7 @@ function renderPending() {
   const list = $("pendingList");
   list.replaceChildren();
   $("pendingCount").textContent = pending.length;
-  $("pending").hidden = pending.length === 0;
+  $("pending").hidden = pending.length === 0 || !reportAvailable;
   for (const c of pending) {
     const li = document.createElement("li");
     const open = document.createElement("button");
@@ -1484,6 +1490,14 @@ function setLang(l) {
   renderPending();
 }
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+// Report, and with it the unfinished cases, once the group's server answers (see showTTA)
+groupServerReachable().then(reachable => {
+  if (!reachable) return;
+  reportAvailable = true;
+  showTTA(ttaWanted);
+  renderPending();
+});
 </script>
 </body>
 </html>

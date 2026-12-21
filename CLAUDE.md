@@ -17,6 +17,14 @@ offer it.
   on the server is marked in `index.html` with `class="tool server"` and `data-server-page` (where on the server):
   hidden, then shown in KI's plum (`--network`) with a "KI network" badge and linking straight to the server once it
   answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
+  **Report** (the TTA decision with a patient ID, on `guidelines.html` and `classifier.html`) likewise: shown only
+  while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
+  always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
+  **Simulating KI's network**: any page opened with `?simulate` in its address (e.g.
+  `h9-lapidus-trauma.github.io/?simulate`; `GROUP_SERVER.simulated`): the server counts as answering, so the
+  server's tools show (opening their demo, `data-demo-page`, `groupToolURL`; `triage.html` its `DEMO`) and Report with
+  them; the links between the site's pages keep `?simulate`. No switch, nothing remembered (the user's decision,
+  2026-12-21).
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on KI's network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
@@ -30,8 +38,8 @@ offer it.
   GitHub Pages publishes from `main`, the repository's root. No CI: the project has no `.gitlab-ci.yml`. The whole
   repository is public there, its history and notes too, so nothing secret ever goes in.
   `.nojekyll` (empty) keeps GitHub from running Jekyll, which would turn `README.md` and `CLAUDE.md` into pages.
-- Every page is self-contained (its CSS and JavaScript inline) but for `server.js`, which `index.html` and
-  `triage.html` share; nothing is built. Supplied together on 2026-12-21
+- Every page is self-contained (its CSS and JavaScript inline) but for `server.js`, which all four share
+  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`); nothing is built. Supplied together on 2026-12-21
   (the user's `frontend` folder), replacing the earlier landing page.
 
 ## Conventions

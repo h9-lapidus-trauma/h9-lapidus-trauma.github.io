@@ -640,6 +640,7 @@
   <div class="dlg-body" id="infoBody"></div>
 </dialog>
 
+<script src="server.js"></script>
 <script>
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
@@ -849,8 +850,11 @@ infoDialog.addEventListener("close", () => { if (infoOpener) infoOpener.focus();
 /* ---------- Report (final page) ----------
    Same as the AI page's report: TTA level 1 / 2 / No TTA, patient ID (YYYYMMDD-XXXX, or any text with
    "Reserve ID"), Submit. The level is pre-selected from the checklist and follows it until the user picks
-   a level themselves. Demo: submitting only pretends to save (set REPORT.demo to false for the backend). */
-const REPORT = { demo: true, endpoint: "/decision" };
+   a level themselves. Demo: submitting only pretends to save (set REPORT.demo to false for the backend).
+   Shown only while the group's server answers (server.js; the user's request, 2026-12-21): a report holds a patient
+   ID, so it is made on KI's network alone; without it there are no unfinished cases either. */
+const REPORT = { demo: true, path: "/decision" };   // on the group's server
+let reportAvailable = false;
 const ttaButtons = [...document.querySelectorAll(".tta-btn")];
 const ttaSubmit = $("ttaSubmit"), ttaStatus = $("ttaStatus"), patientId = $("patientId"), reserveId = $("reserveId");
 let ttaDecision = null, ttaAuto = true, reportDone = false;
@@ -933,7 +937,7 @@ patientId.addEventListener("keydown", e => {
 });
 async function saveDecision(record) {
   if (REPORT.demo) { await new Promise(r => setTimeout(r, 500)); return; }   // demo: pretend to save
-  const res = await fetch(REPORT.endpoint, {
+  const res = await fetch(groupServerURL(REPORT.path) || REPORT.path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(record),
@@ -994,7 +998,7 @@ function savePending() {
 }
 const guideInputs = () => [...$("guideCards").querySelectorAll("input")];
 const submitting = () => !!ttaSubmit.querySelector(".spinner");
-const unfinishedOnScreen = () => !reportDone && guideInputs().some(b => b.checked);
+const unfinishedOnScreen = () => reportAvailable && !reportDone && guideInputs().some(b => b.checked);
 function entryNow() {
   if (!caseKey) { caseKey = "g" + Date.now() + Math.random().toString(36).slice(2, 6); caseCreated = Date.now(); }
   return { key: caseKey, createdAt: caseCreated, ageGroup, ticks: guideInputs().map(b => b.checked),
@@ -1059,7 +1063,7 @@ function renderPending() {
   const list = $("pendingList");
   list.replaceChildren();
   $("pendingCount").textContent = pending.length;
-  $("pending").hidden = pending.length === 0;
+  $("pending").hidden = pending.length === 0 || !reportAvailable;
   for (const c of pending) {
     const li = document.createElement("li");
     const open = document.createElement("button");
@@ -1468,8 +1472,9 @@ function updateGuideResult() {
   $("guideLabel").textContent = t(GUIDE_LABELS[level]);
   $("guideSub").textContent = level === "incomplete" ? t("guidePendingSub") : t("guideSub", n1, n2, nObs);
   const finEl = $("guideCards").querySelector(".guide-summary");
-  $("tta").hidden = !(finEl && !finEl.hidden);   // report: final page only
-  $("nextCase").hidden = $("tta").hidden;
+  const onFinal = !!(finEl && !finEl.hidden);
+  $("tta").hidden = !onFinal || !reportAvailable;   // report: final page only, and on the server's network alone
+  $("nextCase").hidden = !onFinal;
   syncReportLevel();
   syncCurrentCase();
   placeGuideResultBox();
@@ -1547,6 +1552,14 @@ function setLang(l) {
   renderPending();
 }
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+// Report, and with it the unfinished cases, once the group's server answers (see REPORT)
+groupServerReachable().then(reachable => {
+  if (!reachable) return;
+  reportAvailable = true;
+  updateGuideResult();
+  renderPending();
+});
 </script>
 </body>
 </html>
