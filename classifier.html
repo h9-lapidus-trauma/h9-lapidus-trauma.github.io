@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="title">AI-based Triage</title>
+<!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
+     then shifts (the user's report, 2026-12-22) -->
+<link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- A page to be shown in Swedish is kept unseen until its script has put its texts in Swedish (written in English, it
+     was drawn in English first and the text moved; the user's report, 2026-12-22); shown after a second whatever
+     happens, should the script fail -->
+<script>
+try {
+  var asked = new URLSearchParams(location.search).get("lang"), kept = null;
+  try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
+             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  if (chosen === "sv") document.documentElement.classList.add("lang-pending");
+} catch (e) { /* shown as it is */ }
+</script>
+<style>
+  .lang-pending body { visibility: hidden; animation: lang-shown 0s 1s forwards; }
+  @keyframes lang-shown { to { visibility: visible; } }
+</style>
 <style>
   /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
      Variable font: one file per character set covers every weight. */
@@ -116,10 +135,10 @@
   }
   button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
   header h1 { margin: 0 0 4px; font-size: 1.6rem; }
-  /* "Internal" ("Intern") beside the title, as on the landing page's card, in KI's plum (the user's request, 2026-12-21) */
+  /* "Internal" ("Intern") beside the title, as on the landing page's card, in its sky blue (the user's requests, 2026-12-21 and 2026-12-22) */
   header h1 .badge {
     display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
-    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #4F0433; background: #F1E4EC;
+    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #075985; background: #E0F2FE;
   }
   header p { margin: 0 0 20px; color: var(--muted); }
   .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
@@ -260,7 +279,7 @@
     padding: 13px 15px; border-radius: 11px; border: 2px solid;
   }
   .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; white-space: pre-line; font-variant-numeric: tabular-nums; }   /* a line per level, its counts' digits of one width */
   /* Same colours as the TTA buttons. */
   .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
   .guide-verdict.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }   /* dark text: olive looked green */
@@ -795,6 +814,12 @@ let lang = (() => {
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 })();
+// Two counts as text of one width: the shorter padded at its left with figure spaces (U+2007, a digit's width, not
+// collapsed by white-space: pre-line), so what follows them lines up (the result box's Level 1 and Level 2 lines)
+function evenCounts(...counts) {
+  const width = Math.max(...counts.map(n => String(n).length));
+  return counts.map(n => "\u2007".repeat(width - String(n).length) + n);
+}
 const STR = {
   en: {
     language: "Language",
@@ -840,12 +865,19 @@ const STR = {
     obsNote: "If no criteria are fulfilled but one or more of these apply, contact the doctor on call " +
              "to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
     // Count for one card; k: the card's kind (phys / anat / mech).
-    cardCrit: (k, n) => `${n} ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
-                        `criteri${n === 1 ? "on" : "a"} fulfilled`,
+    cardCrit: (k, n) => `${n} × ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
+                        "criterion fulfilled",
     guideSub: (n1, n2, nObs) => {
       // Just the number of criteria fulfilled; the level is in the label above. Cautions never change the result box.
+      // Both levels' criteria ticked: Level 1's count, then Level 2's below it (Level 1 decides the level; the user's
+      // request, 2026-12-22), the counts padded with figure spaces, in tabular figures, so "Level" starts at one
+      // place on both lines (the user's request, 2026-12-22).
+      if (n1 && n2) {
+        const [c1, c2] = evenCounts(n1, n2);
+        return `${c1} × Level 1 criterion fulfilled\n${c2} × Level 2 criterion fulfilled`;
+      }
       const n = n1 + n2;
-      return n ? `${n} criteri${n === 1 ? "on" : "a"} fulfilled`
+      return n ? `${n} × criterion fulfilled`
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
@@ -864,9 +896,12 @@ const STR = {
   },
   sv: {
     language: "Språk",
-    title: "AI-baserad triage", network: "Intern",
+    title: "Traumatriage",
     back: "← Startsida",
-    intro: "Stöd för traumalarm med en AI-modell.",
+    intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
+    gTitle: "Riktlinjebaserad triage", poc: "Konceptbevis",
+    gIntro: "Traumalarm enligt Nationella traumalarmskriterier.",
+    geriNote: "Det finns inga geriatriska traumalarmskriterier i Sverige.",
     triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
     caseDescription: "Fallbeskrivning",
     casePlaceholder: "t.ex. 34-årig man, MC-olycka, GCS 9, systoliskt BT 85 mmHg…",
@@ -902,18 +937,22 @@ const STR = {
     refTitle: "Referens",
     stepBack: "← Tillbaka",
     stepNext: "Nästa →",
-    stepOf: (n, m) => `Steg ${n} av ${m}`,
+    stepOf: (n, m) => `${n} av ${m}`,
     obsNote: "Om inga kriterier för traumalarm är uppfyllda, men ett eller flera observandum föreligger, ska detta " +
              "föranleda kontakt med jourhavande läkare för att prioritera handläggning av patient, anpassa behov av " +
              "larm eller korrigera larmnivå.",
-    cardCrit: (k, n) => `${n} ` + ({
-      phys: n === 1 ? "fysiologiskt kriterium uppfyllt" : "fysiologiska kriterier uppfyllda",
-      anat: n === 1 ? "anatomiskt kriterium uppfyllt" : "anatomiska kriterier uppfyllda",
-      mech: n === 1 ? "kriterium för skademekanism uppfyllt" : "kriterier för skademekanism uppfyllda",
-    }[k] || (n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda")),
+    cardCrit: (k, n) => `${n} × ` + ({
+      phys: "fysiologiskt kriterium uppfyllt",
+      anat: "anatomiskt kriterium uppfyllt",
+      mech: "kriterium för skademekanism uppfyllt",
+    }[k] || "kriterium uppfyllt"),
     guideSub: (n1, n2, nObs) => {
+      if (n1 && n2) {
+        const [c1, c2] = evenCounts(n1, n2);
+        return `${c1} × kriterium för nivå 1 uppfyllt\n${c2} × kriterium för nivå 2 uppfyllt`;
+      }
       const n = n1 + n2;
-      return n ? `${n} ${n === 1 ? "kriterium uppfyllt" : "kriterier uppfyllda"}`
+      return n ? `${n} × kriterium uppfyllt`
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
@@ -944,6 +983,7 @@ const pct = p => (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB",
 const L = v => (v && typeof v === "object") ? (v[lang] ?? v.en) : v;
 function applyStaticText() {
   document.documentElement.lang = lang;
+  document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-attr]").forEach(el =>
     el.dataset.i18nAttr.split(";").forEach(pair => {

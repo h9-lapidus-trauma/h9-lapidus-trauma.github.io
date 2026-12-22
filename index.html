@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="group">Data-driven trauma science</title>
+<!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
+     then shifts (the user's report, 2026-12-22) -->
+<link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- A page to be shown in Swedish is kept unseen until its script has put its texts in Swedish (written in English, it
+     was drawn in English first and the text moved; the user's report, 2026-12-22); shown after a second whatever
+     happens, should the script fail -->
+<script>
+try {
+  var asked = new URLSearchParams(location.search).get("lang"), kept = null;
+  try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
+             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  if (chosen === "sv") document.documentElement.classList.add("lang-pending");
+} catch (e) { /* shown as it is */ }
+</script>
+<style>
+  .lang-pending body { visibility: hidden; animation: lang-shown 0s 1s forwards; }
+  @keyframes lang-shown { to { visibility: visible; } }
+</style>
 <style>
   /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
      Variable font: one file per character set covers every weight. */
@@ -20,9 +39,10 @@
   :root {
     --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
     --line: #DADAD4; --accent: #1F4E79;
-    /* Tools on the group's server (Region Stockholm's hospital network alone): their badge in KI's plum
-       (the user's decision, 2026-12-21) */
-    --network: #4F0433;
+    /* Tools on the group's server (Region Stockholm's hospital network alone): their badge in sky blue (KI's plum
+       and then indigo too like the Developer badge's magenta, teal read as green, slate grey: the user's reports,
+       2026-12-22) */
+    --network: #075985;
   }
   * { box-sizing: border-box; }
   body {
@@ -55,6 +75,10 @@
     font-size: .75rem; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6;
   }
   .tool-group:not([open]) summary { margin-bottom: 0; }
+  /* The preview's Developer section, in magenta */
+  .tool-group[hidden] { display: none; }
+  .tool-group.developer summary, .tool-group.developer summary:hover { color: #8C1478; }
+  .tool-group.developer .n { background: #F8E1F3; }
 
   /* Each tool is a card that links to its page. */
   .tools { display: grid; gap: 16px; }
@@ -73,12 +97,12 @@
     border-radius: 999px; padding: 10px 20px; white-space: nowrap;
   }
   /* Tools that run on the group's server: hidden until the server answers (server.js), then a card as the others
-     with its "Internal" badge in KI's plum, its Open button the blue of the others (the card itself left uncoloured: the user's decision,
+     with its "Internal" badge in sky blue, its Open button the blue of the others (the card itself left uncoloured: the user's decision,
      2026-12-21); the badge's word says it without the colour too. */
   .tool[hidden] { display: none; }
   .tool .badge {
     display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 2px;
-    font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #F1E4EC;
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--network); background: #E0F2FE;
   }
   /* A tool still being tried out: its "Proof of concept" badge ("Konceptbevis") in amber (the user's requests,
      2026-12-21, as Prototype, and 2026-12-22) */
@@ -166,27 +190,43 @@
     <a class="tool server" href="triage.html" data-server-page="/triage/" data-demo-page="classifier.html" hidden>
       <div>
         <h2><span data-i18n="triageName">AI-based Triage</span><span class="badge" data-i18n="network">Internal</span></h2>
-        <p data-i18n="triageDesc">Describe a trauma case and an AI model suggests whether to activate the trauma team.</p>
+        <p data-i18n="triageDesc">TTA level from an AI model that reads a description of the case</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
     </a>
     <a class="tool" href="guidelines.html">
       <div>
         <h2><span data-i18n="guideName">Guideline-based Triage</span><span class="badge poc" data-i18n="poc">Proof of concept</span></h2>
-        <p data-i18n="guideDesc">Step through the national trauma team activation criteria to get the TTA level.</p>
-      </div>
-      <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
-    </a>
-    <!-- Developer tools (data-developer): their pages are *.dev.html, which git ignores, so they are never published;
-         shown in GRP Lapidus Trauma's preview alone (window.groupPreview, set by it), hidden everywhere else -->
-    <a class="tool" href="mortality.dev.html" data-developer hidden>
-      <div>
-        <h2><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
-        <p data-i18n="mortDesc">Estimate the probability of in-hospital mortality after trauma.</p>
+        <p data-i18n="guideDesc">TTA level from the Swedish National Trauma Triage Guidelines</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
     </a>
   </div>
+
+  <!-- Developer tools: their pages are *.dev.html, which git ignores, so they are never published; this section shown
+       in GRP Lapidus Trauma's preview alone (window.groupPreview, set by it), hidden everywhere else. A tool is
+       published by moving its card up into the list above and renaming its page without .dev -->
+  <details class="tool-group developer" data-developer hidden open>
+    <summary><span data-i18n="developerTools">Developer</span> <span class="n" id="developerCount"></span></summary>
+    <div class="tools" id="developerTools">
+      <!-- How the group defines and calculates registry variables, made from ribosome (variables/; the user's
+           requests, 2026-12-22: a developer tool until published) -->
+      <a class="tool" href="variables.dev.html">
+        <div>
+          <h2><span data-i18n="varName">Variable definitions</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
+          <p data-i18n="varDesc">How we define and calculate the variables we use from each registry</p>
+        </div>
+        <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
+      </a>
+      <a class="tool" href="mortality.dev.html">
+        <div>
+          <h2><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
+          <p data-i18n="mortDesc">Probability of in-hospital mortality after trauma</p>
+        </div>
+        <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
+      </a>
+    </div>
+  </details>
 
   <!-- Coming soon: a <details class="tool-group"> after the tools, its summary "Coming soon" with a count, holding
        <div class="tool soon" aria-disabled="true"> cards (none now: the Mortality Predictor was the last, 2026-12-22) -->
@@ -215,11 +255,12 @@ const STR = {
     h1: "Data-driven trauma tools",
     intro: "Tools from our research group at Karolinska Institutet. We develop and validate prediction models for trauma and make them available here for others to explore.",
     triageName: "AI-based Triage",
-    triageDesc: "Describe a trauma case and an AI model suggests whether to activate the trauma team.",
+    triageDesc: "TTA level from an AI model that reads a description of the case",
     guideName: "Guideline-based Triage",
-    guideDesc: "Step through the national trauma team activation criteria to get the TTA level.",
-    open: "Open →", soon: "Coming soon", network: "Internal", poc: "Proof of concept", developer: "Developer",
-    mortName: "Mortality Predictor", mortDesc: "Estimate the probability of in-hospital mortality after trauma.",
+    guideDesc: "TTA level from the Swedish National Trauma Triage Guidelines",
+    varName: "Variable definitions", varDesc: "How we define and calculate the variables we use from each registry",
+    open: "Open →", soon: "Coming soon", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
+    mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
     group: "Data-driven trauma science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
@@ -228,11 +269,12 @@ const STR = {
     h1: "Datadrivna traumaverktyg",
     intro: "Verktyg från vår forskargrupp vid Karolinska Institutet. Vi utvecklar och validerar prediktionsmodeller för trauma och gör dem tillgängliga här för andra att utforska.",
     triageName: "AI-baserad triage",
-    triageDesc: "Beskriv ett traumafall så föreslår en AI-modell om traumateamet ska larmas.",
+    triageDesc: "Larmnivå från en AI-modell som läser en beskrivning av fallet",
     guideName: "Riktlinjebaserad triage",
-    guideDesc: "Gå igenom de nationella traumalarmskriterierna steg för steg och få fram larmnivån.",
-    open: "Öppna →", soon: "Kommer snart", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare",
-    mortName: "Mortalitetsprediktion", mortDesc: "Skatta sannolikheten för död på sjukhus efter trauma.",
+    guideDesc: "Larmnivå enligt Nationella traumalarmskriterier",
+    varName: "Variabeldefinitioner", varDesc: "Hur vi definierar och beräknar de variabler vi använder från varje register",
+    open: "Öppna →", soon: "Kommer snart", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
+    mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
   },
@@ -242,6 +284,7 @@ if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ 
 if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 function applyLang() {
   document.documentElement.lang = lang;
+  document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-attr]").forEach(el =>
     el.dataset.i18nAttr.split(";").forEach(pair => {
@@ -268,7 +311,10 @@ groupServerReachable().then(reachable => {
 });
 // Developer tools: in the app's preview alone (window.groupPreview), never on the published site, where their pages
 // aren't either
-if (window.groupPreview === true) document.querySelectorAll("[data-developer]").forEach(tool => { tool.hidden = false; });
+if (window.groupPreview === true) {
+  document.querySelectorAll("[data-developer]").forEach(el => { el.hidden = false; });
+  document.getElementById("developerCount").textContent = document.querySelectorAll("#developerTools > .tool").length;
+}
 </script>
 </body>
 </html>

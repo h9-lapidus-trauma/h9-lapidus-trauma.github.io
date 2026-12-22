@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title data-i18n="title">AI-based Triage</title>
+<!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
+     then shifts (the user's report, 2026-12-22) -->
+<link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- A page to be shown in Swedish is kept unseen until its script has put its texts in Swedish (written in English, it
+     was drawn in English first and the text moved; the user's report, 2026-12-22); shown after a second whatever
+     happens, should the script fail -->
+<script>
+try {
+  var asked = new URLSearchParams(location.search).get("lang"), kept = null;
+  try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
+             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  if (chosen === "sv") document.documentElement.classList.add("lang-pending");
+} catch (e) { /* shown as it is */ }
+</script>
+<style>
+  .lang-pending body { visibility: hidden; animation: lang-shown 0s 1s forwards; }
+  @keyframes lang-shown { to { visibility: visible; } }
+</style>
 <style>
   /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
      Variable font: one file per character set covers every weight. */
@@ -123,7 +142,7 @@
   </button>
 </div>
 <main>
-  <a class="back" href="index.html" data-i18n="back">← All tools</a>
+  <a class="back" href="index.html" data-i18n="back">← Home</a>
 
   <!-- While the server is asked (at most server.js's waitMs) -->
   <div class="card checking" id="checking" role="status" hidden>
@@ -170,7 +189,7 @@ const DEMO = "classifier.html";   // what opens instead while the hospital netwo
 const LANG_KEY = "site-lang";
 const STR = {
   en: {
-    language: "Language", title: "AI-based Triage", back: "← All tools",
+    language: "Language", title: "AI-based Triage", back: "← Home",
     checking: "Connecting to the group's server…",
     h1: "Only available on the hospital network",
     body1: "AI-based triage runs on our research group's own server, which can only be reached from the network shared by Region Stockholm's hospitals.",
@@ -180,7 +199,7 @@ const STR = {
     dept: "Department of Clinical Science, Intervention and Technology",
   },
   sv: {
-    language: "Språk", title: "AI-baserad triage", back: "← Alla verktyg",
+    language: "Språk", title: "AI-baserad triage", back: "← Startsida",
     checking: "Ansluter till gruppens server…",
     h1: "Endast tillgänglig på sjukhusnätet",
     body1: "AI-baserad triage körs på vår forskargrupps egen server, som bara går att nå från det nätverk som Region Stockholms sjukhus delar.",
@@ -195,6 +214,7 @@ if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ 
 if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 function applyLang() {
   document.documentElement.lang = lang;
+  document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-attr]").forEach(el =>
     el.dataset.i18nAttr.split(";").forEach(pair => {

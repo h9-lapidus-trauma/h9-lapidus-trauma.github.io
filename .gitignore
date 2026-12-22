@@ -22,3 +22,6 @@ __pycache__/
 # Developer tools: shown in the app's preview alone, never committed, so never published (the user's decision,
 # 2026-12-22; see CLAUDE.md)
 *.dev.html
+# The developer tool Variable definitions' registries and their definitions (made by the app's Release and Preview),
+# never committed until the tool is published (the user's decision, 2026-12-22)
+variables/
