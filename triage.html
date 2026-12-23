@@ -47,10 +47,7 @@ try {
     font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
   }
-  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 56px 20px 40px; }
-  .back { display: inline-block; margin: 0 0 24px; color: var(--muted); text-decoration: none; font-size: .95rem; }
-  .back:hover { color: var(--ink); }
-  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 48px 20px 40px; }
 
   /* One card: either "Checking…" while the server is asked, or the message once it hasn't answered. */
   .card {
@@ -82,24 +79,6 @@ try {
   .button:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   [hidden] { display: none !important; }
 
-  footer {
-    width: 100%; padding: 18px 28px 22px;
-    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  /* The logo file has ~16% built-in clear space on each side; negative margins trim it. */
-  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
-  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
-  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
-  .brand .group { font-weight: 600; color: var(--ink); }
-  /* On a phone the logo above the group's name, the divider a short line between them (the user's request, 2026-12-21) */
-  @media (max-width: 520px) {
-    footer { justify-content: center; }
-    .brand { flex-direction: column; text-align: center; gap: 14px; }
-    .brand .divider { width: 48px; height: 1px; align-self: center; }
-    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
-    footer { display: none; }   /* on a phone the footer is the start page's alone (the user's request, 2026-12-21) */
-  }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
   body { position: relative; }
   .lang-switch {
@@ -114,13 +93,76 @@ try {
   .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The menu at the top of every page, the same on each (golgi's CLAUDE.md: change them all together) */
+  .site-bar {
+    position: sticky; top: 0; z-index: 40; flex: none; display: grid; align-items: center; column-gap: 20px;
+    grid-template: 76px / minmax(0, 1fr) auto auto; padding: 0 16px 0 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
+     phone the name alone */
+  .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
+  .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
+  .site-brand .dept { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .site-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:focus-visible, .site-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+  .site-menu { display: flex; gap: 2px; }
+  .site-menu a {
+    padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: .95rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .site-menu a:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .site-menu a[aria-current] { background: #E4ECF4; color: var(--accent); }
+  .site-bar .lang-switch { position: static; }
+  /* (its last link ends where the column below does, wherever the logo and names leave room for it; else beside the
+     language switch: the user's report, 2026-12-23) */
+  @media (min-width: 1200px) {
+    .site-menu { position: absolute; right: calc(50% - 23rem + 10px); }
+    .site-bar .lang-switch { grid-column: 3; }
+  }
+  /* (narrower, the links on a row of their own, which alone stays at the top) */
+  @media (max-width: 1120px) {
+    .site-bar { top: -76px; grid-template: 76px auto / minmax(0, 1fr) auto; padding: 0 16px 0 20px; }
+    .site-bar .lang-switch { grid-area: 1 / 2; }
+    .site-menu { grid-area: 2 / 1 / 3 / 3; width: 0; min-width: calc(100% + 36px); margin: 0 -16px 0 -20px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .site-menu::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
+    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
+    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
+    .site-menu a { padding: 7px 7px; font-size: .88rem; }
+  }
   /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
      (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .lang-switch { display: none; } }
+  @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
+  .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
 </style>
 </head>
 <body>
-<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<!-- The menu, the same on every page (its links lead to the start page's pages; a tool is among Tools) -->
+<header class="site-bar">
+  <div class="site-brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div>
+      <p class="site-name"><a href="index.html" data-i18n="group">Data-Driven Trauma Science</a></p>
+      <span class="dept" data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+  <nav class="site-menu" aria-label="Sections" data-i18n-attr="aria-label:sections">
+    <a href="index.html#projects" data-i18n="navProjects">Projects</a>
+    <a href="index.html#grants" data-i18n="navGrants">Grants</a>
+    <a href="index.html#tools" data-i18n="navTools" aria-current="true">Tools</a>
+    <a href="index.html#publications" data-i18n="navPublications">Publications</a>
+    <a href="index.html#people" data-i18n="navPeople">People</a>
+  </nav>
 <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
   <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
     <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
@@ -141,8 +183,9 @@ try {
     <span>EN</span>
   </button>
 </div>
+</header>
 <main>
-  <a class="back" href="index.html" data-i18n="back">← Home</a>
+  <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
 
   <!-- While the server is asked (at most server.js's waitMs) -->
   <div class="card checking" id="checking" role="status" hidden>
@@ -166,17 +209,6 @@ try {
     </div>
   </div>
 </main>
-
-<footer>
-  <div class="brand">
-    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
-    <span class="divider" aria-hidden="true"></span>
-    <div class="dept">
-      <span class="group" data-i18n="group">Data-driven trauma science</span>
-      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
-    </div>
-  </div>
-</footer>
 <script src="server.js"></script>
 <script>
 /* AI-based triage is served by the group's server, reachable only on Region Stockholm's hospital network (server.js: its address and the
@@ -189,17 +221,19 @@ const DEMO = "classifier.html";   // what opens instead while the hospital netwo
 const LANG_KEY = "site-lang";
 const STR = {
   en: {
-    language: "Language", title: "AI-based Triage", back: "← Home",
+    sections: "Sections", navProjects: "Projects", navTools: "Tools", navPublications: "Publications", navGrants: "Grants", navPeople: "People",
+    language: "Language", title: "AI-based Triage", back: "← Tools",
     checking: "Connecting to the group's server…",
     h1: "Only available on the hospital network",
     body1: "AI-based triage runs on our research group's own server, which can only be reached from the network shared by Region Stockholm's hospitals.",
     body2: "Connect to the hospital network and try again.",
     retry: "Try again", anyway: "Open anyway",
-    group: "Data-driven trauma science",
+    group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
   sv: {
-    language: "Språk", title: "AI-baserad triage", back: "← Startsida",
+    sections: "Avsnitt", navProjects: "Projekt", navTools: "Verktyg", navPublications: "Publikationer", navGrants: "Anslag", navPeople: "Personer",
+    language: "Språk", title: "AI-baserad triage", back: "← Verktyg",
     checking: "Ansluter till gruppens server…",
     h1: "Endast tillgänglig på sjukhusnätet",
     body1: "AI-baserad triage körs på vår forskargrupps egen server, som bara går att nå från det nätverk som Region Stockholms sjukhus delar.",

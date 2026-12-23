@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="group">Data-driven trauma science</title>
+<title data-i18n="group">Data-Driven Trauma Science</title>
 <!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
      then shifts (the user's report, 2026-12-22) -->
+<!-- (KI's news and pictures, asked for as the page opens: the connections made at once) -->
+<link rel="preconnect" href="https://news.ki.se" crossorigin>
+<link rel="preconnect" href="https://nyheter.ki.se" crossorigin>
 <link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://ki-ddts.github.io" crossorigin>
 <!-- A page to be shown in Swedish is kept unseen until its script has put its texts in Swedish (written in English, it
      was drawn in English first and the text moved; the user's report, 2026-12-22); shown after a second whatever
      happens, should the script fail -->
@@ -50,11 +54,9 @@ try {
     font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
   }
-  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 56px 20px 40px; }
-  header h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
-  header p { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
+  main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 48px 20px 40px; }
 
-  /* Available tools are listed directly; "Coming soon" is collapsible (native <details>, no script needed). */
+  /* The tools are listed directly; the preview's Developer section is collapsible (native <details>, no script needed) */
   .tools + .tool-group { margin-top: 28px; }
   .tool-group summary {
     display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 4px 2px;
@@ -81,16 +83,19 @@ try {
   .tool-group.developer .n { background: #F8E1F3; }
 
   /* Each tool is a card that links to its page. */
-  .tools { display: grid; gap: 16px; }
+  /* (every card in a list as tall as its tallest) */
+  .tools { display: grid; grid-auto-rows: 1fr; gap: 16px; }
   .tool {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px 22px; color: inherit; text-decoration: none;
+    /* One height on every page, News and the registries too (the user's request, 2026-12-23: consistency; 29 px above and
+       below before, so each page's its own): 140 px (151 tried first), a card with more to say growing, and its list with it */
+    min-height: 140px; padding: 16px 22px; color: inherit; text-decoration: none;
     transition: border-color .15s, box-shadow .15s;
   }
   a.tool:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
   a.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tool h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .tool h3 { margin: 0 0 4px; font-size: 1.2rem; }
   .tool p { margin: 0; color: var(--muted); font-size: .95rem; }
   .tool .go {
     flex: none; font-weight: 600; color: #fff; background: var(--accent);
@@ -110,11 +115,216 @@ try {
   /* A developer tool's "Developer" badge ("Utvecklare") in magenta, as the app marks what is a developer's alone; seen in
      the app's preview alone (the user's decision, 2026-12-22) */
   .tool .badge.developer { color: #8C1478; background: #F8E1F3; }
-  /* Not-yet-available tools: same card, muted, not clickable. */
-  .tool.soon { background: #FBFBF9; border-style: dashed; cursor: default; }
-  .tool.soon h2 { color: #767671; }
-  .tool.soon p { color: #767671; }
-  .tool.soon .go { background: #ECECE6; color: #767671; font-weight: 500; }
+
+  /* The start page is pages under one menu (the user's request, 2026-12-23, after the tabs and one page to scroll through,
+     both of the same day): the intro and News first, then one for each section. The menu, kept at the top: the group's
+     name, which leads to the first page, a link to each section, and the language switch in the
+     window's right corner, as on every page. The links' look is the switches' (.age-switch), the page shown the chosen one */
+  /* The menu at the top of every page, the same on each (golgi's CLAUDE.md: change them all together) */
+  .site-bar {
+    position: sticky; top: 0; z-index: 40; flex: none; display: grid; align-items: center; column-gap: 20px;
+    grid-template: 76px / minmax(0, 1fr) auto auto; padding: 0 16px 0 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
+     phone the name alone */
+  .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
+  .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
+  .site-brand .dept { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .site-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:focus-visible, .site-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+  .site-menu { display: flex; gap: 2px; }
+  .site-menu a {
+    padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: .95rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .site-menu a:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .site-menu a[aria-current] { background: #E4ECF4; color: var(--accent); }
+  .site-bar .lang-switch { position: static; }
+  /* (its last link ends where the column below does, wherever the logo and names leave room for it; else beside the
+     language switch: the user's report, 2026-12-23) */
+  @media (min-width: 1200px) {
+    .site-menu { position: absolute; right: calc(50% - 23rem + 10px); }
+    .site-bar .lang-switch { grid-column: 3; }
+  }
+  /* (narrower, the links on a row of their own, which alone stays at the top) */
+  @media (max-width: 1120px) {
+    .site-bar { top: -76px; grid-template: 76px auto / minmax(0, 1fr) auto; padding: 0 16px 0 20px; }
+    .site-bar .lang-switch { grid-area: 1 / 2; }
+    .site-menu { grid-area: 2 / 1 / 3 / 3; width: 0; min-width: calc(100% + 36px); margin: 0 -16px 0 -20px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .site-menu::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
+    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
+    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
+    .site-menu a { padding: 7px 7px; font-size: .88rem; }
+  }
+  @media (min-width: 521px) { footer { display: none !important; } }
+
+  .lead { margin: 0; font-size: 1.35rem; line-height: 1.45; text-wrap: pretty; }
+  @media (max-width: 520px) { .lead { font-size: 1.2rem; } }
+
+  /* The sections, each a page of its own under its heading; News on the first page, below the intro */
+  .part { scroll-margin-top: 240px; }   /* (the browser, going to the address's section, stays at the top) */
+  .part[hidden], #home[hidden] { display: none; }
+  .part > h2 { margin: 0 0 20px; font-size: 1.8rem; line-height: 1.2; }
+  /* A section with nothing in it yet: a card dashed and muted, its text alone */
+  .empty-part {
+    margin: 0; padding: 29px 22px; border: 1px dashed var(--line); border-radius: 14px; background: #FBFBF9;
+    color: #767671; text-align: center;
+  }
+  .empty-part[hidden] { display: none; }
+  .news { margin-top: 48px; }
+  .news > h2 { margin-bottom: 14px; font-size: 1.4rem; line-height: 1.25; }
+  .tool.project, .tool.grant { scroll-margin-top: 84px; }
+
+  /* News: a story a row, the whole width as Projects and Tools (the user's request, 2026-12-23, after three and then two
+     beside each other), its picture at the left, its title, KI's lead and its date beside it; on a phone rows in one card */
+  .news-list { display: grid; grid-auto-rows: 1fr; gap: 16px; }
+  .story {
+    display: flex; align-items: center; overflow: hidden; color: inherit; text-decoration: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .story:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+  .story:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .story > div { padding: 9px 22px; min-width: 0; }
+  .story-title {
+    margin: 0; font-weight: 600; font-size: 1.05rem; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .story-lead {
+    margin: 4px 0 0; font-size: .92rem; line-height: 1.45; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .story-date { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+  .story-pic { flex: none; display: block; width: 245px; height: auto; min-height: 138px; align-self: stretch; object-fit: cover; background: #ECECE6; }
+  @media (max-width: 520px) {
+    .news-list { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .story { gap: 14px; padding: 12px 16px; border: 0; border-radius: 0; }
+    .story + .story { border-top: 1px solid var(--line); }
+    .story:hover { box-shadow: none; }
+    .story > div { padding: 0; }
+    .story-pic { width: 64px; height: 48px; min-height: 0; align-self: center; border-radius: 6px; }
+    .story-title { font-size: .98rem; -webkit-line-clamp: 3; }
+    .story-lead { display: none; }
+  }
+  .more-news {
+    display: block; margin: 10px auto 0; padding: 6px 14px; border: 0; border-radius: 8px; background: none;
+    color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .more-news[hidden] { display: none; }
+  .more-news:hover { background: rgba(26, 26, 26, .07); }
+  .more-news:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* A person: a tool's card, not a link (none given yet), their photo or else their initials in a circle at its
+     left (the accent on its tint, as the menu's chosen link), name and role (no institution: the user's request, 2026-12-23) */
+  .tool.person { justify-content: flex-start; }
+  .avatar {
+    flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+    background: #E4ECF4; color: var(--accent); font-weight: 600; font-size: 1.1rem; letter-spacing: .02em;
+  }
+  /* A KI profile's photo, as KI frames it (342 × 360: its top square) */
+  img.avatar { object-fit: cover; object-position: top; }
+  .tool.person .go { margin-left: auto; }
+  /* A person's window: the guidelines' details window (.model-info: its width, corners, border, shadow, backdrop,
+     head and ×), its height its content's up to 80 % of the window */
+  .person-dialog {
+    width: min(46rem, calc(100vw - 32px)); max-height: min(80vh, 44rem); margin: 13vh auto auto;
+    padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  }
+  .person-dialog[open] { display: flex; flex-direction: column; }
+  .person-dialog::backdrop { background: rgba(20,20,20,.35); }
+  .person-dialog .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex: none; padding: 14px 14px 14px 19px; border-bottom: 1px solid var(--line);
+  }
+  .person-dialog .dlg-head h2 { margin: 0; font-size: 1.15rem; }
+  .person-dialog .dlg-close {
+    border: 0; background: none; color: var(--muted); padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    font: inherit; font-size: 1.5rem; line-height: 1; font-weight: 400;
+  }
+  .person-dialog .dlg-close:hover { background: rgba(26, 26, 26, .07); color: var(--ink); }
+  .person-dialog .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 16px 19px 22px; line-height: 1.55; }
+  .person-head { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  .person-head .avatar { width: 72px; height: 72px; font-size: 1.35rem; }
+  .person-head .role { margin: 0; font-weight: 500; }
+  .person-head a { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .person-head a:hover { text-decoration: underline; }
+  /* Its sections' headings as the tool groups' summary (small capitals, muted) */
+  .person-dialog h3 {
+    margin: 22px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .person-dialog ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .person-dialog li { font-size: .95rem; }
+  .person-dialog li a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .person-dialog li a:hover { text-decoration: underline; }
+  .person-dialog li .sub { display: block; color: var(--muted); font-size: .88rem; }
+  .person-dialog .none { margin: 0; color: #767671; font-size: .95rem; }
+  .tool .role { color: var(--ink); font-weight: 500; }
+  @media (max-width: 520px) { .tool.person { flex-direction: row; align-items: center; } }
+  /* A grant: its funder's logo at the card's left (as a person's photo), a box 44 px high, the logos kept here
+     (funders/NAME), never loaded from the funder's site; none where there is no logo */
+  .tool.grant { justify-content: flex-start; }
+  .funder { flex: none; display: block; height: 44px; width: auto; max-width: 140px; object-fit: contain; }
+  @media (max-width: 520px) { .tool.grant { flex-direction: row; align-items: center; } }
+  /* The project it funds, a line of its own, a link to the project's card; a project's funders, likewise,
+     each a link to its grant (the page fills both in from data-project; the user's request, 2026-12-23) */
+  .tool .funds a, .tool .funded a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .tool .funds a:hover, .tool .funded a:hover { text-decoration: underline; }
+  .flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 3px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+  /* Its holders: their People pictures (photo or initials) at the card's right, where a tool's Open is, no names
+     (each named on hover and to a screen reader), each a link to their window, no ring on hover (the user's requests, 2026-12-23) */
+  .holders { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+  .holder { display: block; border-radius: 50%; }
+  .holder .avatar { width: 40px; height: 40px; font-size: .8rem; }
+  .holder:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Publications: each article a tool's card linking to its full text at the publisher's (a new tab), newest first;
+     the title as the article's own, in English in both languages, the authors and journal as Vancouver writes them */
+  .tool .authors { margin-top: 2px; }
+  .tool .journal { font-style: italic; }
+
+  /* People: small cards, four beside each other (two on a phone; three, larger, until the user's request, 2026-12-23), the picture above the name; the whole card opens
+     their window */
+  #panel-people .tools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+  #panel-people .tool.person { flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 12px; text-align: center; }
+  #panel-people .avatar { width: 64px; height: 64px; font-size: 1.2rem; }
+  #panel-people .tool h3 { margin-bottom: 2px; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
+  #panel-people .tool .role { color: var(--muted); font-size: .88rem; font-weight: 400; line-height: 1.35; }
+  #panel-people .go { display: none; }
+  @media (max-width: 520px) { #panel-people .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  /* Publications: by year, the newest first, each year its heading and a card of its own, its articles rows with a line
+     between them (the user's request, 2026-12-23) */
+  #panel-publications .tools { grid-auto-rows: auto; gap: 28px; }
+  .year-head { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .year-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  #panel-publications .tool {
+    flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 18px; min-height: 0; padding: 16px 22px;
+    border: 0; border-radius: 0; background: none;
+  }
+  #panel-publications .tool[hidden] { display: none; }
+  #panel-publications .tool + .tool { border-top: 1px solid var(--line); }
+  #panel-publications a.tool:hover { box-shadow: none; background: #FBFBF9; }
+  #panel-publications a.tool:hover h3 { color: var(--accent); }
+  #panel-publications a.tool:focus-visible { outline-offset: -2px; }
+  #panel-publications .tool h3 { font-size: 1.02rem; line-height: 1.35; }
+  #panel-publications .tool p { font-size: .9rem; }
+  #panel-publications .go { margin-left: auto; padding: 0; background: none; color: var(--accent); font-size: .9rem; }
+  @media (max-width: 520px) { #panel-publications .go { display: none; } #panel-publications .tool { gap: 14px; padding: 14px 16px; } }
+
+  .holder { text-decoration: none; }
+  /* (on a phone, a grant's holders on a line below its text) */
+  @media (max-width: 520px) {
+    .tool.grant { flex-wrap: wrap; align-content: space-between; } .tool.grant > div:not(.holders) { flex: 1 1 10rem; }
+    .tool.grant .holders { flex-basis: 100%; margin: 0; }
+  }
 
   footer {
     width: 100%; padding: 18px 28px 22px;
@@ -154,9 +364,27 @@ try {
   /* On a phone the switch on the back link's line, its right edge the content's (the user's request, 2026-12-21) */
   @media (max-width: 520px) { .lang-switch { right: 20px; } }
 </style>
+<!-- (without JavaScript, the tools below the intro) -->
+<noscript><style>#tools[hidden] { display: block; margin-top: 48px; }</style></noscript>
 </head>
 <body>
 <!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<header class="site-bar">
+  <div class="site-brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div>
+      <h1 class="site-name"><a href="#" data-i18n="h1">Data-Driven Trauma Science</a></h1>
+      <span class="dept" data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+  <nav class="site-menu" id="menu" aria-label="Sections" data-i18n-attr="aria-label:sections">
+    <a href="#projects" data-i18n="projects">Projects</a>
+    <a href="#grants" data-i18n="grants">Grants</a>
+    <a href="#tools" data-i18n="tools">Tools</a>
+    <a href="#publications" data-i18n="publications">Publications</a>
+    <a href="#people" data-i18n="people">People</a>
+  </nav>
 <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
   <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
     <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
@@ -177,26 +405,65 @@ try {
     <span>EN</span>
   </button>
 </div>
+</header>
 <main>
-  <header>
-    <h1 data-i18n="h1">Data-driven trauma tools</h1>
-    <p data-i18n="intro">Tools from our research group at Karolinska Institutet. We develop and validate prediction models for trauma and make them available here for others to explore.</p>
-  </header>
+  <div id="home">
+  <p class="lead" data-i18n="intro">Our research group at Karolinska Institutet develops and validates prediction models for trauma care.</p>
 
-  <nav aria-label="Tools" data-i18n-attr="aria-label:tools">
-  <div class="tools">
+  <!-- News: what KI has published about the group's members (each KI profile's "Public outreach and news"), newest
+       first, filled in by the page; hidden while there is none -->
+  <section class="news" id="news" aria-labelledby="newsHead" hidden>
+    <h2 id="newsHead" data-i18n="news">News</h2>
+    <div class="news-list" id="newsList"></div>
+    <button type="button" class="more-news" id="moreNews" hidden></button>
+  </section>
+  </div>
+
+  <!-- The group's research projects (the user's request, 2026-12-23: first of the sections). Each a div.tool.project, its id
+       project-NAME (#projects/NAME in the address opens the page at it), data-people its members (so it shows in their
+       windows); its funding listed by the page from the grants naming it (data-project) -->
+  <section class="part" id="projects" aria-labelledby="head-projects" hidden>
+    <h2 id="head-projects" data-i18n="projects">Projects</h2>
+    <p class="empty-part" data-i18n="projectsSoon" hidden>Research projects will be listed here.</p>
+    <div id="panel-projects">
+    <div class="tools">
+      <!-- (drawn from the group's content by the script below) -->
+    </div>
+    </div>
+  </section>
+
+  <!-- The group's grants (none yet; the user's request, 2026-12-23: a section of its own). Each a card, a div.tool.grant
+       with data-people (its holders, by their data-person), the funder as its title, then its kind, years and holders;
+       its amount only if the user says so -->
+  <section class="part" id="grants" aria-labelledby="head-grants" hidden>
+    <h2 id="head-grants" data-i18n="grants">Grants</h2>
+    <p class="empty-part" data-i18n="grantsSoon" hidden>Research grants will be listed here.</p>
+    <div id="panel-grants">
+    <div class="tools">
+      <!-- (drawn from the group's content by the script below) -->
+    </div>
+    </div>
+  </section>
+
+  <section class="part" id="tools" aria-labelledby="head-tools" hidden>
+  <h2 id="head-tools" data-i18n="tools">Tools</h2>
+    <p class="empty-part" data-i18n="toolsSoon" hidden>Tools will be listed here.</p>
+  <div id="panel-tools">
+  <div class="tools" id="publishedTools">
+    <!-- Each tool's words, order and whether it is shown come from the group's content (drawTools, below; the app's
+         Research, Tools); as written here until that is read. data-tool is its name there -->
     <!-- Tools on the group's server: data-server-page is where on the server, data-demo-page what opens while KI's
          network is simulated; shown, linking there, only while the server answers (the script below, server.js) -->
-    <a class="tool server" href="triage.html" data-server-page="/triage/" data-demo-page="classifier.html" hidden>
+    <a class="tool server" data-tool="triage" href="triage.html" data-server-page="/triage/" data-demo-page="classifier.html" hidden>
       <div>
-        <h2><span data-i18n="triageName">AI-based Triage</span><span class="badge" data-i18n="network">Internal</span></h2>
+        <h3><span data-i18n="triageName">AI-based Triage</span><span class="badge" data-i18n="network">Internal</span></h3>
         <p data-i18n="triageDesc">TTA level from an AI model that reads a description of the case</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
     </a>
-    <a class="tool" href="guidelines.html">
+    <a class="tool" data-tool="guidelines" href="guidelines.html">
       <div>
-        <h2><span data-i18n="guideName">Guideline-based Triage</span><span class="badge poc" data-i18n="poc">Proof of concept</span></h2>
+        <h3><span data-i18n="guideName">Swedish National Trauma Triage Guidelines</span></h3>
         <p data-i18n="guideDesc">TTA level from the Swedish National Trauma Triage Guidelines</p>
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
@@ -211,16 +478,16 @@ try {
     <div class="tools" id="developerTools">
       <!-- How the group defines and calculates registry variables, made from ribosome (variables/; the user's
            requests, 2026-12-22: a developer tool until published) -->
-      <a class="tool" href="variables.dev.html">
+      <a class="tool" data-tool="variables" href="variables.dev.html">
         <div>
-          <h2><span data-i18n="varName">Variable definitions</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
+          <h3><span data-i18n="varName">Variable Definitions</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
           <p data-i18n="varDesc">How we define and calculate the variables we use from each registry</p>
         </div>
         <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
       </a>
-      <a class="tool" href="mortality.dev.html">
+      <a class="tool" data-tool="mortality" href="mortality.dev.html">
         <div>
-          <h2><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h2>
+          <h3><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
           <p data-i18n="mortDesc">Probability of in-hospital mortality after trauma</p>
         </div>
         <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
@@ -228,52 +495,106 @@ try {
     </div>
   </details>
 
-  <!-- Coming soon: a <details class="tool-group"> after the tools, its summary "Coming soon" with a count, holding
-       <div class="tool soon" aria-disabled="true"> cards (none now: the Mortality Predictor was the last, 2026-12-22) -->
-  </nav>
+  </div>
+  </section>
+
+  <section class="part" id="publications" aria-labelledby="head-publications" hidden>
+    <h2 id="head-publications" data-i18n="publications">Publications</h2>
+    <p class="empty-part" data-i18n="publicationsSoon" hidden>Publications will be listed here.</p>
+    <div id="panel-publications">
+    <div class="tools">
+      <!-- (drawn from the group's content by the script below: each article at the publisher's, in a new tab; the user's decision,
+           2026-12-23, after its text as a page of ours, its PDF on a page of its own and in a window over this page were
+           each tried the same day) -->
+    </div>
+    </div>
+  </section>
+
+  <!-- The group's members: each a card with photo or initials, name and role (no institution), opening their window
+       (their KI profile, projects, grants and publications; #people/NAME in the address); from the app, where each is
+       switched on only with their consent, the site being public (the user's requests, 2026-12-23) -->
+  <section class="part" id="people" aria-labelledby="head-people" hidden>
+    <h2 id="head-people" data-i18n="people">People</h2>
+    <p class="empty-part" data-i18n="peopleSoon" hidden>Group members will be listed here.</p>
+    <div id="panel-people">
+    <div class="tools">
+      <!-- (drawn from the group's content by the script below) -->
+    </div>
+    </div>
+  </section>
 
 </main>
+
+<!-- A person's window (their card in People): the guidelines' details window -->
+<dialog class="person-dialog" id="personDialog" aria-labelledby="personName">
+  <div class="dlg-head">
+    <h2 id="personName"></h2>
+    <button type="button" class="dlg-close" id="personClose" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="dlg-body" id="personBody"></div>
+</dialog>
 
 <footer>
   <div class="brand">
     <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
     <span class="divider" aria-hidden="true"></span>
     <div class="dept">
-      <span class="group" data-i18n="group">Data-driven trauma science</span>
+      <span class="group" data-i18n="group">Data-Driven Trauma Science</span>
       <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
     </div>
   </div>
 </footer>
 <script src="server.js"></script>
 <script>
+(async () => {   // (waiting for the content, below)
 /* Language switch (English / Swedish). Texts are marked with data-i18n="key" or
    data-i18n-attr="attribute:key"; the choice is shared with the tool pages via localStorage. */
 const LANG_KEY = "site-lang";
 const STR = {
   en: {
+    peopleSoon: "Group members will be listed here.",
+    grantsSoon: "Research grants will be listed here.",
+    publicationsSoon: "Publications will be listed here.",
+    toolsSoon: "Tools will be listed here.",
+    projectsSoon: "Research projects will be listed here.",
     language: "Language", tools: "Tools",
-    h1: "Data-driven trauma tools",
-    intro: "Tools from our research group at Karolinska Institutet. We develop and validate prediction models for trauma and make them available here for others to explore.",
+    h1: "Data-Driven Trauma Science",   // (the group's name, decided by the user, 2026-12-23, written so everywhere; in Swedish Datadriven traumaforskning; "Data-driven trauma tools", then "… – Team Oscar Lapidus", then "… (DDTS)", before)
+    intro: "Our research group at Karolinska Institutet develops and validates prediction models for trauma care.",
     triageName: "AI-based Triage",
     triageDesc: "TTA level from an AI model that reads a description of the case",
-    guideName: "Guideline-based Triage",
+    guideName: "Swedish National Trauma Triage Guidelines",
     guideDesc: "TTA level from the Swedish National Trauma Triage Guidelines",
-    varName: "Variable definitions", varDesc: "How we define and calculate the variables we use from each registry",
-    open: "Open →", soon: "Coming soon", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
+    varName: "Variable Definitions", varDesc: "How we define and calculate the variables we use from each registry",
+    news: "News", allNews: n => `Show all ${n}`,
+    sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
+    fundingLabel: "Funding",
+    kiProfile: "KI profile ↗", more: "More →", close: "Close",
+    grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
-    group: "Data-driven trauma science",
+    group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
   sv: {
+    peopleSoon: "Gruppmedlemmar kommer att presenteras här.",
+    grantsSoon: "Forskningsanslag kommer att presenteras här.",
+    publicationsSoon: "Publikationer kommer att presenteras här.",
+    toolsSoon: "Verktyg kommer att presenteras här.",
+    projectsSoon: "Forskningsprojekt kommer att presenteras här.",
     language: "Språk", tools: "Verktyg",
-    h1: "Datadrivna traumaverktyg",
-    intro: "Verktyg från vår forskargrupp vid Karolinska Institutet. Vi utvecklar och validerar prediktionsmodeller för trauma och gör dem tillgängliga här för andra att utforska.",
+    h1: "Datadriven traumaforskning",
+    intro: "Vår forskargrupp vid Karolinska Institutet utvecklar och validerar prediktionsmodeller för traumavård.",
     triageName: "AI-baserad triage",
     triageDesc: "Larmnivå från en AI-modell som läser en beskrivning av fallet",
-    guideName: "Riktlinjebaserad triage",
+    guideName: "Svenska nationella riktlinjer för traumatriage",
     guideDesc: "Larmnivå enligt Nationella traumalarmskriterier",
     varName: "Variabeldefinitioner", varDesc: "Hur vi definierar och beräknar de variabler vi använder från varje register",
-    open: "Öppna →", soon: "Kommer snart", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
+    news: "Nyheter", allNews: n => `Visa alla ${n}`,
+    sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
+    fundingLabel: "Finansiering",
+    kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
+    grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
@@ -282,10 +603,163 @@ const STR = {
 let lang = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null);   // ?lang=sv or ?lang=en first
 if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
 if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+// The group's content: its people, projects, grants and publications, as switched on for the website in the group's app
+// (GRP Lapidus Trauma) and published by the group's server within minutes, in a repository of its own (ki-ddts/content;
+// the user's decisions, 2026-12-23). Read as data, never run, and set as text alone. The page's own texts are in their
+// language first; the content waited for four seconds at most, then the last seen here (kept in the browser) shown
+const CONTENT = "https://ki-ddts.github.io/content/research.json", CONTENT_KEY = "group-content";
+applyLang();
+// (another page than the first asked for: the first not shown while its content is fetched)
+document.getElementById("home").hidden = location.hash.length > 1;
+// (in the app's preview, with its Simulate content switch on: made-up content and news from the app, neither read from
+// anywhere nor kept; never set on the published site; the user's request, 2026-12-23)
+const simulated = window.groupPreview === true && window.groupContentSimulated || null;
+const research = simulated ? simulated.research : await (async () => {
+  const usable = r => r && ["people", "projects", "grants", "publications"].every(k => Array.isArray(r[k])) ? r : null;
+  try {
+    const answer = await fetch(CONTENT, { cache: "no-cache", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
+    const fresh = answer.ok ? usable(await answer.json()) : null;
+    if (fresh) {
+      try { localStorage.setItem(CONTENT_KEY, JSON.stringify(fresh)); } catch { /* full or blocked */ }
+      return fresh;
+    }
+  } catch { /* out of reach: the last seen */ }
+  try { return usable(JSON.parse(localStorage.getItem(CONTENT_KEY))) || {}; } catch { return {}; }
+})();
+
+// The People, Projects, Grants and Publications cards, drawn from it before anything below reads the cards
+const FUNDER_LOGOS = { "Laerdal Foundation": { src: "funders/laerdal-foundation.png?v=2", width: 45, height: 44 } };
+try { (function drawResearch() {   // (content not as it should be never stops the rest of the page)
+  const people = research.people || [], projects = research.projects || [], grants = research.grants || [],
+        publications = research.publications || [];
+  const make = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.append(e); return e; };
+  const personOf = name => {
+    const card = cards.find(c => c.querySelector("h3").textContent.trim() === name);
+    return card ? card.dataset.person
+      : name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  };
+  const say = (node, texts) => { node.dataset.en = texts.en; node.dataset.sv = texts.sv; };
+  const key = (node, name) => { node.dataset.i18n = name; };
+  const list = panel => document.querySelector("#" + panel + " .tools");
+  // (each with their name in KI's addresses, data-ki, and their KI user's id, data-ki-uid, where they have a KI
+  // profile: their photo and news; opened by the script below)
+  people.forEach(p => {
+    const card = make("a", "tool person", list("panel-people")), avatar = make("span", "avatar", card), body = make("div", "", card);
+    const words = p.title.trim().split(/\s+/), go = make("span", "go", card);
+    card.dataset.person = p.name;
+    card.href = "#people/" + p.name;
+    if (p.ki) {
+      card.href = "https://ki.se/en/people/" + encodeURIComponent(p.ki); card.target = "_blank"; card.rel = "noopener";
+      card.dataset.ki = p.ki;
+      if (p.uid) card.dataset.kiUid = p.uid;
+    }
+    avatar.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
+    avatar.textContent = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+    make("h3", "", body).textContent = p.title;
+    if (p.role.en) say(make("p", "role", body), p.role);
+    key(go, "more");
+  });
+  // (a member by their People card's name, whose data-person links them)
+  const cards = [...document.querySelectorAll("[data-person]")];
+  projects.forEach(p => {
+    const card = make("div", "tool project", list("panel-projects")), body = make("div", "", card);
+    card.id = "project-" + p.name;
+    card.dataset.people = p.members.map(personOf).join(" ");
+    say(make("h3", "", body), p.title);
+    if (p.status !== "ongoing") key(make("p", "", body), "status_" + p.status);
+    if (p.summary.en) say(make("p", "summary", body), p.summary);
+  });
+  grants.forEach(g => {
+    const card = make("div", "tool grant", list("panel-grants")), logo = FUNDER_LOGOS[g.funder];
+    card.dataset.people = g.holders.map(personOf).join(" ");
+    if (g.project) card.dataset.project = g.project;
+    if (logo) Object.assign(make("img", "funder", card), { alt: "", width: logo.width, height: logo.height, src: logo.src });
+    const body = make("div", "", card), line = document.createElement("p");
+    make("h3", "", body).textContent = g.funder;
+    const part = () => { if (line.childNodes.length) line.append(" · "); return make("span", "", line); };
+    if (g.kind && g.kind !== "other") key(part(), "kind_" + g.kind);
+    if (g.amount != null) {
+      card.dataset.amount = g.amount; card.dataset.currency = "SEK";
+      const amount = new Intl.NumberFormat("sv-SE").format(g.amount).replace(/\s/g, "\u202F");
+      say(part(), { en: amount + "\u00A0SEK", sv: amount + "\u00A0kr" });
+    }
+    if (g.year) part().textContent = g.year;
+    if (line.childNodes.length) body.append(line);
+    // (its holders, the main applicant first: their pictures at the card's right, each named on hover and to a screen
+    // reader, a link to their window)
+    if (g.holders.length) {
+      const holders = make("div", "holders", card);
+      g.holders.forEach((name, i) => {
+        const a = make("a", i ? "holder co" : "holder", holders), person = personOf(name);
+        a.dataset.holder = person; a.title = name; a.setAttribute("aria-label", name);
+        if (cards.some(c => c.dataset.person === person)) a.href = "#people/" + person;
+      });
+    }
+  });
+  // (its title, authors and journal as Vancouver writes them, linking to its text at the publisher's by its DOI)
+  const ended = text => /[.?!]$/.test(text) ? text : text + ".";
+  // (a card per year, in the content's order, the newest first; those without a year last, under no heading)
+  const years = new Map();
+  const yearCard = year => {
+    if (!years.has(year)) {
+      const group = make("section", "", list("panel-publications"));
+      if (year) make("h3", "year-head", group).textContent = year;
+      years.set(year, make("div", "year-card", group));
+    }
+    return years.get(year);
+  };
+  publications.forEach(p => {
+    const card = make(p.doi ? "a" : "div", "tool pub", yearCard(String(p.year || "")));
+    if (p.year) card.dataset.year = p.year;
+    const body = make("div", "", card);
+    card.dataset.people = p.members.map(personOf).join(" ");
+    make("h3", "", body).textContent = p.title;
+    if (p.authors) make("p", "authors", body).textContent = ended(p.authors);
+    if (p.journal) {
+      const line = make("p", "", body);
+      make("span", "journal", line).textContent = p.journal.replace(/\.$/, "");
+      line.append(".");
+    }
+    if (p.doi) {
+      card.href = "https://doi.org/" + p.doi.split("/").map(encodeURIComponent).join("/"); card.target = "_blank"; card.rel = "noopener";
+      const go = make("span", "go", card);
+      go.setAttribute("aria-hidden", "true"); key(go, "fullText");
+    }
+  });
+})(); } catch (e) { console.error(e); }
+
+// The tools' cards as the group's content says (the user's decision, 2026-12-23): their words, badge and order, and which
+// are shown. Only the published cards above, by their names: their pages and addresses are this page's own, and a
+// developer tool is never shown by it. Left as written above while there is no content
+try { (function drawTools() {
+  if (!Array.isArray(research.tools)) return;
+  const list = document.getElementById("publishedTools"), said = new Map(research.tools.map(t => [t.id, t]));
+  const say = (node, texts) => { node.removeAttribute("data-i18n"); node.dataset.en = texts.en; node.dataset.sv = texts.sv; };
+  const cards = [...list.querySelectorAll("[data-tool]")];
+  cards.filter(c => !said.has(c.dataset.tool)).forEach(c => c.remove());
+  said.forEach((t, id) => {
+    const card = cards.find(c => c.dataset.tool === id);
+    if (!card) return;
+    const name = card.querySelector("h3 > span"), old = card.querySelector(".badge");
+    say(name, t.name); say(card.querySelector("p"), t.description);
+    if (old) old.remove();
+    if (t.badge === "poc" || t.badge === "internal") {
+      const badge = document.createElement("span");
+      badge.className = t.badge === "poc" ? "badge poc" : "badge";
+      badge.dataset.i18n = t.badge === "poc" ? "poc" : "network";
+      name.after(badge);
+    }
+    if (t.project) card.dataset.toolProject = t.project;
+    list.append(card);
+  });
+})(); } catch (e) { console.error(e); }
+
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
+  // (the content's texts: each its own in both languages)
+  document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset[lang]; });
   document.querySelectorAll("[data-i18n-attr]").forEach(el =>
     el.dataset.i18nAttr.split(";").forEach(pair => {
       const [attr, key] = pair.split(":").map(s => s.trim());
@@ -308,13 +782,365 @@ groupServerReachable().then(reachable => {
     tool.href = groupToolURL(tool.dataset.serverPage, tool.dataset.demoPage);
     tool.hidden = false;
   });
+  listTools();
+  showParts();
 });
+// A person's window: their photo or initials, role and KI profile, then the projects, grants and publications naming
+// them in data-people (each card's title, its details and its link), "None yet" for each with none; #people/NAME in
+// the address, so a link opens it and Back closes it (the user's request, 2026-12-23)
+const personDialog = document.getElementById("personDialog"), personBody = document.getElementById("personBody");
+let personPressOutside = false, personOpener = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function personList(panel, person) {
+  const cards = [...document.querySelectorAll(`#${panel} [data-people]`)]
+    .filter(c => c.dataset.people.split(/\s+/).includes(person));
+  if (!cards.length) return el("p", "none", STR[lang].noneYet);
+  const list = el("ul");
+  cards.forEach(c => {
+    const li = el("li"), title = c.querySelector("h3").textContent;
+    if (c.href) {
+      const a = el("a", null, title);
+      a.href = c.href;
+      if (c.target) { a.target = c.target; a.rel = "noopener"; }
+      li.append(a);
+    } else li.append(el("strong", null, title));
+    // (its lines as text, without the holders' initials)
+    const sub = [...c.querySelectorAll("div > p:not(.summary)")].map(p => {
+      const copy = p.cloneNode(true);
+      copy.querySelectorAll(".avatar").forEach(a => a.remove());
+      return copy.textContent.trim();
+    }).concat(c.dataset.year || []).filter(Boolean).join(" · ");
+    if (sub) li.append(el("span", "sub", sub));
+    list.append(li);
+  });
+  return list;
+}
+function showPerson(person, opener) {
+  const card = document.querySelector(`[data-person="${CSS.escape(person)}"]`);
+  if (!card) return;
+  document.getElementById("personName").textContent = card.querySelector("h3").textContent;
+  const head = el("div", "person-head"), text = el("div");
+  head.append(card.querySelector(".avatar").cloneNode(true), text);
+  const role = card.querySelector(".role");
+  if (role) text.append(el("p", "role", role.textContent));
+  if (card.dataset.ki) {
+    const ki = el("a", null, STR[lang].kiProfile);
+    ki.href = card.href; ki.target = "_blank"; ki.rel = "noopener";
+    text.append(ki);
+  }
+  personBody.replaceChildren(head);
+  for (const [panel, key] of [["panel-projects", "projects"], ["panel-grants", "grants"], ["panel-publications", "publications"]]) {
+    personBody.append(el("h3", null, STR[lang][key]), personList(panel, person));
+  }
+  personOpener = opener || card;   // (focus back there when it closes)
+  if (!personDialog.open) personDialog.showModal();
+  personBody.scrollTop = 0;
+}
+document.querySelectorAll("[data-person]").forEach(card => card.addEventListener("click", e => {
+  if (typeof personDialog.showModal !== "function") return;   // (the KI profile, as without JavaScript)
+  e.preventDefault();
+  history.pushState(null, "", location.pathname + location.search + "#people/" + card.dataset.person);
+  showPerson(card.dataset.person);
+}));
+// A holder on a grant (or any card naming them) opens their window over the page where it is, its place and the address
+// left as they are (the user's request, 2026-12-23)
+document.querySelectorAll("[data-holder]").forEach(h => h.addEventListener("click", e => {
+  if (typeof personDialog.showModal !== "function" ||
+      !document.querySelector(`[data-person="${CSS.escape(h.dataset.holder)}"]`)) return;
+  e.preventDefault();
+  showPerson(h.dataset.holder, h);
+}));
+// Closed by ×, Escape, or a press and release both outside it (as the guidelines' details window); the address back to
+// People
+const outsidePerson = e => {
+  const r = personDialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+document.getElementById("personClose").addEventListener("click", () => personDialog.close());
+personDialog.addEventListener("pointerdown", e => { personPressOutside = outsidePerson(e); });
+personDialog.addEventListener("click", e => { if (personPressOutside && outsidePerson(e)) personDialog.close(); personPressOutside = false; });
+personDialog.addEventListener("close", () => {
+  if (location.hash.startsWith("#people/")) history.replaceState(null, "", location.pathname + location.search + "#people");
+  if (personOpener) personOpener.focus();
+});
+
+// The pages: the first (the intro and News) and a section each, #projects, #tools, … in the address, so a link opens it
+// and Back returns to the one before. Every section is in the menu always; one with no card in it says so (the user's
+// request, 2026-12-23)
+const menu = document.getElementById("menu"), links = [...menu.querySelectorAll("a")], home = document.getElementById("home");
+const partOf = link => document.getElementById(link.hash.slice(1));
+// The address taken apart: #projects/NAME is NAME's card on Projects, #people/NAME a member's window over People
+function address() {
+  try { return decodeURIComponent(location.hash.slice(1)).split("/"); } catch { return [""]; /* spoilt: the first page */ }
+}
+let pageShown = null;
+function showPage() {
+  const now = links.find(link => link.hash === "#" + address()[0]) || null;
+  links.forEach(link => {
+    partOf(link).hidden = link !== now;
+    if (link === now) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  });
+  home.hidden = !!now;
+  document.title = (now ? STR[lang][now.dataset.i18n] + " – " : "") + STR[lang].group;
+  // (on a phone, its link brought into view in the menu's row)
+  if (now) menu.scrollLeft = now.offsetLeft - (menu.clientWidth - now.offsetWidth) / 2;
+  const name = now ? now.hash : "";
+  if (pageShown !== null && pageShown !== name) scrollTo(0, 0);
+  pageShown = name;
+}
+// (called whenever cards come or go: a section without any shows its line instead)
+function showParts() {
+  links.forEach(link => {
+    const part = partOf(link);
+    part.querySelector(".empty-part").hidden = [...part.querySelectorAll(".tool")].some(card => [null, part].includes(card.closest("[hidden]")));
+  });
+  showPage();
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", showPage));
+showParts();
+
+// What the address asks for: its page, then a card on it, briefly outlined, or a member's window
+function openAddress() {
+  const [name, which] = address();
+  showPage();
+  const card = which && (name === "projects" ? document.getElementById("project-" + which)
+                       : name === "grants" ? document.getElementById("grant-" + which) : null);
+  if (card) {
+    card.scrollIntoView({ block: "center" });
+    // (taken off once it has run, or it would run again each time the page is shown)
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+    card.addEventListener("animationend", () => card.classList.remove("flash"), { once: true });
+  }
+  if (name === "people" && which) showPerson(which);
+  else if (personDialog.open) personDialog.close();
+}
+addEventListener("hashchange", openAddress);
+
+// Grants and projects: a grant names the project it funds (data-project); its card gets a line with the project's title, a link
+// to the project, and the project's card a line "Funding: FUNDER, …", each a link to its grant (#grants/ID; a grant's
+// id grant-N, given here in order)
+document.querySelectorAll(".grant").forEach((g, i) => { if (!g.id) g.id = "grant-" + (i + 1); });
+document.querySelectorAll(".project").forEach(project => {
+  const name = project.id.replace(/^project-/, "");
+  const grants = [...document.querySelectorAll(`.grant[data-project="${CSS.escape(name)}"]`)];
+  grants.forEach(g => {
+    const line = document.createElement("p"), a = document.createElement("a");
+    line.className = "funds";
+    a.href = "#projects/" + name;
+    a.textContent = project.querySelector("h3").textContent;
+    line.append(a);   // (its title alone, no "Project:": the user's request, 2026-12-23)
+    g.querySelector("div").append(line);
+  });
+  if (grants.length) {
+    const line = document.createElement("p");
+    line.className = "funded";
+    // (its total, the grants' amounts added up per currency, then its funders: the user's request, 2026-12-23)
+    line.append(Object.assign(document.createElement("span"), { className: "lbl" }),
+                Object.assign(document.createElement("span"), { className: "total" }));
+    grants.forEach((g, i) => {
+      if (i) line.append(", ");
+      const a = document.createElement("a");
+      a.href = "#grants/" + g.id.replace(/^grant-/, "");
+      a.textContent = g.querySelector("h3").textContent;
+      line.append(a);
+    });
+    project.querySelector("div").append(line);
+  }
+});
+// A project's card lists the tools that come from it (data-tool-project), each a link to its page: those shown alone, so
+// one on the group's server only once that answers
+function listTools() {
+  document.querySelectorAll(".project").forEach(project => {
+    const old = project.querySelector(".its-tools"), name = project.id.replace(/^project-/, "");
+    if (old) old.remove();
+    const tools = [...document.querySelectorAll(`#publishedTools [data-tool-project="${CSS.escape(name)}"]`)].filter(t => !t.hidden);
+    if (!tools.length) return;
+    const line = document.createElement("p");
+    line.className = "funded its-tools";
+    line.append(STR[lang].tools + ": ");
+    tools.forEach((t, i) => {
+      if (i) line.append(", ");
+      const a = document.createElement("a");
+      a.href = t.href;
+      a.textContent = t.querySelector("h3 > span").textContent;
+      line.append(a);
+    });
+    project.querySelector("div").append(line);
+  });
+}
+// (their labels in the page's language, put in again when it changes)
+function labelLinks() {
+  listTools();
+  document.querySelectorAll(".funded .lbl").forEach(l => { l.textContent = STR[lang].fundingLabel + ": "; });
+  // A project's total: its grants' amounts added up per currency, written as the grants' are ("400 000 SEK",
+  // "400 000 kr"); a grant without an amount left out of it
+  document.querySelectorAll(".project").forEach(project => {
+    const total = project.querySelector(".funded .total");
+    if (!total) return;
+    const sums = {};
+    document.querySelectorAll(`.grant[data-project="${CSS.escape(project.id.replace(/^project-/, ""))}"][data-amount]`)
+      .forEach(g => { sums[g.dataset.currency] = (sums[g.dataset.currency] || 0) + Number(g.dataset.amount); });
+    const shown = Object.entries(sums).map(([cur, n]) =>
+      new Intl.NumberFormat("sv-SE").format(n).replace(/\s/g, "\u202F") + "\u00A0" + (cur === "SEK" && lang === "sv" ? "kr" : cur));
+    total.textContent = shown.length ? shown.join(" + ") + " · " : "";
+  });
+}
+labelLinks();
+openAddress();
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", labelLinks));
+
+// Each holder named on a card (data-holder) gets their People photo or initials, small, before their name; each
+// avatar marked with its person (data-for), so a KI photo, once loaded, takes the initials' place everywhere
+document.querySelectorAll("[data-person]").forEach(card => { card.querySelector(".avatar").dataset.for = card.dataset.person; });
+// (one outside the group, with no People card: their initials, the first letters of their first and last names)
+document.querySelectorAll("[data-holder]").forEach(h => {
+  const avatar = document.querySelector(`[data-person="${CSS.escape(h.dataset.holder)}"] .avatar`);
+  if (avatar) { h.prepend(avatar.cloneNode(true)); return; }
+  const words = h.title.trim().split(/\s+/);
+  const initials = document.createElement("span");
+  initials.className = "avatar";
+  initials.setAttribute("aria-hidden", "true");
+  initials.dataset.for = h.dataset.holder;
+  initials.textContent = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+  h.prepend(initials);
+});
+
+// People: a card with a KI profile (data-ki) shows that profile's photo, taken from KI each time, so a new photo there
+// is shown here at once (the user's request, 2026-12-23). KI sends one without a photo on to a grey placeholder
+// (ki.se/default-profile-image) and answers 404 for one it doesn't know: then, as when it can't be reached, their
+// initials stay. Asked with fetch (KI allows it from any site), which says where it was sent on; told apart by size
+// until Rebecka Rubenson Wahlin's photo, 180 × 180 as the placeholder, was taken for it (2026-12-23)
+const kiFetched = new Set();
+document.querySelectorAll("[data-ki]").forEach(card => {
+  const who = card.dataset.person || card.dataset.holder;
+  if (kiFetched.has(who)) return;
+  kiFetched.add(who);
+  fetch("https://ki.se/profile-image/" + encodeURIComponent(card.dataset.ki), { referrerPolicy: "no-referrer" })
+    .then(res => {
+      if (!res.ok || res.redirected || /default-profile-image/.test(res.url)) return null;
+      if (!/^image\//.test(res.headers.get("Content-Type") || "")) return null;
+      return res.blob();
+    })
+    .then(blob => {
+      if (!blob) return;
+      const src = URL.createObjectURL(blob);
+      document.querySelectorAll(`.avatar[data-for="${CSS.escape(who)}"]`).forEach(a => {
+        const photo = new Image();
+        photo.className = "avatar";
+        photo.alt = "";
+        photo.width = photo.height = 56;
+        photo.dataset.for = who;
+        photo.src = src;
+        a.replaceWith(photo);
+      });
+    })
+    .catch(() => { /* KI unreachable: the initials stay */ });
+});
+
+// News: each member's KI news, as their KI profile's "Public outreach and news" shows it: KI's feed, in the page's
+// language (news.ki.se, nyheter.ki.se; KI allows it from any site), asked by their KI user's id (data-ki-uid, as their
+// KI page has it). A story about several is shown once, with each of them; newest first, three, the rest behind Show
+// all; dates as the page's language writes them. Asked again when the language changes. (the user's request,
+// 2026-12-23: anything posted there for any member shows here)
+const NEWS_SHOWN = 3;
+let newsAll = false, newsAsked = 0;
+// The stories last shown kept in the browser too, per language: drawn at once as the page opens, then KI asked again
+// and the list drawn anew if it has changed
+const NEWS_KEY = "ki-news-";
+async function loadNews() {
+  if (simulated) { drawNews(simulated.news[lang]); return; }
+  const asked = ++newsAsked, host = lang === "sv" ? "https://nyheter.ki.se" : "https://news.ki.se";
+  let kept = null;
+  try { kept = localStorage.getItem(NEWS_KEY + lang); } catch { /* blocked */ }
+  if (kept) try { drawNews(JSON.parse(kept)); } catch { /* spoilt: asked below */ }
+  const members = [...document.querySelectorAll("[data-person][data-ki-uid]")];
+  const lists = await Promise.all(members.map(m =>
+    fetch(`${host}/rest/ki-profile-news?uid=${encodeURIComponent(m.dataset.kiUid)}`, { referrerPolicy: "no-referrer" })
+      .then(r => r.ok ? r.json() : []).catch(() => [])
+      .then(items => (Array.isArray(items) ? items : []).map(it => ({ ...it, who: m.dataset.person })))));
+  if (asked !== newsAsked) return;   // (the language changed meanwhile)
+  const stories = new Map();
+  lists.flat().forEach(it => {
+    if (!it || !it.url || !it.title || !/^https:\/\/(news|nyheter)\.ki\.se\//.test(it.url)) return;
+    const s = stories.get(it.url) || { ...it, people: [] };
+    if (!s.people.includes(it.who)) s.people.push(it.who);
+    stories.set(it.url, s);
+  });
+  const fresh = [...stories.values()].sort((a, b) => new Date(b.created) - new Date(a.created));
+  const json = JSON.stringify(fresh);
+  if (json === kept) return;   // (as drawn already)
+  try { localStorage.setItem(NEWS_KEY + lang, json); } catch { /* full or blocked */ }
+  drawNews(fresh);
+}
+// A story's picture: its page's og:image (KI's pages allow being read from any site), as KI's own small version of
+// it (Drupal's image style related_article, ~20 kB, the full picture often 1.5 MB); asked once per story
+// Each story's picture address kept in the browser (localStorage), so a later visit shows it at once without asking
+// KI's page again (the user's report, 2026-12-23: the pictures came slowly)
+const PIC_KEY = "ki-news-pictures";
+let storedPictures = {};
+try { storedPictures = JSON.parse(localStorage.getItem(PIC_KEY)) || {}; } catch { /* blocked or spoilt */ }
+const storyPictures = new Map();
+function storyPicture(url) {
+  if (url in storedPictures) return Promise.resolve(storedPictures[url]);
+  if (!storyPictures.has(url)) storyPictures.set(url, fetch(url, { referrerPolicy: "no-referrer" })
+    .then(r => r.ok ? r.text() : "")
+    .then(page => {
+      const og = new DOMParser().parseFromString(page, "text/html").querySelector('meta[property="og:image"]');
+      const src = og && new URL(og.content, url);
+      if (!src || !/^(news|nyheter)\.ki\.se$/.test(src.hostname)) return null;
+      const m = src.pathname.match(/^\/sites\/nyheter\/files\/(.+)$/);
+      return m ? `${src.origin}/sites/nyheter/files/styles/related_article/public/${m[1]}.webp` : src.href;
+    })
+    .then(src => {
+      storedPictures[url] = src;
+      try { localStorage.setItem(PIC_KEY, JSON.stringify(storedPictures)); } catch { /* full or blocked */ }
+      return src;
+    })
+    .catch(() => null));
+  return storyPictures.get(url);
+}
+function drawNews(stories) {
+  const list = document.getElementById("newsList"), more = document.getElementById("moreNews");
+  document.getElementById("news").hidden = !stories.length;
+  list.replaceChildren(...stories.slice(0, newsAll ? stories.length : NEWS_SHOWN).map(st => {
+    // (a row: its picture, then its title, KI's lead and its date; its text set as text, never as HTML)
+    const row = el("a", "story"), text = el("div");
+    row.href = st.url; row.target = "_blank"; row.rel = "noopener";
+    text.append(el("p", "story-title", st.title));
+    if (st.field_lead) text.append(el("p", "story-lead", st.field_lead));
+    const day = new Date(st.created);
+    if (!isNaN(day)) text.append(el("p", "story-date", day.toLocaleDateString(lang === "sv" ? "sv-SE" : "en-GB",
+                                                                                { day: "numeric", month: "long", year: "numeric" })));
+    row.append(text);
+    // (its room kept while the picture is fetched, so nothing moves)
+    const room = el("span", "story-pic");
+    row.prepend(room);
+    (simulated ? Promise.resolve(st.picture) : storyPicture(st.url)).then(src => {
+      if (!src) return;
+      const pic = new Image();
+      pic.className = "story-pic";
+      pic.alt = "";
+      pic.referrerPolicy = "no-referrer";
+      pic.addEventListener("load", () => room.replaceWith(pic));
+      pic.src = src;
+    });
+    return row;
+  }));
+  more.hidden = newsAll || stories.length <= NEWS_SHOWN;
+  more.textContent = STR[lang].allNews(stories.length);
+  more.onclick = () => { newsAll = true; drawNews(stories); };
+}
+loadNews();
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", loadNews));
+
 // Developer tools: in the app's preview alone (window.groupPreview), never on the published site, where their pages
 // aren't either
 if (window.groupPreview === true) {
   document.querySelectorAll("[data-developer]").forEach(el => { el.hidden = false; });
   document.getElementById("developerCount").textContent = document.querySelectorAll("#developerTools > .tool").length;
+  showParts();
 }
+})();
 </script>
 </body>
 </html>

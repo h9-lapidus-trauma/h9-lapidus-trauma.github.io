@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="gTitle">Guideline-based Triage</title>
+<title data-i18n="gTitle">Swedish National Trauma Triage Guidelines</title>
 <!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
      then shifts (the user's report, 2026-12-22) -->
 <link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -56,93 +56,60 @@ try {
   }
   body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
   body { overflow-x: clip; }   /* a page sliding in from the right must not widen the page (scrollbar flicker) */
-  /* Page layout: the tool stays centred; the "Unfinished cases" list sits at the left edge of the window
-     on wide screens, and below the tool on narrower ones. */
-  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 44rem); justify-content: center; align-content: start; }
-  main { width: 100%; padding: 32px 20px 40px; }
-  .pending { padding: 0 20px 32px; }   /* narrow screens: below the tool */
-  @media (min-width: 1320px) {   /* room for the list (centred on the footer divider) beside the 44rem tool, with a ~30px gap */
-    /* align-content: stretch lets the row fill the space above the footer, so the list can use it. */
-    .layout { grid-template-columns: 1fr minmax(0, 44rem) 1fr; justify-content: stretch; align-content: stretch; }
+  /* Page layout: the tool centred (the Unfinished cases' list at the window's left edge until the report went,
+     2026-12-23) */
+  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 46rem); justify-content: center; align-content: start; }
+  main { width: 100%; padding: 48px 20px 40px; }
+  @media (min-width: 1352px) {   /* room beside the 46rem tool for the result box */
+    /* align-content: stretch lets the row fill the window */
+    .layout { grid-template-columns: 1fr minmax(0, 46rem) 1fr; justify-content: stretch; align-content: stretch; }
     main { grid-column: 2; grid-row: 1; }
-    .pending {
-      grid-column: 1; grid-row: 1; justify-self: start;
-      /* Centred (horizontally) on the footer's divider line between the KI logo and the department
-         text. That line is at: footer padding 28px + logo width (80px tall × 1269.9/639) − 2 × 12px
-         trimmed margin + 12px gap + half the 1px line ≈ 175.5px from the left. The 15rem column is
-         placed so its middle is there. Update --divider-x if the footer logo or spacing changes. */
-      --divider-x: calc(28px + 80px * 1269.9 / 639 - 24px + 12px + 0.5px);
-      --stack-left: calc(var(--divider-x) - 7.5rem);
-      /* The 110px top padding puts the heading on the same line as the intro text under "Trauma
-         Triage" (32px page padding + "← Home" line + title). Adjust it if the header changes. */
-      width: calc(15rem + var(--stack-left)); padding: 110px 0 110px var(--stack-left);
-      position: sticky; top: 0;   /* same space below as above */
-      /* The list never makes the page taller: "height: 0" means it adds nothing to the row's
-         height, and it then fills the row (the space the tool and window already give it), at most
-         one window high. When the cases do not fit, the list scrolls instead of the page. */
-      align-self: stretch; height: 0; min-height: min(100%, 100vh);
-      display: flex; flex-direction: column;
-    }
-    /* "aside" so this wins over the general .pending ul rule further down */
-    /* 14px padding keeps a clear gap between the cards and the scroll bar; the negative margin
-       moves that gap outside the list column so the cards keep their width. */
-    aside.pending ul { min-height: 0; overflow-y: auto; padding: 4px 14px 4px 4px; margin: -4px -14px -4px -4px; }   /* 4px: room for the focus ring */
-    /* When cases are hidden above or below, that edge of the list fades out and an arrow appears
-       on top of the faded part (overlaid, so the list does not jump when an arrow shows or hides). */
-    .pending .list-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
-    aside.pending ul { --fade-top: 0px; --fade-bottom: 0px;
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
-              mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent); }
-    aside.pending ul.has-above { --fade-top: 40px; }
-    aside.pending ul.has-more { --fade-bottom: 40px; }
-    button.scroll-cases {
-      position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
-      padding: 2px 14px; border: 0; border-radius: 999px; line-height: 0;
-      background: #ECECE6; color: var(--muted); box-shadow: 0 1px 4px rgba(0,0,0,.12);
-    }
-    button.scroll-cases.up { top: 4px; }
-    button.scroll-cases.down { bottom: 4px; }
-    button.scroll-cases svg { width: 18px; height: 18px; }
-    button.scroll-cases:hover { background: #DCDCD5; color: var(--ink); }   /* = its grey + --hover-bg */
   }
-  .pending h2 {
-    display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 4px 2px;
-    font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
-  }
-  .pending h2 .n, .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; }
-  .pending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .pending li { position: relative; }
-  button.pending-item {
-    display: block; width: 100%; text-align: left; padding: 10px 34px 10px 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    color: var(--ink); font-size: .9rem; font-weight: 400; line-height: 1.35;
-  }
-  button.pending-item:hover { border-color: var(--accent); }
-  /* The case on screen: same highlight as the chosen model in the model menu. */
-  button.pending-item.current { background: #E4ECF4; border-color: #E4ECF4; }
-  button.pending-item.current .pi-id { color: var(--accent); }
-  button.pending-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .pending-item .pi-id { display: block; font-weight: 600; }
-  .pending-item .pi-id.none { color: var(--muted); font-weight: 500; font-style: italic; }
-  .pending-item .pi-text {
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    margin: 2px 0 4px; color: var(--muted);
-  }
-  .pending-item .pi-meta { display: block; font-size: .78rem; color: var(--muted); }
-  button.pi-remove {
-    position: absolute; top: 6px; right: 6px; padding: 2px 8px; border: 0; border-radius: 6px;
-    background: none; color: var(--muted); font-size: 1.1rem; font-weight: 400; line-height: 1.2;
-  }
-  button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
-  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
-  /* "Proof of concept" ("Konceptbevis") beside the title, as on the landing page's card (the user's request, 2026-12-21) */
-  header h1 .badge {
-    display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
-    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #7A4B00; background: #FBEFD5;
-  }
+  .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; }
+  header h1 { margin: 0 0 8px; font-size: 1.8rem; line-height: 1.2; }
   header p { margin: 0 0 20px; color: var(--muted); }
-  .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
-  .back:hover { text-decoration: underline; }
+  /* The intro, and the version shown on a row of its own under it, at its right end (the user's requests, 2026-12-22,
+     after it at the right of two lines of text, then as the sentence's last word, "…, version 2024", then at the
+     intro's row's right end, then under it at the left), 12 px apart as the intro's row had them */
+  .intro { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 20px; color: var(--muted); }
+  /* The version picker: the model picker's rules below (.picker, .model-btn, .menu, kept from classifier.html, its
+     counterpart; golgi CLAUDE.md, "A new control copies its counterpart first"); its padding's height kept out of
+     the column, so the rows keep their spacing; its grey wash's right edge the column's, as at the row's end before */
+  .intro .picker { margin: 12px 0 -8px; align-self: flex-end; }   /* about a blank line below the intro (the user's request, 2026-12-23) */
+  /* The box of versions: registry.dev.html's build box, its values as they are (the user's request, 2026-12-22: "like
+     this", the builds' picker, without ⌘-click to compare): under the button, its right edge the button's, as wide
+     as its rows (kept while typing narrows them); a field on its top line, unframed; the versions below a line, newest
+     first, each its name and date, the shown one tinted with its name in the accent; what is wrong with what is typed
+     said below */
+  .versions {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; padding: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .version-find { display: flex; align-items: center; gap: 6px; width: 100%; height: 2.6rem; padding: 0 4px; cursor: text; }
+  .versions input {
+    -webkit-appearance: none; appearance: none; flex: 1 1 0; width: 0; min-width: 0; height: 100%; padding: 0 8px;
+    border: 0; background: none; outline: none; box-shadow: none;
+    color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem;
+  }
+  .versions input::placeholder { font-family: "DM Sans", system-ui, sans-serif; font-size: 1rem; }
+  .versions .suggest {
+    max-height: 16rem; overflow-y: auto; margin: 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--line);
+  }
+  .versions .suggest li {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; font-size: .85rem; color: var(--muted);
+  }
+  .versions .suggest li + li { margin-top: 6px; }
+  .versions .suggest .build { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; color: var(--ink); }
+  .versions .suggest li[aria-selected="true"], .versions .suggest li:hover { background: rgba(26, 26, 26, .07); }
+  .versions .suggest li.current, .versions .suggest li.current:hover,
+  .versions .suggest li.current[aria-selected="true"] { background: #E4ECF4; }
+  .versions .suggest li.current .build { color: var(--accent); font-weight: 600; }
+  .versions .missing {
+    width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 8px 12px; white-space: normal;
+    border-top: 1px solid var(--line); font-size: .85rem; line-height: 1.4; color: #AD3533;
+  }
+  .versions .missing:empty, .versions .missing[hidden] { display: none; }
   .actions { margin-top: 18px; }
   .picker { position: relative; display: flex; }  /* flex: no text-line gap under the button, so it centres on Predict */
   button.model-btn {
@@ -179,7 +146,7 @@ try {
   .model-info {
     /* One fixed size for every details window (models and guideline results), whatever the content;
        longer content scrolls inside. */
-    width: min(44rem, calc(100vw - 32px)); height: min(80vh, 44rem);
+    width: min(46rem, calc(100vw - 32px)); height: min(80vh, 44rem);
     margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
     padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
     box-shadow: 0 20px 50px rgba(0,0,0,.2);
@@ -197,7 +164,7 @@ try {
   }
   .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
   /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
-     as wide as the page column (44rem), its text lines up with the page title and intro. */
+     as wide as the page column (46rem), its text lines up with the page title and intro. */
   .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
   .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
   .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
@@ -251,38 +218,58 @@ try {
   /* Adult / Child selector: a smaller version of the triage-method switch. */
   .age-switch {
     display: grid; margin-bottom: 20px;   /* full width, like the AI page's former tab switch */
-    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+    grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px;   /* as many columns as groups shown */
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;   /* white, like the model menu */
   }
   .age-switch button {
     padding: 9px 12px; border: 0; border-radius: 9px; background: none;
     color: var(--muted); font-size: 1rem; font-weight: 600;
   }
+  /* The ages a smaller line of their own under the group, without brackets (the user's request, 2026-12-22) */
+  /* (the ages lighter, under the names as subscripts; Adult, without one, centred in its button: the user's report,
+     2026-12-22) */
+  .age-switch .age { display: block; font-size: .78rem; font-weight: 500; line-height: 1.3; opacity: .75; }
   .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: var(--hover-bg); }
   .age-switch button[aria-pressed="true"] { background: #E4ECF4; color: var(--accent); }   /* as the chosen model in the AI page's menu */
   .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #guidePanel.geri-mode #guideCards, #guidePanel.geri-mode .guide-nav,
-  #guidePanel.geri-mode .guide-ref, #guidePanel.geri-mode .guide-side { display: none; }
+  #guidePanel.empty-version #guideCards, #guidePanel.empty-version .guide-nav,
+  #guidePanel.empty-version .guide-ref, #guidePanel.empty-version .guide-side { display: none; }
   /* A plain card, as the checklist's: the accent's blue tint is the chosen age group's, never a message's (the user's
      report, 2026-12-22) */
-  .geri-note {
+  .version-note {
     margin: 0 0 20px; padding: 14px 18px; border-radius: 14px;
     background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: .95rem; line-height: 1.45;
   }
   fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
-  fieldset.criteria label {
-    display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; margin: 0 -10px;
-    border-radius: 8px; cursor: pointer; line-height: 1.4;
+  /* A criterion's row: its tick box and text (the label), and its ⓘ at the right end inside the row's wash, which
+     reaches 10 px past the column (the ⓘ outside the wash, beside it, tried the same day: the user's choice,
+     2026-12-22) */
+  fieldset.criteria .crit-row {
+    display: flex; align-items: flex-start; margin: 0 -10px; border-radius: 8px;
   }
-  fieldset.criteria label:hover { background: var(--hover-bg); }
+  fieldset.criteria .crit-row:hover { background: var(--hover-bg); }
+  fieldset.criteria label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 7px 0 7px 10px; flex: 1; min-width: 0;
+    cursor: pointer; line-height: 1.4;
+    -webkit-user-select: none; user-select: none;   /* a quick second click ticks, never selects a word (the user's request, 2026-12-23) */
+  }
+  /* The ⓘ: the result box's (button.info-btn) as it is, centred on the row's first line, 10 px from the wash's end */
+  fieldset.criteria .crit-row > .info-btn { flex: none; margin: 8px 10px 0 8px; }
+  /* (seen only while its row is hovered or the keyboard is on it, where there is a pointer to hover with; always on a
+     touch screen: the user's requests, 2026-12-22; its room kept, so nothing moves; not kept by a click's focus,
+     which left one showing after its window closed) */
+  @media (hover: hover) {
+    fieldset.criteria .crit-row > .info-btn { opacity: 0; }
+    fieldset.criteria .crit-row:hover > .info-btn, fieldset.criteria .crit-row:has(:focus-visible) > .info-btn { opacity: 1; }
+  }
   fieldset.criteria input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer; }
   fieldset.criteria.lvl1 input { accent-color: #AD3533; }
   fieldset.criteria.lvl2 input { accent-color: #B8A200; }
   /* Ticked criteria get a light tint of their level's colour. */
-  fieldset.criteria.lvl1 label:has(input:checked) { background: #F7DCDA; }
-  fieldset.criteria.lvl2 label:has(input:checked) { background: #FFF3A8; }
+  fieldset.criteria.lvl1 .crit-row:has(input:checked) { background: #F7DCDA; }
+  fieldset.criteria.lvl2 .crit-row:has(input:checked) { background: #FFF3A8; }
   fieldset.criteria.lvlobs input { accent-color: var(--accent); }
-  fieldset.criteria.lvlobs label:has(input:checked) { background: var(--accent-tint); }
+  fieldset.criteria.lvlobs .crit-row:has(input:checked) { background: var(--accent-tint); }
   .guide-verdict {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 13px 15px; border-radius: 11px; border: 2px solid;
@@ -359,98 +346,14 @@ try {
     position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
     font-size: .75rem; color: var(--muted); white-space: nowrap;
   }
-  /* TTA decision card (normal .card look). Buttons are outlined until chosen, then filled in their colour. */
-  .tta-head { margin: 0; font-size: 1rem; font-weight: 600; }
-  /* Header button that opens/closes the TTA details; fills the card width so the whole row is clickable. */
-  button.tta-toggle {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 20px);
-    /* 10px side padding (offset by the negative margin) so the hover wash has room around the text,
-       while the text itself stays lined up with the rest of the card. */
-    margin: -6px -10px; padding: 6px 10px; border: 0; border-radius: 9px; background: none;
-    color: var(--ink); font: inherit; text-align: left;
-  }
-  /* Hover: same faint grey wash as the triage switch and other plain controls. */
-  button.tta-toggle:hover { background: var(--hover-bg); }
-  button.tta-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  button.tta-toggle .chev { width: 18px; height: 18px; flex: none; transition: transform .15s; }
-  button.tta-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .tta-body { margin-top: 14px; }
-  .tta-sub { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }   /* same style as the "Patient ID" label */
-  .tta-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  button.tta-btn {
-    font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 2px solid; background: #fff;
-    transition: background .12s, color .12s;
-  }
-  button.tta-btn.lvl1 { border-color: #AD3533; color: #AD3533; }  /* rgb(173, 53, 51) */
-  button.tta-btn.lvl2 { border-color: #F2DC1F; color: var(--ink); }  /* same yellow as the Level 2 card edges */
-  button.tta-btn.none { border-color: #2E7D32; color: #2E7D32; }   /* green: 5.1:1 on white */
-  button.tta-btn.lvl1:hover { background: #F7E7E6; }
-  button.tta-btn.lvl2:hover { background: #FFFBDC; }
-  button.tta-btn.none:hover { background: #E8F3E9; }
-  /* Chosen: all three have the same dark text. The yellow is the exact rgb(255, 241, 81); red and green
-     are lighter shades of the outline colours so dark text stays readable, with the outline colour kept
-     as the border. */
-  button.tta-btn.lvl1[aria-pressed="true"] { background: #F47A72; border-color: #AD3533; color: #1A1A1A; }   /* 6.5:1 */
-  button.tta-btn.lvl2[aria-pressed="true"] { background: #FFF151; border-color: #F2DC1F; color: #1A1A1A; }   /* rgb(255, 241, 81); 14.9:1 */
-  button.tta-btn.none[aria-pressed="true"] { background: #4FCB60; border-color: #2E7D32; color: #1A1A1A; }   /* 8.3:1 */
-  button.tta-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* After submitting, the choice is locked: the chosen button stays bright, the others fade. */
-  button.tta-btn:disabled { cursor: not-allowed; }   /* same "locked" cursor as the case text box */
-  button.tta-btn[aria-pressed="true"]:disabled { opacity: 1; }
-  .tta-id { margin-top: 20px; }
-  .tta-id > label { display: block; font-size: 1rem; font-weight: 600; margin-bottom: 8px; }  /* matches the TTA heading */
-  .tta-id .req { color: var(--pos); }
-  .tta-id .field-error { margin-top: 6px; font-size: .85rem; color: var(--pos); }
-  /* ID field with the "Reserve ID" checkbox beside it (wraps under it on narrow screens). */
-  .tta-id .id-row { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
-  .tta-id #patientId[aria-invalid="true"] { border-color: var(--pos); }
-  .tta-id #patientId {
-    flex: 1 1 12rem; max-width: 18rem; padding: 10px 12px; font: inherit;
-    border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
-  }
-  .tta-id #patientId:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .tta-id #patientId[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; }
-  .tta-id #patientId[readonly]:focus { outline: none; }
-  .tta-id .reserve { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; cursor: pointer; user-select: none; }
-  .tta-id .reserve input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-  .tta-id .reserve:has(input:disabled) { color: var(--muted); cursor: not-allowed; }
-  .tta-id .reserve input:disabled { cursor: not-allowed; }
-  /* The status line only takes space once it has text (it stays in the page so screen readers hear it). */
-  .tta-status:not(:empty) { display: block; margin-top: 10px; }
-  .tta-id #ttaSubmit { margin-left: auto; }   /* right end of the Patient ID row */
-  .next-case { display: flex; justify-content: flex-end; }
-  .tta-status { font-size: .9rem; color: var(--muted); }
-  .tta-status.ok { color: var(--neg); font-weight: 600; }
-  .tta-status.err { color: var(--pos); font-weight: 600; }
-  @media (max-width: 520px) { .tta-options { grid-template-columns: 1fr; } }
   .error { color: var(--pos); font-weight: 600; }
   .spinner {
     width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
     border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  /* Footer sits at the bottom of the window, or below the content if the page is taller. */
-  footer {
-    width: 100%; padding: 18px 28px 22px;
-    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
-  }
 
   [hidden] { display: none !important; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  /* The logo file has ~16% built-in clear space on each side; negative margins trim it
-     so the visible mark is ~49px tall and lines up with the text. */
-  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
-  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
-  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
-  .brand .group { font-weight: 600; color: var(--ink); }
-  /* On a phone the logo above the group's name, the divider a short line between them (the user's request, 2026-12-21) */
-  @media (max-width: 520px) {
-    footer { justify-content: center; }
-    .brand { flex-direction: column; text-align: center; gap: 14px; }
-    .brand .divider { width: 48px; height: 1px; align-self: center; }
-    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
-    footer { display: none; }   /* on a phone the footer is the start page's alone (the user's request, 2026-12-21) */
-  }
   .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
   body { position: relative; }
@@ -466,9 +369,56 @@ try {
   .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The menu at the top of every page, the same on each (golgi's CLAUDE.md: change them all together) */
+  .site-bar {
+    position: sticky; top: 0; z-index: 40; flex: none; display: grid; align-items: center; column-gap: 20px;
+    grid-template: 76px / minmax(0, 1fr) auto auto; padding: 0 16px 0 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
+     phone the name alone */
+  .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
+  .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
+  .site-brand .dept { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .site-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:focus-visible, .site-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+  .site-menu { display: flex; gap: 2px; }
+  .site-menu a {
+    padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: .95rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .site-menu a:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .site-menu a[aria-current] { background: #E4ECF4; color: var(--accent); }
+  .site-bar .lang-switch { position: static; }
+  /* (its last link ends where the column below does, wherever the logo and names leave room for it; else beside the
+     language switch: the user's report, 2026-12-23) */
+  @media (min-width: 1200px) {
+    .site-menu { position: absolute; right: calc(50% - 23rem + 10px); }
+    .site-bar .lang-switch { grid-column: 3; }
+  }
+  /* (narrower, the links on a row of their own, which alone stays at the top) */
+  @media (max-width: 1120px) {
+    .site-bar { top: -76px; grid-template: 76px auto / minmax(0, 1fr) auto; padding: 0 16px 0 20px; }
+    .site-bar .lang-switch { grid-area: 1 / 2; }
+    .site-menu { grid-area: 2 / 1 / 3 / 3; width: 0; min-width: calc(100% + 36px); margin: 0 -16px 0 -20px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .site-menu::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
+    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
+    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
+    .site-menu a { padding: 7px 7px; font-size: .88rem; }
+  }
   /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
      (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .lang-switch { display: none; } }
+  @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
+  .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
   /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
      of the screen and settles in its normal place at the end of the list. */
   .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
@@ -478,6 +428,8 @@ try {
   .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
   /* Final page: the reference under Back / step counter, as plain text on the page background (no card). */
   /* (well below Back's row, so it reads as the page's source and not part of the steps: the user's report, 2026-12-21) */
+  .guide-pdf { text-align: center; margin: 20px 0 0; }
+  #guidePanel.empty-version .guide-pdf { display: none; }   /* a placeholder has no criteria to download */
   .card.guide-ref { background: none; border: 0; border-radius: 0; padding: 0 4px; text-align: center; margin: 56px 0 0; }
   .ref-title { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: var(--muted); }
   .ref-text { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
@@ -511,17 +463,17 @@ try {
   .level-stack { display: none; }
   .note-layer { display: none; }
   .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
-  @media (min-width: 1320px) {
+  @media (min-width: 1352px) {
     .guide-result { position: static; box-shadow: none; }
     #guideCards { position: relative; }
     .level-stack {
       display: block; position: absolute; top: 0; bottom: 14px; left: calc(100% + 20px);   /* bottom: last card's margin */
-      width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px);
+      width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px);
     }
     /* Starts level with the top of the page's card and follows the scroll down a long card. */
-    .level-stack-inner { position: sticky; top: 24px; display: grid; gap: 12px; }
+    .level-stack-inner { position: sticky; top: 100px; display: grid; gap: 12px; }
     /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
-    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px); }
+    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px); }
     .none-note {
       position: absolute; left: 0; right: 0;
       padding: 9px 14px; border-radius: 12px;
@@ -534,7 +486,23 @@ try {
 </style>
 </head>
 <body>
-<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<!-- The menu, the same on every page (its links lead to the start page's pages; a tool is among Tools) -->
+<header class="site-bar">
+  <div class="site-brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div>
+      <p class="site-name"><a href="index.html" data-i18n="group">Data-Driven Trauma Science</a></p>
+      <span class="dept" data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+  <nav class="site-menu" aria-label="Sections" data-i18n-attr="aria-label:sections">
+    <a href="index.html#projects" data-i18n="navProjects">Projects</a>
+    <a href="index.html#grants" data-i18n="navGrants">Grants</a>
+    <a href="index.html#tools" data-i18n="navTools" aria-current="true">Tools</a>
+    <a href="index.html#publications" data-i18n="navPublications">Publications</a>
+    <a href="index.html#people" data-i18n="navPeople">People</a>
+  </nav>
 <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
   <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
     <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
@@ -555,25 +523,54 @@ try {
     <span>EN</span>
   </button>
 </div>
+</header>
 <div class="layout">
 <main>
   <header>
-    <a class="back" href="index.html" data-i18n="back">← Home</a>
-    <h1><span data-i18n="gTitle">Guideline-based Triage</span><span class="badge poc" data-i18n="poc">Proof of concept</span></h1>
-    <p id="intro" data-i18n="gIntro">Trauma team activation according to the Swedish National Trauma Triage Guidelines.</p>
+    <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
+    <h1><span data-i18n="gTitle">Swedish National Trauma Triage Guidelines</span></h1>
+    <!-- The intro, and at its row's right end the version of the guidelines shown, which opens their versions (the
+         user's requests, 2026-12-22: a version history like the variable definitions' builds, whose versions the
+         group publishes itself; on a row of its own under the intro, at its right end, the user's choice the same day) -->
+    <div class="intro" id="intro">
+      <span data-i18n="gIntro">Trauma team activation according to the Swedish National Trauma Triage Criteria, published by Säker Traumavård and Löf. Translated into English by our research group. Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.</span>
+      <!-- The button and menu copy classifier.html's model picker (.picker, .model-btn, .menu), as its counterpart -->
+      <div class="picker">
+        <button type="button" class="model-btn" id="versionBtn"
+                aria-haspopup="true" aria-expanded="false" aria-controls="versionMenu" aria-label="Choose version"
+                data-i18n-attr="aria-label:chooseVersion">
+          <span id="versionName"></span>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+               aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <!-- The box under it, as registry.dev.html's build box (#builds): a field to type a version in, the versions
+             below it, what is wrong with what is typed -->
+        <div class="versions" id="versionMenu" hidden>
+          <div class="version-find">
+            <input type="search" id="findVersion" autocomplete="off" spellcheck="false" placeholder="Search"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="versionList"
+                   aria-label="The version of the guidelines to show"
+                   data-i18n-attr="placeholder:versionPrompt; aria-label:versionLabel">
+          </div>
+          <ul class="suggest" id="versionList" role="listbox" aria-label="Versions" data-i18n-attr="aria-label:versions" hidden></ul>
+          <p class="missing" id="versionFound" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <!-- Guideline-based triage: checklist of the national TTA criteria (filled in by the script from
+  <!-- Swedish National Trauma Triage Guidelines: checklist of the national TTA criteria (filled in by the script from
        GUIDELINES). Any Level 1 criterion → TTA level 1; otherwise any Level 2 → TTA level 2; else No TTA. -->
   <div id="guidePanel">
     <!-- Adult / child (<15 years): child mode swaps adult criteria that have a children's version for it. -->
     <div class="age-switch" role="group" aria-label="Patient age" data-i18n-attr="aria-label:patientAge">
-      <button type="button" id="ageGeri" aria-pressed="false" data-i18n="geriatric">Geriatric (≥65&nbsp;years)</button>
+      <!-- (Geriatric shown only for a version with geriatric criteria, none so far: setAgeGroup) -->
+      <button type="button" id="ageGeri" aria-pressed="false" hidden><span data-i18n="geriatric">Geriatric</span><span class="age" data-i18n="geriatricAge">≥65&nbsp;years</span></button>
       <button type="button" id="ageAdult" aria-pressed="true" data-i18n="adult">Adult</button>
-      <button type="button" id="ageChild" aria-pressed="false" data-i18n="child">Child (&lt;15&nbsp;years)</button>
+      <button type="button" id="ageChild" aria-pressed="false"><span data-i18n="child">Child</span><span class="age" data-i18n="childAge">&lt;15&nbsp;years</span></button>
     </div>
-    <!-- Shown instead of the checklist when Geriatric is chosen: there is no Swedish set of geriatric criteria. -->
-    <p class="geri-note" id="geriNote" data-i18n="geriNote" hidden>There are no geriatric trauma team activation criteria in Sweden.</p>
+    <!-- Shown instead of the checklist for a version listed before its criteria are written in (a placeholder) -->
+    <p class="version-note" id="emptyNote" data-i18n="emptyVersion" hidden>This version's criteria haven't been added yet.</p>
     <!-- One card per criteria group, built by the script from GUIDELINES, shown one group per page:
          "No criteria fulfilled" moves on to the next page, Back / Next move between pages. -->
     <div id="guideCards"></div>
@@ -581,52 +578,22 @@ try {
       <button type="button" class="secondary" id="stepBack" data-i18n="stepBack">← Back</button>
       <span class="step-count" id="stepCount"></span>
       <button type="button" class="secondary" id="stepNext" data-i18n="stepNext">Next →</button>
+      <!-- Starts over with an empty checklist, in Next's place on the final page (the Report above it, and with it the
+           Unfinished cases, taken away: the user's request, 2026-12-23) -->
+      <button type="button" class="secondary" id="newCase" data-i18n="newCase" hidden>New case</button>
     </div>
     <!-- Reference for the criteria, on the final page only (under Back / step counter). -->
     <section class="card guide-ref" id="guideRef" hidden>
       <h3 class="ref-title" data-i18n="refTitle">Reference</h3>
       <p class="ref-text" id="refText"></p>
     </section>
+    <!-- At the page's end, on every page of the checklist: the version's criteria as a PDF to download (the user's
+         request, 2026-12-22); a Back / Next button (button.secondary) as it is -->
+    <div class="guide-pdf">
+      <button type="button" class="secondary" id="guidePdf" data-i18n="downloadPdf">Download</button>
+    </div>
     <!-- The resulting TTA level, always in view while ticking criteria: on wide screens it floats to the
          right of the cards and follows the scroll; on narrower ones it hovers at the bottom of the screen. -->
-    <!-- Report (final page, under the result): the user's own TTA decision with the patient ID, as on the
-         AI page. The level follows the checklist until the user picks one themselves. Moved next to the
-         result by the script. -->
-    <section class="card tta" id="tta" aria-labelledby="ttaHead" hidden>
-      <h2 class="tta-head">
-        <button type="button" class="tta-toggle" id="ttaToggle" aria-expanded="false" aria-controls="ttaBody">
-          <span id="ttaHead" data-i18n="report">Report</span>
-          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
-               aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-        </button>
-      </h2>
-      <div class="tta-body" id="ttaBody" hidden>
-        <h3 class="tta-sub" id="ttaSub" data-i18n="ttaHeading">Trauma team activation</h3>
-        <div class="tta-options" role="group" aria-labelledby="ttaSub">
-          <button type="button" class="tta-btn lvl1" data-level="1" aria-pressed="false" data-i18n="tta1">TTA level 1</button>
-          <button type="button" class="tta-btn lvl2" data-level="2" aria-pressed="false" data-i18n="tta2">TTA level 2</button>
-          <button type="button" class="tta-btn none" data-level="none" aria-pressed="false" data-i18n="ttaNone">No TTA</button>
-        </div>
-        <div class="tta-id">
-          <label for="patientId"><span data-i18n="patientId">Patient ID</span> <span class="req" aria-hidden="true">*</span></label>
-          <div class="id-row">
-            <input type="text" id="patientId" placeholder="YYYYMMDD-XXXX" inputmode="numeric" maxlength="13"
-                   autocomplete="off" spellcheck="false" required aria-describedby="patientIdError">
-            <label class="reserve"><input type="checkbox" id="reserveId"> <span data-i18n="reserveId">Reserve ID</span></label>
-            <button type="button" class="primary" id="ttaSubmit" disabled data-i18n="submit">Submit</button>
-          </div>
-          <div class="field-error" id="patientIdError" hidden></div>
-        </div>
-        <div class="tta-foot">
-          <span class="tta-status" id="ttaStatus" role="status"></span>
-        </div>
-      </div>
-    </section>
-    <!-- Starts over with an empty checklist (an unsubmitted one goes to "Unfinished cases"). Under the report,
-         as on the AI page; final page only. -->
-    <div class="next-case" id="nextCase" hidden>
-      <button type="button" class="secondary" id="newCase" data-i18n="newCase">New case</button>
-    </div>
     <div class="guide-side">
     <section class="card guide-result" aria-live="polite">
       <div class="guide-verdict" id="guideVerdict">
@@ -642,34 +609,7 @@ try {
     </div>
   </div>
 </main>
-<!-- Checklists left without a submitted report ("New case" before "Submit"). Click one to finish it. -->
-<aside class="pending" id="pending" aria-labelledby="pendingHead" hidden>
-  <h2 id="pendingHead"><span data-i18n="unfinished">Unfinished cases</span> <span class="n" id="pendingCount">0</span></h2>
-  <div class="list-wrap">
-    <!-- Arrows shown when cases are hidden above / below; click to scroll that way. -->
-    <button type="button" class="scroll-cases up" id="lessCases" hidden aria-label="Scroll up to earlier unfinished cases"
-            data-i18n-attr="aria-label:scrollUp">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
-    </button>
-    <ul id="pendingList"></ul>
-    <button type="button" class="scroll-cases down" id="moreCases" hidden aria-label="Scroll down to more unfinished cases"
-            data-i18n-attr="aria-label:scrollDown">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-    </button>
-  </div>
-</aside>
 </div>
-
-<footer>
-  <div class="brand">
-    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
-    <span class="divider" aria-hidden="true"></span>
-    <div class="dept">
-      <span class="group" data-i18n="group">Data-driven trauma science</span>
-      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
-    </div>
-  </div>
-</footer>
 
 <!-- Details window, opened from the ⓘ on the result (which criteria are fulfilled). -->
 <dialog class="model-info" id="infoDialog" aria-labelledby="infoTitle">
@@ -707,47 +647,33 @@ function evenCounts(...counts) {
 }
 const STR = {
   en: {
+    sections: "Sections", navProjects: "Projects", navTools: "Tools", navPublications: "Publications", navGrants: "Grants", navPeople: "People",
     language: "Language",
     title: "Trauma Triage",
-    back: "← Home",
+    back: "← Tools",
     intro: "Support for trauma team activation, using an AI model or the national guidelines.",
-    gTitle: "Guideline-based Triage", poc: "Proof of concept",
-    gIntro: "Trauma team activation according to the Swedish National Trauma Triage Guidelines.",
-    geriNote: "There are no geriatric trauma team activation criteria in Sweden.",
-    triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
-    caseDescription: "Case description",
-    casePlaceholder: "e.g. 34-year-old male, motorcycle collision, GCS 9, systolic BP 85 mmHg…",
-    chars: n => `${n} characters`,
-    clear: "Clear", chooseModel: "Choose model", models: "Models",
-    predict: "Predict", predicting: "Predicting", predictKey: k => `Predict (${k} Enter)`,
-    thresholdSentence: t => `Threshold ${t}.`, thresholdLabel: t => `threshold ${t}`,
-    modelDetails: "Model details", detailsAbout: name => `Details about ${name}`,
-    infoHint: "Press I for model details.", close: "Close",
-    probHead: "Predicted probability of outcome",
-    predictFailed: "Prediction failed", serverError: s => `Server returned ${s}`,
-    confBorder: "Borderline: close to the decision threshold",
-    confModerate: "Moderate confidence", confHigh: "High confidence",
+    gTitle: "Swedish National Trauma Triage Guidelines",
+    // (where the criteria come from, whose the translation is, and whose the ⓘs' reading: the user's request, 2026-12-23;
+    // the Swedish without the translation's sentence, its criteria being Löf's own wording)
+    gIntro: "Trauma team activation according to the Swedish National Trauma Triage Criteria, published by Säker Traumavård and Löf. Translated into English by our research group. Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.",
+    emptyVersion: "This version's criteria haven't been added yet.",
+    downloadPdf: "Download",   // (the criteria as a PDF; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22)
+    aboutCriterion: "What counts as fulfilled", aboutCriterionAria: c => `What counts as fulfilling: ${c}`,
+    aboutMissing: "What counts as fulfilling this criterion hasn't been written yet.",
+    clear: "Clear", models: "Models",
+ close: "Close",
     disclaimer: "Research prototype. Not for clinical decision-making.",
-    report: "Report", ttaHeading: "Trauma team activation",
-    tta1: "TTA level 1", tta2: "TTA level 2", ttaNone: "No TTA",
-    patientId: "Patient ID", reserveId: "Reserve ID", idPlaceholder: "YYYYMMDD-XXXX",
-    submit: "Submit", submitting: "Submitting", newCase: "New case",
-    errReserve: "Enter the reserve ID.", errFormat: "Use the format YYYYMMDD-XXXX.",
-    errDate: "The date part (YYYYMMDD) is not a valid date.",
-    submitted: "✓ Decision submitted", submitFailed: m => `Could not submit (${m}). Please try again.`,
-    unfinished: "Unfinished cases",
-    scrollUp: "Scroll up to earlier unfinished cases", scrollDown: "Scroll down to more unfinished cases",
-    reserveSuffix: " (reserve ID)", noPatientId: "No patient ID yet",
-    discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
-    confirmReplace: "Replace the text you have typed with this unfinished case?",
-    confirmDiscard: "Discard this case? Its decision will not be submitted.",
+    tta1: "TTA level 1", tta2: "TTA level 2", ttaNone: "No TTA", newCase: "New case",
     // (the age in brackets never split: a narrow button breaks before the bracket; the user's request, 2026-12-22)
-    patientAge: "Patient age", geriatric: "Geriatric (≥65\u00A0years)", adult: "Adult", child: "Child (<15\u00A0years)",
+    patientAge: "Patient age", geriatric: "Geriatric", geriatricAge: "≥65\u00A0years", adult: "Adult", child: "Child", childAge: "<15\u00A0years",
     criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
     lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
     noneFulfilled: "No criteria fulfilled",
     noneObs: "No cautions fulfilled",
     refTitle: "Reference",
+    chooseVersion: "Choose version", versionPrompt: "Search",   // ("Specify a version" until the user's request, 2026-12-22)
+    versionLabel: "The version of the guidelines to show", noVersion: v => `No version starts with ${v}`, versions: "Versions",
+    versionNo: n => `Version ${n}`,
     stepBack: "← Back",
     stepNext: "Next →",
     stepOf: (n, m) => `${n} of ${m}`,
@@ -782,50 +708,34 @@ const STR = {
     guidePendingSub: "Tick a criterion, or No criteria fulfilled, to go on",
     explainPending: "The checklist is not finished yet. In each group shown, tick the criteria that apply, " +
                     "or No criteria fulfilled to go on to the next group.",
-    group: "Data-driven trauma science",
+    group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
   sv: {
+    sections: "Avsnitt", navProjects: "Projekt", navTools: "Verktyg", navPublications: "Publikationer", navGrants: "Anslag", navPeople: "Personer",
     language: "Språk",
     title: "Traumatriage",
-    back: "← Startsida",
+    back: "← Verktyg",
     intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
-    gTitle: "Riktlinjebaserad triage", poc: "Konceptbevis",
-    gIntro: "Traumalarm enligt Nationella traumalarmskriterier.",
-    geriNote: "Det finns inga geriatriska traumalarmskriterier i Sverige.",
-    triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
-    caseDescription: "Fallbeskrivning",
-    casePlaceholder: "t.ex. 34-årig man, MC-olycka, GCS 9, systoliskt BT 85 mmHg…",
-    chars: n => `${n} tecken`,
-    clear: "Rensa", chooseModel: "Välj modell", models: "Modeller",
-    predict: "Prediktera", predicting: "Predikterar", predictKey: k => `Prediktera (${k} Enter)`,
-    thresholdSentence: t => `Tröskel ${t}.`, thresholdLabel: t => `tröskel ${t}`,
-    modelDetails: "Modellinformation", detailsAbout: name => `Information om ${name}`,
-    infoHint: "Tryck I för modellinformation.", close: "Stäng",
-    probHead: "Predikterad sannolikhet för utfall",
-    predictFailed: "Prediktionen misslyckades", serverError: s => `Servern svarade ${s}`,
-    confBorder: "Gränsfall: nära beslutströskeln",
-    confModerate: "Måttlig säkerhet", confHigh: "Hög säkerhet",
+    gTitle: "Svenska nationella riktlinjer för traumatriage",
+    gIntro: "Traumalarm enligt Nationella traumalarmskriterier, utgivna av Säker Traumavård och Löf. Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på Löfs riktlinjer och vår kliniska bedömning.",
+    emptyVersion: "Den här versionens kriterier har inte lagts in än.",
+    downloadPdf: "Ladda ner",
+    aboutCriterion: "Vad som räknas som uppfyllt", aboutCriterionAria: c => `Vad som räknas som uppfyllt: ${c}`,
+    aboutMissing: "Vad som räknas som uppfyllt för det här kriteriet har inte skrivits än.",
+    clear: "Rensa", models: "Modeller",
+ close: "Stäng",
     disclaimer: "Forskningsprototyp. Inte avsedd för kliniska beslut.",
-    report: "Rapportera", ttaHeading: "Traumalarm",
-    tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm",
-    patientId: "Patient-ID", reserveId: "Reservnummer", idPlaceholder: "ÅÅÅÅMMDD-XXXX",
-    submit: "Skicka", submitting: "Skickar", newCase: "Nytt fall",
-    errReserve: "Ange reservnumret.", errFormat: "Använd formatet ÅÅÅÅMMDD-XXXX.",
-    errDate: "Datumdelen (ÅÅÅÅMMDD) är inte ett giltigt datum.",
-    submitted: "✓ Beslutet har skickats", submitFailed: m => `Kunde inte skicka (${m}). Försök igen.`,
-    unfinished: "Ofärdiga fall",
-    scrollUp: "Bläddra upp till tidigare ofärdiga fall", scrollDown: "Bläddra ner till fler ofärdiga fall",
-    reserveSuffix: " (reservnummer)", noPatientId: "Inget patient-ID ännu",
-    discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
-    confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
-    confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
-    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65\u00A0år)", adult: "Vuxen", child: "Barn (<15\u00A0år)",
+    tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm", newCase: "Nytt fall",
+    patientAge: "Patientens ålder", geriatric: "Geriatrisk", geriatricAge: "≥65\u00A0år", adult: "Vuxen", child: "Barn", childAge: "<15\u00A0år",
     criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
     lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
     noneFulfilled: "Inga kriterier uppfyllda",
     noneObs: "Inga observandum uppfyllda",
     refTitle: "Referens",
+    chooseVersion: "Välj version", versionPrompt: "Sök",
+    versionLabel: "Versionen av riktlinjerna som ska visas", noVersion: v => `Ingen version börjar med ${v}`, versions: "Versioner",
+    versionNo: n => `Version ${n}`,
     stepBack: "← Tillbaka",
     stepNext: "Nästa →",
     stepOf: (n, m) => `${n} av ${m}`,
@@ -911,288 +821,122 @@ infoDialog.addEventListener("click", e => {
 });
 infoDialog.addEventListener("close", () => { if (infoOpener) infoOpener.focus(); });
 
-/* ---------- Report (final page) ----------
-   Same as the AI page's report: TTA level 1 / 2 / No TTA, patient ID (YYYYMMDD-XXXX, or any text with
-   "Reserve ID"), Submit. The level is pre-selected from the checklist and follows it until the user picks
-   a level themselves. Demo: submitting only pretends to save (set REPORT.demo to false for the backend).
-   Shown only while the group's server answers (server.js; the user's request, 2026-12-21): a report holds a patient
-   ID, so it is made on the hospital network alone; without it there are no unfinished cases either. */
-const REPORT = { demo: true, path: "/decision" };   // on the group's server
-let reportAvailable = false;
-const ttaButtons = [...document.querySelectorAll(".tta-btn")];
-const ttaSubmit = $("ttaSubmit"), ttaStatus = $("ttaStatus"), patientId = $("patientId"), reserveId = $("reserveId");
-let ttaDecision = null, ttaAuto = true, reportDone = false;
-function patientIdProblem(v) {
-  if (reserveId.checked) return v.trim() ? "" : t("errReserve");
-  const m = /^(\d{4})(\d{2})(\d{2})-\d{4}$/.exec(v);
-  if (!m) return t("errFormat");
-  const y = +m[1], mo = +m[2];
-  let d = +m[3]; if (d > 60) d -= 60;   // coordination numbers: day + 60
-  const date = new Date(y, mo - 1, d);
-  const real = date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
-  if (!real || y < 1890 || date > new Date()) return t("errDate");
-  return "";
-}
-function showIdError(msg) {
-  $("patientIdError").textContent = msg;
-  $("patientIdError").hidden = !msg;
-  patientId.setAttribute("aria-invalid", msg ? "true" : "false");
-}
-function updateTTASubmit() {
-  ttaSubmit.disabled = ttaDecision === null || patientIdProblem(patientId.value) !== "";
-}
-patientId.addEventListener("input", e => {
-  if (!reserveId.checked) {   // digits only, hyphen added after the 8 date digits
-    const digits = patientId.value.replace(/\D/g, "").slice(0, 12);
-    const deleting = (e.inputType || "").startsWith("delete");
-    const withHyphen = deleting ? digits.length > 8 : digits.length >= 8;
-    patientId.value = withHyphen ? digits.slice(0, 8) + "-" + digits.slice(8) : digits;
-  }
-  const problem = patientIdProblem(patientId.value);
-  if (!problem || patientId.value.length === 13) showIdError(problem);
-  updateTTASubmit();
-  syncCurrentCase();
-});
-function applyIdMode() {
-  const reserve = reserveId.checked;
-  patientId.placeholder = t(reserve ? "reserveId" : "idPlaceholder");
-  patientId.inputMode = reserve ? "text" : "numeric";
-  if (reserve) patientId.removeAttribute("maxlength"); else patientId.maxLength = 13;
-}
-reserveId.addEventListener("change", () => {
-  applyIdMode();
-  showIdError("");
-  patientId.dispatchEvent(new Event("input"));
-  if (!reserveId.checked && patientId.value) showIdError(patientIdProblem(patientId.value));
-  patientId.focus();
-});
-patientId.addEventListener("blur", () => {
-  if (patientId.value && !patientId.readOnly) showIdError(patientIdProblem(patientId.value));
-});
-let ttaStatusState = null;   // null, "ok" or { error }
-function paintTTAStatus() {
-  const s = ttaStatusState;
-  ttaStatus.className = "tta-status" + (s === "ok" ? " ok" : s ? " err" : "");
-  ttaStatus.textContent = s === "ok" ? t("submitted") : s ? t("submitFailed", s.error) : "";
-}
-function setTTA(level, auto = false) {
-  ttaDecision = level;
-  if (!auto) ttaAuto = false;   // the user's own choice: stop following the checklist
-  ttaButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.level === level));
-  ttaStatusState = null; paintTTAStatus();
-  updateTTASubmit();
-  syncCurrentCase();
-}
-// Pre-selects the checklist's level (called whenever the result changes).
-function syncReportLevel() {
-  if (!ttaAuto || reportDone) return;
-  const lv = { lvl1: "1", lvl2: "2", none: "none" }[guideLevel()] ?? null;
-  if (lv !== ttaDecision) setTTA(lv, true);
-}
-function setTTAOpen(open) {
-  $("ttaBody").hidden = !open;
-  $("ttaToggle").setAttribute("aria-expanded", open);
-}
-$("ttaToggle").addEventListener("click", () => setTTAOpen($("ttaBody").hidden));
-ttaButtons.forEach(b => b.addEventListener("click", () =>
-  setTTA(b.dataset.level === ttaDecision ? null : b.dataset.level)));
-patientId.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !ttaSubmit.disabled && !ttaSubmit.hidden) { e.preventDefault(); ttaSubmit.click(); }
-});
-async function saveDecision(record) {
-  if (REPORT.demo) { await new Promise(r => setTimeout(r, 500)); return; }   // demo: pretend to save
-  const res = await fetch(groupServerURL(REPORT.path) || REPORT.path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(record),
-  });
-  if (!res.ok) throw new Error(t("serverError", res.status));
-}
-ttaSubmit.addEventListener("click", async () => {
-  const id = patientId.value.trim();
-  if (!ttaDecision || patientIdProblem(id)) return;
-  ttaButtons.forEach(b => b.disabled = true);
-  patientId.readOnly = true; reserveId.disabled = true; ttaSubmit.disabled = true; $("newCase").disabled = true;
-  ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
-  try {
-    await saveDecision({
-      source: "guidelines", ageGroup, guidelineResult: guideLevel(),
-      criteria: { level1: tickedTexts("1"), level2: tickedTexts("2"), cautions: tickedTexts("obs") },
-      patientId: id, patientIdType: reserveId.checked ? "reserve" : "personnummer",
-      decision: ttaDecision, submittedAt: new Date().toISOString(),
-    });
-    reportDone = true;
-    ttaSubmit.hidden = true;
-    $("newCase").className = "primary"; $("newCase").disabled = false;
-    pending = pending.filter(c => c.key !== caseKey); currentKey = null; savePending();   // finished
-    ttaStatusState = "ok"; paintTTAStatus();
-  } catch (err) {
-    ttaButtons.forEach(b => b.disabled = false);   // failed: let the user try again
-    patientId.readOnly = false; reserveId.disabled = false; $("newCase").disabled = false;
-    ttaSubmit.disabled = false; ttaSubmit.textContent = t("submit");
-    ttaStatusState = { error: err.message }; paintTTAStatus();
-  }
-});
-// New case: empty checklist from the first page, and a fresh report.
-function resetReport() {
-  setTTAOpen(false);
-  ttaButtons.forEach(b => b.disabled = false);
-  patientId.value = ""; patientId.readOnly = false; showIdError("");
-  reserveId.checked = false; reserveId.disabled = false; applyIdMode();
-  ttaSubmit.hidden = false; ttaSubmit.textContent = t("submit");
-  $("newCase").className = "secondary"; $("newCase").disabled = false;
-  reportDone = false; ttaAuto = true;
-  setTTA(null, true);
-}
-// New case: under the report while there is one; without it (off the hospital network), in Back's row where Next is
-// on the other pages, as large as Back, so it isn't left alone above the row (the user's report, 2026-12-21)
-function placeNewCase(onFinal) {
-  const inNav = onFinal && !reportAvailable;
-  const nav = $("guideNav"), button = $("newCase");
-  if (inNav && button.parentNode !== nav) nav.append(button);
-  if (!inNav && button.parentNode !== $("nextCase")) $("nextCase").append(button);
-  $("stepNext").hidden = inNav;
-  $("nextCase").hidden = !onFinal || inNav;
-}
-$("newCase").addEventListener("click", () => { if (!submitting()) { parkCurrentCase(); clearCase(); } });
-applyIdMode();
-
-/* ---------- Unfinished cases ----------
-   As on the AI page, with its own list. A checklist with something ticked but no submitted report is
-   "parked" when the user leaves it (New case, opening another unfinished case, or leaving the page).
-   Parked cases are listed in the left column and reopen exactly as they were: age group, ticks, page,
-   report level and patient ID. Kept in sessionStorage: they survive a reload, not closing the tab. */
-const PENDING_KEY = "guideline-triage-unfinished";
-let pending = [];
-try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY)) || []; } catch { pending = []; }
-let caseKey = null, caseCreated = null, currentKey = null, restoring = false;
-function savePending() {
-  try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch { /* storage full or blocked */ }
-  renderPending();
-}
+/* ---------- New case ----------
+   Empties the checklist and goes back to its first page; in Next's place on the final page. (A report of the TTA
+   decision with the patient ID, and with it the Unfinished cases, were here until the user's request, 2026-12-23.) */
 const guideInputs = () => [...$("guideCards").querySelectorAll("input")];
-const submitting = () => !!ttaSubmit.querySelector(".spinner");
-const unfinishedOnScreen = () => reportAvailable && !reportDone && guideInputs().some(b => b.checked);
-function entryNow() {
-  if (!caseKey) { caseKey = "g" + Date.now() + Math.random().toString(36).slice(2, 6); caseCreated = Date.now(); }
-  return { key: caseKey, createdAt: caseCreated, ageGroup, ticks: guideInputs().map(b => b.checked),
-           step: currentStep, result: guideLevel(), decision: ttaDecision, auto: ttaAuto,
-           patientId: patientId.value, reserveId: reserveId.checked };
-}
-// keepOnScreen: save a copy but leave the case open (used when the page is being left).
-function parkCurrentCase(keepOnScreen = false) {
-  if (unfinishedOnScreen()) {
-    const entry = entryNow();
-    const i = pending.findIndex(c => c.key === entry.key);
-    if (i >= 0) pending[i] = entry; else pending.unshift(entry);   // new: most recent first
-  }
-  if (!keepOnScreen) { caseKey = null; currentKey = null; }
-  savePending();
-}
-// Keep the highlighted (reopened) case up to date while it is being changed.
-function syncCurrentCase() {
-  if (restoring || !currentKey || currentKey !== caseKey || !unfinishedOnScreen()) return;
-  const i = pending.findIndex(c => c.key === currentKey);
-  if (i >= 0) { pending[i] = entryNow(); savePending(); }
-}
-// Empty checklist from the first page, fresh report.
 function clearCase() {
   guideInputs().forEach(b => { b.checked = false; });
-  resetReport();
-  currentStep = 0; revisited = false; caseKey = null; currentKey = null;
+  currentStep = 0; revisited = false;
   updateGuideResult();
-  renderPending();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function openPending(key) {
-  if (submitting() || key === currentKey) return;
-  const c = pending.find(x => x.key === key);
-  if (!c) return;
-  parkCurrentCase();
-  restoring = true;
-  setAgeGroup(c.ageGroup || "adult");
-  guideInputs().forEach((b, i) => { b.checked = !!c.ticks[i]; });
-  currentStep = c.step || 0; revisited = false;
-  resetReport();
-  setTTA(c.decision ?? null, c.auto !== false);
-  reserveId.checked = !!c.reserveId; applyIdMode();   // before the ID, so it is formatted the right way
-  patientId.value = c.patientId || "";
-  patientId.dispatchEvent(new Event("input"));
-  caseKey = c.key; caseCreated = c.createdAt; currentKey = key;
-  restoring = false;
-  updateGuideResult();
-  setTTAOpen(true);
-  renderPending();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+function placeNewCase(onFinal) {
+  $("stepNext").hidden = onFinal;
+  $("newCase").hidden = !onFinal;
 }
-function discardPending(key) {
-  if (!confirm(t("confirmDiscard"))) return;
-  pending = pending.filter(x => x.key !== key);
-  if (key === currentKey) clearCase();   // it was on screen
-  savePending();
-}
-const ttaName = d => t({ "1": "tta1", "2": "tta2", "none": "ttaNone" }[d]);
-const ageName = a => t({ geri: "geriatric", adult: "adult", child: "child" }[a] || "adult");
-function renderPending() {
-  const list = $("pendingList");
-  list.replaceChildren();
-  $("pendingCount").textContent = pending.length;
-  $("pending").hidden = pending.length === 0 || !reportAvailable;
-  for (const c of pending) {
-    const li = document.createElement("li");
-    const open = document.createElement("button");
-    open.type = "button"; open.className = "pending-item";
-    if (c.key === currentKey) { open.classList.add("current"); open.setAttribute("aria-current", "true"); }
-    const id = document.createElement("span");
-    id.className = "pi-id" + (c.patientId ? "" : " none");
-    id.textContent = c.patientId ? c.patientId + (c.reserveId ? t("reserveSuffix") : "") : t("noPatientId");
-    const text = document.createElement("span");   // the checklist's result so far
-    text.className = "pi-text"; text.textContent = t(GUIDE_LABELS[c.result] || "guidePending");
-    const meta = document.createElement("span");
-    meta.className = "pi-meta";
-    const time = new Date(c.createdAt).toLocaleTimeString(lang === "sv" ? "sv-SE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-    meta.textContent = [time, ageName(c.ageGroup), c.decision ? ttaName(c.decision) : null].filter(Boolean).join(" · ");
-    open.append(id, text, meta);
-    open.addEventListener("click", () => openPending(c.key));
-    const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "pi-remove"; remove.textContent = "×";
-    remove.setAttribute("aria-label", t("discardCase", c.patientId || t("withoutId")));
-    remove.title = t("discard");
-    remove.addEventListener("click", () => discardPending(c.key));
-    li.append(open, remove);
-    list.append(li);
-  }
-  updateMoreCases();
-}
-// Fade and arrows while cases are hidden above / below the visible part of the list.
-function updateMoreCases() {
-  const ul = $("pendingList");
-  const above = ul.scrollTop > 2, more = ul.scrollHeight - ul.scrollTop - ul.clientHeight > 2;
-  ul.classList.toggle("has-above", above);
-  ul.classList.toggle("has-more", more);
-  $("lessCases").hidden = !above;
-  $("moreCases").hidden = !more;
-}
-$("pendingList").addEventListener("scroll", updateMoreCases);
-new ResizeObserver(updateMoreCases).observe($("pendingList"));
-const scrollCases = dir => { const ul = $("pendingList"); ul.scrollBy({ top: dir * ul.clientHeight * 0.8, behavior: "smooth" }); };
-$("moreCases").addEventListener("click", () => scrollCases(1));
-$("lessCases").addEventListener("click", () => scrollCases(-1));
-window.addEventListener("pagehide", () => parkCurrentCase(true));
-window.addEventListener("pageshow", e => {
-  if (e.persisted && unfinishedOnScreen() && caseKey) { currentKey = caseKey; renderPending(); }
-});
+$("newCase").addEventListener("click", clearCase);
 
 /* ---------- Guidelines tab ----------
    Swedish national trauma team activation criteria ("Nationella traumalarmskriterier, uppdatering 2024",
    Säker Traumavård / Löf; guidelines.pdf, page 5). Swedish texts are the poster's wording; English texts
    are translations. Edit the lists here to change the checklist. Each item is { en, sv } plus optionally
    child: true (children <15 years, shown only in Child mode), adult: true (hidden in Child mode, where a
-   children's version replaces it) or hint: { en, sv } (small explanatory line under it).
+   children's version replaces it) or hint: { en, sv } (small explanatory line under it), and about: { en, sv }, what counts as
+   fulfilling it, shown by its ⓘ (none written yet: the ⓘ says so; the group to write them, the user's choice,
+   2026-12-22).
    Any Level 1 criterion → TTA level 1; otherwise any Level 2 criterion → TTA level 2; otherwise No TTA.
    Observandum items never trigger an alarm; they only prompt contact with the doctor on call. */
-const GUIDELINES = {
-  source: "Säker Traumavård. Nationella traumalarmskriterier. Löf regionernas ömsesidiga försäkringsbolag; 2024.",
+/* Every published version of the guidelines, newest first (the user's request, 2026-12-22): a version is added by
+   writing it here, at the top, and releasing the site; the group publishes them itself, so nothing is made. A version
+   once published is never changed (a paper may cite it: guidelines.html?version=v2), only a new one added. Each
+   has its name, v1, v2, … counted up (in the address, the report and the menu), the year it goes by (before it in the
+   menu, and alone on the button, "2017": the user's choices, 2026-12-22, after the years alone as names, then each with
+   the month it was published, then "v1 (2017)", then "2017 (v1)", then "2017 (Version 1)"), that month, YYYY-MM (kept for the record, not shown; only the month is known for
+   each so far) and its criteria as below. A version
+   with geriatric criteria would have `geriatric` (none so far), which shows the age switch's Geriatric. A version
+   without criteria (no level1) is a placeholder, listed but with a note in the checklist's place (none now: a 2028
+   listed ahead was taken away, it doesn't exist, the user's request, 2026-12-23). */
+const GUIDELINE_VERSIONS = [{
+  version: "v3",
+  year: "2026",
+  date: "2026-11",   // published: Löf's 2026 poster and brochure made 13 November 2026 (their files); "updated in autumn 2026", lof.se
+  // Its criteria from Löf's brochure "Nationella traumalarmskriterier, uppdatering 2026" (the user, 2026-12-23): as
+  // 2024's but for high-voltage accidents beside burns, e-scooters among the unprotected's examples, and two
+  // sentences on them (35 km/h a guide; immobilisation or a traffic accident alone no reason). The MC criterion's
+  // "se tillägg/förtydliganden" is left out, the unprotected criterion being on the same card here, as in 2024.
+  source: "Säker Traumavård. Nationella traumalarmskriterier: uppdatering 2026. Löf regionernas ömsesidiga försäkringsbolag; 2026.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys",
+      none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Respiratory rate <10 or >29", sv: "AF <10 eller >29", adult: true },
+      { en: "Respiratory distress", sv: "Andningspåverkan", child: true },
+      { en: "Systolic blood pressure <90 or no palpable radial pulse", sv: "BT <90 eller ej palpabel radialispuls", adult: true },
+      { en: "Capillary refill >2 s", sv: "Kapillär återfyllnad >2 s", child: true },
+      { en: "Heart rate, age 0–1 year <90 or >190", sv: "Puls, 0–1 år: <90 eller >190", child: true },
+      { en: "Heart rate, age 1–5 years <70 or >160", sv: "Puls, 1–5 år: <70 eller >160", child: true },
+      { en: "Reaction Level Scale (RLS) ≥3 or Glasgow Coma Scale ≤13", sv: "RLS ≥3 eller GCS ≤13" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat",
+      none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the neck, head, torso or extremities above elbow or knee",
+        sv: "Penetrerande våld mot hals, huvud, bål, extremiteter ovan armbåge/knä" },
+      { en: "Open skull injury or impression fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face or neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Unstable or deformed chest wall", sv: "Instabil/deformerad bröstkorg" },
+      { en: "Severe pelvic pain or suspected pelvic fracture", sv: "Svår smärta i bäckenet/misstänkt bäckenfraktur" },
+      { en: "Suspected spinal cord injury", sv: "Misstänkt ryggmärgsskada" },
+      { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
+      { en: "Amputation above hand or foot", sv: "Amputation ovan hand/fot" },
+      { en: "Major external hemorrhage", sv: "Stor yttre blödning" },
+      { en: "Burn ≥18%, inhalation injury or high-voltage accident >1 kV",
+        sv: "Brännskada ≥18 % eller inhalationsskada eller olycka med högspänning >1 kV" },   // (high voltage new in 2026)
+    ] },
+  ],
+  level2: [
+    { group: { en: "Mechanism of injury", sv: "Skademekanism" }, kind: "mech",
+      none: { en: "No mechanism of injury criteria fulfilled", sv: "Inga kriterier för skademekanism uppfyllda" }, items: [
+      { en: "Car accident >50 km/h without seatbelt", sv: "Bilolycka >50 km/h utan bilbälte" },
+      { en: "Ejected from vehicle", sv: "Utkastad ur fordon" },
+      { en: "Trapped, with extrication time >20 minutes", sv: "Fastklämd med losstagningstid >20 min" },
+      { en: "Motorcycle accident (or equivalent) >35 km/h", sv: "MC-olycka (eller motsvarande) >35 km/h", adult: true },
+      { en: "Hit or run over by a motor vehicle", sv: "Påkörd/överkörd av motorfordon", child: true },
+      { en: "Fall >5 meters", sv: "Fall >5 m", adult: true },
+      { en: "Fall >3 meters", sv: "Fall >3 m", child: true },
+      { en: "Unprotected person exposed to high-energy trauma, with risk of severe injury despite stable vital signs",
+        sv: "Oskyddad person som utsatts för högenergetiskt våld, med risk för svåra skador trots stabila vitalparametrar",
+        hint: {
+          en: "E.g. thrown from a galloping horse; kicked or trampled by a horse (abdomen, chest, head, pelvis); " +
+              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed collision on " +
+              "a ski slope; jet ski or water ski accident; snowmobile, ATV or e-scooter accident. 35 km/h is a " +
+              "guide. An immobilised patient or a traffic accident in itself is not automatically a reason for " +
+              "a trauma alarm.",
+          sv: "T.ex. avkastad av häst i galopp; sparkad/trampad av häst i buk/thorax/huvud/bäcken; " +
+              "skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål; " +
+              "kollisionsolycka i hög fart (över 35 km/h) i skidbacke; olycka med vattenskoter eller vattenskidor; " +
+              "olycka med snöskoter/fyrhjuling/elsparkcykel. Siffran 35 km/h ska ses som ett riktmärke. " +
+              "Rörelsebegränsad patient eller trafikolycka per se ska inte automatiskt utgöra skäl för att " +
+              "utlösa traumalarm." } },   // (e-scooters and the last two sentences new in 2026)
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" },
+      none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+}, {
+  version: "v2",
+  year: "2024",
+  date: "2024-10",   // published: October 2024, as its brochure says (the user, 2026-12-22)
+  source: "Säker Traumavård. Nationella traumalarmskriterier: uppdatering 2024. Löf regionernas ömsesidiga försäkringsbolag; 2024.",
   level1: [
     { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys",
       none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
@@ -1254,7 +998,71 @@ const GUIDELINES = {
       { en: "Pregnant", sv: "Gravid" },
     ] },
   ],
-};
+}, {
+  version: "v1",
+  year: "2017",
+  date: "2016-12",   // published: December 2016 (the user, 2026-12-22); "Säker Traumavård 2017" on the poster
+  // Its criteria from Löf's brochure "Nationella traumalarmskriterier 2017" (printed December 2016; the user,
+  // 2026-12-23), in 2024's wording (the user's request): as 2024's but without the unprotected person exposed to
+  // high-energy trauma, which 2024 added from Värmland's and Jämtland-Härjedalen's local additions.
+  source: "Säker Traumavård. Nationella traumalarmskriterier 2017. Löf (Landstingens Ömsesidiga Försäkringsbolag); 2016.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys",
+      none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Respiratory rate <10 or >29", sv: "AF <10 eller >29", adult: true },
+      { en: "Respiratory distress", sv: "Andningspåverkan", child: true },
+      { en: "Systolic blood pressure <90 or no palpable radial pulse", sv: "BT <90 eller ej palpabel radialispuls", adult: true },
+      { en: "Capillary refill >2 s", sv: "Kapillär återfyllnad >2 s", child: true },
+      { en: "Heart rate, age 0–1 year <90 or >190", sv: "Puls, 0–1 år: <90 eller >190", child: true },
+      { en: "Heart rate, age 1–5 years <70 or >160", sv: "Puls, 1–5 år: <70 eller >160", child: true },
+      { en: "Reaction Level Scale (RLS) ≥3 or Glasgow Coma Scale ≤13", sv: "RLS ≥3 eller GCS ≤13" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat",
+      none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the neck, head, torso or extremities above elbow or knee",
+        sv: "Penetrerande våld mot hals, huvud, bål, extremiteter ovan armbåge/knä" },
+      { en: "Open skull injury or impression fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face or neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Unstable or deformed chest wall", sv: "Instabil/deformerad bröstkorg" },
+      { en: "Severe pelvic pain or suspected pelvic fracture", sv: "Svår smärta i bäckenet/misstänkt bäckenfraktur" },
+      { en: "Suspected spinal cord injury", sv: "Misstänkt ryggmärgsskada" },
+      { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
+      { en: "Amputation above hand or foot", sv: "Amputation ovan hand/fot" },
+      { en: "Major external hemorrhage", sv: "Stor yttre blödning" },
+      { en: "Burn ≥18% or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada" },
+    ] },
+  ],
+  level2: [
+    { group: { en: "Mechanism of injury", sv: "Skademekanism" }, kind: "mech",
+      none: { en: "No mechanism of injury criteria fulfilled", sv: "Inga kriterier för skademekanism uppfyllda" }, items: [
+      { en: "Car accident >50 km/h without seatbelt", sv: "Bilolycka >50 km/h utan bilbälte" },
+      { en: "Ejected from vehicle", sv: "Utkastad ur fordon" },
+      { en: "Trapped, with extrication time >20 minutes", sv: "Fastklämd med losstagningstid >20 min" },
+      { en: "Motorcycle accident (or equivalent) >35 km/h", sv: "MC-olycka (eller motsvarande) >35 km/h", adult: true },
+      { en: "Hit or run over by a motor vehicle", sv: "Påkörd/överkörd av motorfordon", child: true },
+      { en: "Fall >5 meters", sv: "Fall >5 m", adult: true },
+      { en: "Fall >3 meters", sv: "Fall >3 m", child: true },
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" },
+      none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+}];
+// The version a page opens on: the newest with its criteria written in
+const OPENING_VERSION = GUIDELINE_VERSIONS.find(v => v.level1) || GUIDELINE_VERSIONS[0];
+// The version shown: the address's ?version=, else the opening one
+let GUIDELINES = GUIDELINE_VERSIONS.find(v => v.version === new URLSearchParams(location.search).get("version"))
+                 || OPENING_VERSION;
 // Level 1 and Level 2 cards are wrapped in a group that gives each card a coloured left edge (no heading:
 // the result box at the bottom is the only place that names the TTA level). Observandum cards go directly
 // in the panel.
@@ -1309,7 +1117,17 @@ function buildCriteria(groups, level) {
         txt.append(h);
       }
       label.append(box, txt);
-      li.append(label);
+      // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }), in the details window; a placeholder until the
+      // group writes it (the user's choices, 2026-12-22: every criterion its button now; its text unfolded in the
+      // card tried and taken back, 2026-12-23)
+      const row = document.createElement("div");
+      row.className = "crit-row";
+      const about = document.createElement("button");
+      about.type = "button"; about.className = "info-btn"; about.textContent = "i";
+      about.title = t("aboutCriterion"); about.setAttribute("aria-label", t("aboutCriterionAria", text));
+      about.addEventListener("click", () => showCriterionInfo(item, about));
+      row.append(label, about);
+      li.append(row);
       ul.append(li);
     });
     fs.append(ul);
@@ -1364,9 +1182,12 @@ function buildGuidelines() {
   homeGuideResult();   // take the result box out of the stack before the stack is rebuilt
   $("guideCards").replaceChildren();
   stepNo = 0;
-  buildCriteria(GUIDELINES.level1, "1");
-  buildCriteria(GUIDELINES.level2, "2");
-  buildCriteria(GUIDELINES.observandum, "obs");
+  const empty = !GUIDELINES.level1;   // a placeholder: its note in the checklist's place
+  $("guidePanel").classList.toggle("empty-version", empty);
+  $("emptyNote").hidden = !empty;
+  buildCriteria(GUIDELINES.level1 || [], "1");
+  buildCriteria(GUIDELINES.level2 || [], "2");
+  buildCriteria(GUIDELINES.observandum || [], "obs");
   // Last page, after Cautions: the final decision. This empty marker stands for the page; the result box is placed
   // just before it, and the Reference card (#guideRef, under Back / Next) is shown with it.
   // Reached from Cautions with "No cautions fulfilled" or Next.
@@ -1441,7 +1262,7 @@ function alignStack() {
   if (below.length) stack.style.bottom = (area.offsetHeight - Math.min(...below) + 12) + "px";
   // Criteria from one card: name the kind, e.g. "1 × anatomical criterion fulfilled" (any screen width).
   if (cards.length === 1) { $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0])); return; }
-  if (!matchMedia("(min-width: 1320px)").matches) return;   // narrow, two cards: one box with the total
+  if (!matchMedia("(min-width: 1352px)").matches) return;   // narrow, two cards: one box with the total
   $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0]));
   stack.style.bottom = (area.offsetHeight - topOf(cards[1]) + 12) + "px";
   cards.slice(1).forEach(c => {
@@ -1465,23 +1286,21 @@ window.addEventListener("resize", () => { updateNotes(); alignStack(); });
 // settles as the list's end is scrolled to; after Back / Next it was apart from the list: the user's report, 2026-12-21).
 function homeGuideResult() {
   $("guideNav").before(document.querySelector(".guide-result"));
-  document.querySelector(".guide-side").append($("tta"), $("nextCase"));
 }
 function placeGuideResultBox() {
   const box = document.querySelector(".guide-result");
   const fin = $("guideCards").querySelector(".guide-summary");
   const inline = !!fin && !fin.hidden && guideLevel() !== "incomplete";
   box.classList.toggle("inline", inline);
-  if (inline) {   // the final decision, with the report under it
-    if ($("nextCase").nextElementSibling !== fin) fin.before(box, $("tta"), $("nextCase"));
+  if (inline) {   // the final decision
+    if (box.nextElementSibling !== fin) fin.before(box);
     return;
   }
-  if ($("tta").parentNode !== document.querySelector(".guide-side")) document.querySelector(".guide-side").append($("tta"), $("nextCase"));
   const inner = document.querySelector(".level-stack-inner");
-  if (inner && matchMedia("(min-width: 1320px)").matches) { if (box.parentNode !== inner) inner.append(box); }
+  if (inner && matchMedia("(min-width: 1352px)").matches) { if (box.parentNode !== inner) inner.append(box); }
   else if (box.nextElementSibling !== $("guideNav")) homeGuideResult();
 }
-matchMedia("(min-width: 1320px)").addEventListener("change", placeGuideResultBox);
+matchMedia("(min-width: 1352px)").addEventListener("change", placeGuideResultBox);
 const tickedTexts = lvl => [...$("guidePanel").querySelectorAll(`input[data-level="${lvl}"]:checked`)]
   .map(b => b.dataset.text);
 // One group per page (currentStep). A page can be reached once every page before it is answered (a criterion or
@@ -1530,7 +1349,8 @@ function showStep(s, dir) {
   } else {
     const first = stepEls(s)[0];
     const top = first ? first.getBoundingClientRect().top : 0;
-    if (top < 16) window.scrollBy(0, top - 16);
+    const clear = 16 + document.querySelector(".site-bar").getBoundingClientRect().bottom;   // (below the menu)
+    if (top < clear) window.scrollBy(0, top - clear);
   }
   // The No TTA card on the Cautions page slides in with it.
   [...stepEls(s), ...document.querySelectorAll(".guide-result.inline")].forEach(el => {
@@ -1566,17 +1386,120 @@ function updateGuideResult() {
   $("guideSub").textContent = level === "incomplete" ? t("guidePendingSub") : t("guideSub", n1, n2, nObs);
   const finEl = $("guideCards").querySelector(".guide-summary");
   const onFinal = !!(finEl && !finEl.hidden);
-  $("tta").hidden = !onFinal || !reportAvailable;   // report: final page only, and on the server's network alone
   placeNewCase(onFinal);
-  syncReportLevel();
-  syncCurrentCase();
   placeGuideResultBox();
   updateNotes();
   alignStack();
 }
-$("refText").textContent = GUIDELINES.source;
+// The reference under the checklist's last page: the version's source, with no link (the user's decision, 2026-12-23)
+function drawReference() { $("refText").textContent = GUIDELINES.source; }
+drawReference();
 buildGuidelines();
-renderPending();
+
+/* ---------- Version ----------
+   As registry.dev.html's builds (the user's request, 2026-12-22, without ⌘-click to compare): the button says the
+   year of the version shown (the newest's too: "Latest" until the user's choice, 2026-12-22, the year saying which
+   criteria are ticked against, and staying true in a screenshot); a click opens a box under it with a field, focused, and every
+   version, newest first, each its year then its name, the shown one tinted; typing
+   narrows the list to the versions whose name or year starts with it; a click, or the arrows and Return, takes one; Escape or a click
+   elsewhere closes it. Choosing another starts over, as another age group does (the case so far kept among the
+   Unfinished cases, which remember their version), and puts it in the address (none for the one it opens on), so a
+   link or bookmark opens the same criteria. */
+const versionBtn = $("versionBtn"), versionBox = $("versionMenu"), versionField = $("findVersion");
+const versionList = $("versionList"), versionSaid = $("versionFound");
+let versionsOpen = false, versionRows = [], versionMarked = -1;
+function drawVersions() {
+  $("versionName").textContent = GUIDELINES.year;
+  versionBtn.setAttribute("aria-expanded", String(versionsOpen));
+  versionBox.hidden = !versionsOpen;
+}
+// A version's number written out, "Version 1" for v1 (the user's request, 2026-12-22, after "v1"); the address and
+// the report keep the short name
+function versionName(v) { return t("versionNo", v.version.slice(1)); }
+// The list under the field: the versions whose name or year starts with what is typed, newest first
+function suggestVersions() {
+  const typed = versionField.value.trim(), lower = typed.toLowerCase();
+  versionRows = GUIDELINE_VERSIONS.filter(v => !typed || v.version.startsWith(lower) || v.year.startsWith(typed)
+    || versionName(v).toLowerCase().startsWith(lower) || v.version.slice(1).startsWith(typed));
+  versionMarked = -1;
+  versionList.replaceChildren(...versionRows.map((v, i) => {
+    const li = document.createElement("li");
+    li.id = "version-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+    const name = document.createElement("span"), day = document.createElement("span");
+    name.className = "build"; name.textContent = v.year;
+    day.className = "day"; day.textContent = versionName(v);
+    // (each its year, then its name, alone, as the builds their name and date: "2026  Version 3", the year first, the
+    // user's request, 2026-12-22, after "v3  2026"; a Latest tag in its row tried and taken
+    // away, the user's request, 2026-12-22)
+    li.append(name, day);
+    if (v === GUIDELINES) { li.classList.add("current"); li.setAttribute("aria-current", "true"); }
+    // (pressed, not clicked: a click would come after the field lost its focus)
+    li.addEventListener("mousedown", e => { e.preventDefault(); chooseVersion(v); });
+    return li;
+  }));
+  versionList.hidden = !versionRows.length;
+  versionSaid.textContent = versionRows.length ? "" : t("noVersion", typed);
+  versionField.setAttribute("aria-expanded", String(!versionList.hidden));
+  versionField.removeAttribute("aria-activedescendant");
+}
+function openVersions(open) {
+  versionsOpen = open;
+  if (!open) { versionField.value = ""; versionSaid.textContent = ""; versionBox.style.width = ""; }
+  drawVersions();
+  if (open) {
+    suggestVersions();
+    versionField.focus();
+    // (kept as wide as the whole list while open, so typing never narrows the box)
+    versionBox.style.width = "";
+    versionBox.style.width = versionBox.offsetWidth + "px";
+  }
+}
+// Shows a version's criteria (an unknown or missing one: the one the page opens on), its address too
+function showGuidelineVersion(name) {
+  const v = GUIDELINE_VERSIONS.find(x => x.version === name) || OPENING_VERSION;
+  const address = new URL(location.href);
+  if (v === OPENING_VERSION) address.searchParams.delete("version"); else address.searchParams.set("version", v.version);
+  history.replaceState(history.state, "", address);
+  if (v === GUIDELINES) return;
+  GUIDELINES = v;
+  drawReference();
+  $("guideCards").querySelectorAll("input").forEach(b => { b.checked = false; });
+  buildGuidelines();
+  drawVersions();
+}
+function chooseVersion(v) {
+  openVersions(false);
+  versionField.blur();
+  if (v === GUIDELINES) return;
+  showGuidelineVersion(v.version);
+  setAgeGroup(ageGroup);   // the age group's criteria in the new checklist
+  clearCase();
+}
+versionBtn.addEventListener("click", () => openVersions(!versionsOpen));
+versionField.addEventListener("input", suggestVersions);
+versionField.addEventListener("keydown", e => {
+  const open = !versionList.hidden && versionRows.length;
+  if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    versionMarked = (versionMarked + (e.key === "ArrowDown" ? 1 : -1) + versionRows.length) % versionRows.length;
+    const options = [...versionList.querySelectorAll('[role="option"]')];
+    options.forEach((li, i) => li.setAttribute("aria-selected", String(i === versionMarked)));
+    options[versionMarked].scrollIntoView({ block: "nearest" });
+    versionField.setAttribute("aria-activedescendant", "version-" + versionMarked);
+    e.preventDefault();
+  } else if (e.key === "Enter") {
+    // the one the arrows are on, else the only one left
+    const v = versionMarked >= 0 ? versionRows[versionMarked] : versionRows.length === 1 ? versionRows[0] : null;
+    if (v) chooseVersion(v);
+    e.preventDefault();
+  } else if (e.key === "Escape") {
+    openVersions(false); versionBtn.focus(); e.preventDefault();
+  }
+});
+// (composedPath: a row redrawn under the click is no longer in the page, but was in the picker when pressed)
+document.addEventListener("mousedown", e => {
+  if (versionsOpen && !e.composedPath().includes($("versionBtn").closest(".picker"))) openVersions(false);
+});
+drawVersions();
 // ⓘ in the result box: lists the ticked criteria (and observandum), grouped, in the details window.
 // Criteria window: the ticked criteria by level (Level 1, Level 2, Cautions), coloured like the cards. Opened
 // from the ⓘ on the result box, or on the second card's box; opener: the ⓘ pressed (focus returns there).
@@ -1606,29 +1529,183 @@ function showGuideInfo(opener) {
   openInfoWindow(t("guideTitle", level), body, opener);
 }
 $("guideInfo").addEventListener("click", () => showGuideInfo($("guideInfo")));
+// A criterion's ⓘ: the criterion as the title, what counts as fulfilling it below (a placeholder until written)
+function showCriterionInfo(item, opener) {
+  const p = document.createElement("p");
+  p.textContent = item.about ? L(item.about) : t("aboutMissing");
+  openInfoWindow(L(item), p, opener);
+}
+/* ---------- The version's criteria as a PDF ----------
+   The button at the page's end downloads every criterion of the version shown, by level, as an A4 PDF (the user's
+   request, 2026-12-22: a file, not the print dialog). Written here, no library (the site has none): PDF's own
+   Helvetica (nothing embedded), its Symbol for ≤ and ≥, which Helvetica's character set lacks; lines measured with
+   the browser's Helvetica (Arial elsewhere, the same widths) and wrapped to the column. */
+const PDF_PAGE = { w: 595.28, h: 841.89, margin: 56 };   // A4, in points
+const pdfMeasure = document.createElement("canvas").getContext("2d");
+function pdfWidth(text, size, bold) {
+  pdfMeasure.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`;
+  return pdfMeasure.measureText(text).width;
+}
+// Lines of text no wider than width
+function pdfWrap(text, size, bold, width) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/ +/)) {
+    const next = line ? line + " " + word : word;
+    if (line && pdfWidth(next, size, bold) > width) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+// A text in PDF strings: runs in Helvetica (WinAnsi, written as octal escapes) and in Symbol (≤ ≥)
+const PDF_WINANSI = { "–": 0x96, "—": 0x97, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "…": 0x85, "€": 0x80 };
+const PDF_SYMBOL = { "≤": 0xA3, "≥": 0xB3 };
+function pdfRuns(text, bold, italic) {
+  const runs = [];
+  for (const ch of text) {
+    const sym = PDF_SYMBOL[ch] !== undefined;
+    let code = sym ? PDF_SYMBOL[ch] : PDF_WINANSI[ch] ?? ch.codePointAt(0);
+    if (!sym && code > 0xFF) code = 0x3F;   // ?: outside the character set
+    const font = sym ? "F3" : bold ? "F2" : italic ? "F4" : "F1";
+    const c = code === 0x28 || code === 0x29 || code === 0x5C ? "\\" + String.fromCharCode(code)
+      : code < 0x20 || code > 0x7E ? "\\" + code.toString(8).padStart(3, "0") : String.fromCharCode(code);
+    if (runs.length && runs[runs.length - 1].font === font) runs[runs.length - 1].s += c; else runs.push({ font, s: c });
+  }
+  return runs;
+}
+const pdfColour = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+// The PDF file (bytes all ASCII) from pages of drawing operators
+function pdfFile(pages, title) {
+  const objects = [];   // each object's body; object n is objects[n - 1]
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(""), pageTree = add("");
+  const fonts = [add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
+                 add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"),
+                 add("<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>"),
+                 add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>")];
+  const resources = `<< /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R /F4 ${fonts[3]} 0 R >> >>`;
+  const kids = pages.map(ops => {
+    const stream = ops.join("\n");
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}] ` +
+               `/Resources ${resources} /Contents ${content} 0 R >>`);
+  });
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
+  objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title (${pdfRuns(title).map(r => r.s).join("")}) /Producer (ki-ddts.github.io) >>`);
+  let out = "%PDF-1.4\n";
+  const offsets = objects.map((body, i) => { const at = out.length; out += `${i + 1} 0 obj\n${body}\nendobj\n`; return at; });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n` +
+         offsets.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") +
+         `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+// Lays the version shown out on pages and downloads it
+function downloadGuidelinesPdf() {
+  const { w, h, margin } = PDF_PAGE, width = w - 2 * margin, bottom = margin + 28;
+  const pages = [];
+  let ops, y;
+  const newPage = () => { ops = []; pages.push(ops); y = h - margin; };
+  newPage();
+  // A text at x, its lines wrapped to the column, each line height apart; a new page first where it doesn't fit
+  // (keep: room wanted below it as well, so a heading isn't left alone at a page's foot)
+  const text = (s, { size = 10.5, bold = false, italic = false, underline = false, colour = "#1A1A1A", x = margin,
+                     lead = size * 1.4, before = 0, keep = 0 } = {}) => {
+    const lines = pdfWrap(s, size, bold, width - (x - margin));
+    y -= before;
+    if (y - lines.length * lead - keep < bottom) newPage();
+    for (const line of lines) {
+      y -= lead;
+      const shown = pdfRuns(line, bold, italic).map(r => `/${r.font} ${size} Tf (${r.s}) Tj`).join(" ");
+      ops.push(`BT ${pdfColour(colour)} rg ${x.toFixed(2)} ${y.toFixed(2)} Td ${shown} ET`);
+      if (underline) ops.push(`${pdfColour(colour)} RG 0.6 w ${x.toFixed(2)} ${(y - 1.8).toFixed(2)} m ` +
+                              `${(x + pdfWidth(line, size, bold)).toFixed(2)} ${(y - 1.8).toFixed(2)} l S`);
+    }
+  };
+  // A mark (a number, a bullet) at the margin, level with the first line of the text that follows it
+  const mark = (s, colour = "#1A1A1A", size = 10.5) => {
+    ops.push(`BT ${pdfColour(colour)} rg ${margin.toFixed(2)} ${(y - size * 1.4).toFixed(2)} Td ` +
+             pdfRuns(s, true).map(r => `/${r.font} ${size} Tf (${r.s}) Tj`).join(" ") + " ET");
+  };
+  const muted = "#5E5E5E", indent = margin + 24;
+  text(t("gTitle"), { size: 18, bold: true, lead: 22 });
+  text(`${GUIDELINES.year} · ${versionName(GUIDELINES)}`, { size: 11, colour: muted, before: 2 });
+  // Each level in its colour, its groups, its criteria numbered 1, 2, … through both levels, the number in bold in the
+  // margin (the user's request, 2026-12-23, after bullets; the cautions, not criteria, keep theirs)
+  let n = 0;
+  const levels = [[GUIDELINES.level1, t("lvlTag", 1), "#AD3533"], [GUIDELINES.level2, t("lvlTag", 2), "#8A7A00"],
+                  [GUIDELINES.observandum, t("infoObs"), muted]];
+  for (const [groups, heading, colour] of levels) {
+    if (!groups || !groups.length) continue;
+    const cautions = groups === GUIDELINES.observandum;
+    text(heading, { size: 14, bold: true, colour, before: 18, keep: 40 });
+    if (cautions) text(t("obsNote"), { size: 9.5, colour: muted, before: 2 });
+    for (const { group, items } of groups) {
+      if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, before: 10, keep: 20 });   // (not Observandum twice)
+      for (const item of items) {
+        const who = item.child ? ` (${t("child")} ${t("childAge")})` : item.adult ? ` (${t("adult")})` : "";
+        const shown = L(item) + who;
+        // (the criterion kept on one page with its hint and its ⓘ text)
+        const room = (str, size, lead) => str ? pdfWrap(str, size, false, width - (indent - margin)).length * lead + 1 : 0;
+        y -= 4;
+        if (y - room(shown, 10.5, 14.7) - room(L(item.hint), 9, 12.6) - room(L(item.about), 9, 12.6) < bottom) newPage();
+        mark(cautions ? "•" : `${++n}.`, colour);
+        text(shown, { x: indent });
+        if (item.hint) text(L(item.hint), { x: indent, size: 9, colour: muted, lead: 12.6, before: 1 });
+        if (item.about) text(L(item.about), { x: indent, size: 9, colour: muted, lead: 12.6, before: 1 });
+      }
+    }
+  }
+  if (GUIDELINES.source) {
+    text(t("refTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
+    text(GUIDELINES.source, { size: 9.5, colour: muted });
+  }
+  // Each page's foot: where it comes from, the day it was made, page n of m
+  const address = new URL(location.pathname, location.href);
+  address.searchParams.set("version", GUIDELINES.version);
+  const made = new Date().toISOString().slice(0, 10);
+  pages.forEach((page, i) => {
+    const foot = `${address.href} · ${made}`, n = `${i + 1} / ${pages.length}`;
+    page.push(`BT ${pdfColour(muted)} rg ${margin} ${margin - 8} Td /F1 8 Tf (${pdfRuns(foot).map(r => r.s).join("")}) Tj ET`);
+    page.push(`BT ${pdfColour(muted)} rg ${(w - margin - pdfWidth(n, 8)).toFixed(2)} ${margin - 8} Td /F1 8 Tf (${n}) Tj ET`);
+  });
+  const name = `${t("gTitle")} ${GUIDELINES.year}`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([pdfFile(pages, name)], { type: "application/pdf" }));
+  link.download = name.replace(/[\\/:*?"<>|]/g, "") + ".pdf";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+$("guidePdf").addEventListener("click", downloadGuidelinesPdf);
 // Adult / Child selector. Child mode replaces adult criteria that have a children's version (marked adult:
 // true) with that version; other criteria apply to both. Switching unticks the hidden ones so they don't count.
-// group: "geri" (≥65 years), "adult" or "child" (<15 years). Geriatric shows only a note: there are no Swedish
-// geriatric criteria. Chosen by the user, it starts over (chooseAgeGroup); a case opened again sets it as it was.
+// group: "geri" (≥65 years), "adult" or "child" (<15 years). Geriatric is shown only for a version with geriatric
+// criteria (`geriatric` in GUIDELINE_VERSIONS): none so far (a 2028 that was to have
+// them listed until it was taken away, the user's requests, 2026-12-22 and 23; a note saying there were none before). Its checklist is to be built with the first such version;
+// until then the group falls back to Adult. Chosen by the user, it starts over (chooseAgeGroup); a case opened again sets it as it was.
 let ageGroup = "adult";   // sent with the report
 function setAgeGroup(group) {
+  // (also as the page opens, below: an address may open a version with geriatric criteria)
+  $("ageGeri").hidden = !GUIDELINES.geriatric;
+  if (group === "geri" && !GUIDELINES.geriatric) group = "adult";
   ageGroup = group;
   const child = group === "child";
   $("guidePanel").classList.toggle("child-mode", child);
   $("ageGeri").setAttribute("aria-pressed", String(group === "geri"));
   $("ageAdult").setAttribute("aria-pressed", String(group === "adult"));
   $("ageChild").setAttribute("aria-pressed", String(child));
-  $("geriNote").hidden = group !== "geri";
-  $("guidePanel").classList.toggle("geri-mode", group === "geri");   // hides the checklist, result and reference
   $("guidePanel").querySelectorAll(child ? "li.adult input:checked" : "li.child input:checked")
     .forEach(b => b.checked = false);
   updateGuideResult();
 }
-// Choosing another age group starts over, as New case does: an unfinished case is kept among the Unfinished cases
-// (where they are offered), then the checklist is emptied from its first page (the user's request, 2026-12-22)
+$("ageGeri").hidden = !GUIDELINES.geriatric;
+// Choosing another age group starts over, as New case does: the checklist emptied from its first page (the user's
+// request, 2026-12-22)
 function chooseAgeGroup(group) {
-  if (group === ageGroup || submitting()) return;
-  parkCurrentCase();
+  if (group === ageGroup) return;
   setAgeGroup(group);
   clearCase();
 }
@@ -1646,22 +1723,11 @@ function setLang(l) {
   if (typeof siteLangToAddress === "function") siteLangToAddress(l);
   if (infoDialog.open) infoDialog.close();
   applyStaticText();
-  applyIdMode();
-  if (!$("patientIdError").hidden) showIdError(patientIdProblem(patientId.value));
-  if (ttaSubmit.querySelector(".spinner")) ttaSubmit.innerHTML = `<span class="spinner"></span> ${t("submitting")}`;
-  paintTTAStatus();
   buildGuidelines();
-  renderPending();
+  drawVersions();
 }
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
-// Report, and with it the unfinished cases, once the group's server answers (see REPORT)
-groupServerReachable().then(reachable => {
-  if (!reachable) return;
-  reportAvailable = true;
-  updateGuideResult();
-  renderPending();
-});
 </script>
 </body>
 </html>

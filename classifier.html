@@ -58,29 +58,28 @@ try {
   body { overflow-x: clip; }   /* a page sliding in from the right must not widen the page (scrollbar flicker) */
   /* Page layout: the tool stays centred; the "Unfinished cases" list sits at the left edge of the window
      on wide screens, and below the tool on narrower ones. */
-  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 44rem); justify-content: center; align-content: start; }
-  main { width: 100%; padding: 32px 20px 40px; }
+  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 46rem); justify-content: center; align-content: start; }
+  main { width: 100%; padding: 48px 20px 40px; }
   .pending { padding: 0 20px 32px; }   /* narrow screens: below the tool */
-  @media (min-width: 1320px) {   /* room for the list (centred on the footer divider) beside the 44rem tool, with a ~30px gap */
-    /* align-content: stretch lets the row fill the space above the footer, so the list can use it. */
-    .layout { grid-template-columns: 1fr minmax(0, 44rem) 1fr; justify-content: stretch; align-content: stretch; }
+  @media (min-width: 1352px) {   /* room for the list (centred on the menu's divider) beside the 46rem tool, with a ~30px gap */
+    /* align-content: stretch lets the row fill the window, so the list can use it. */
+    .layout { grid-template-columns: 1fr minmax(0, 46rem) 1fr; justify-content: stretch; align-content: stretch; }
     main { grid-column: 2; grid-row: 1; }
     .pending {
       grid-column: 1; grid-row: 1; justify-self: start;
-      /* Centred (horizontally) on the footer's divider line between the KI logo and the department
-         text. That line is at: footer padding 28px + logo width (80px tall × 1269.9/639) − 2 × 12px
-         trimmed margin + 12px gap + half the 1px line ≈ 175.5px from the left. The 15rem column is
-         placed so its middle is there. Update --divider-x if the footer logo or spacing changes. */
-      --divider-x: calc(28px + 80px * 1269.9 / 639 - 24px + 12px + 0.5px);
+      /* Centred (horizontally) on the menu's divider line between the KI logo and the group's name: the menu's padding
+         28px + logo width (64px tall × 1269.9/639) − 2 × 9px trimmed margin + 12px gap + 4px + half the 1px line ≈
+         153.7px from the left. The 15rem column is placed so its middle is there */
+      --divider-x: calc(28px + 64px * 1269.9 / 639 - 18px + 12px + 4px + 0.5px);
       --stack-left: calc(var(--divider-x) - 7.5rem);
-      /* The 110px top padding puts the heading on the same line as the intro text under "Trauma
-         Triage" (32px page padding + "← Home" line + title). Adjust it if the header changes. */
-      width: calc(15rem + var(--stack-left)); padding: 110px 0 110px var(--stack-left);
-      position: sticky; top: 0;   /* same space below as above */
+      /* The 131px top padding puts the heading on the same line as the intro text under "Trauma
+         Triage" (48px page padding + "← Tools" line + title). Adjust it if the header changes. */
+      width: calc(15rem + var(--stack-left)); padding: 131px 0 110px var(--stack-left);
+      position: sticky; top: 76px;   /* same space below as above */
       /* The list never makes the page taller: "height: 0" means it adds nothing to the row's
          height, and it then fills the row (the space the tool and window already give it), at most
          one window high. When the cases do not fit, the list scrolls instead of the page. */
-      align-self: stretch; height: 0; min-height: min(100%, 100vh);
+      align-self: stretch; height: 0; min-height: min(100%, 100vh - 76px);
       display: flex; flex-direction: column;
     }
     /* "aside" so this wins over the general .pending ul rule further down */
@@ -134,15 +133,8 @@ try {
     background: none; color: var(--muted); font-size: 1.1rem; font-weight: 400; line-height: 1.2;
   }
   button.pi-remove:hover { background: var(--hover-bg); color: var(--ink); }
-  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
-  /* "Internal" ("Intern") beside the title, as on the landing page's card, in its sky blue (the user's requests, 2026-12-21 and 2026-12-22) */
-  header h1 .badge {
-    display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: 5px;
-    font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: #075985; background: #E0F2FE;
-  }
+  header h1 { margin: 0 0 8px; font-size: 1.8rem; line-height: 1.2; }
   header p { margin: 0 0 20px; color: var(--muted); }
-  .back { display: inline-block; margin-bottom: 12px; font-size: .9rem; color: var(--accent); text-decoration: none; }
-  .back:hover { text-decoration: underline; }
   .actions { margin-top: 18px; }
   .picker { position: relative; display: flex; }  /* flex: no text-line gap under the button, so it centres on Predict */
   button.model-btn {
@@ -179,7 +171,7 @@ try {
   .model-info {
     /* One fixed size for every details window (models and guideline results), whatever the content;
        longer content scrolls inside. */
-    width: min(44rem, calc(100vw - 32px)); height: min(80vh, 44rem);
+    width: min(46rem, calc(100vw - 32px)); height: min(80vh, 44rem);
     margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
     padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
     box-shadow: 0 20px 50px rgba(0,0,0,.2);
@@ -197,7 +189,7 @@ try {
   }
   .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
   /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
-     as wide as the page column (44rem), its text lines up with the page title and intro. */
+     as wide as the page column (46rem), its text lines up with the page title and intro. */
   .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
   .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
   .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
@@ -420,28 +412,8 @@ try {
     border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  /* Footer sits at the bottom of the window, or below the content if the page is taller. */
-  footer {
-    width: 100%; padding: 18px 28px 22px;
-    display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap;
-  }
 
   [hidden] { display: none !important; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  /* The logo file has ~16% built-in clear space on each side; negative margins trim it
-     so the visible mark is ~49px tall and lines up with the text. */
-  .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
-  .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
-  .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
-  .brand .group { font-weight: 600; color: var(--ink); }
-  /* On a phone the logo above the group's name, the divider a short line between them (the user's request, 2026-12-21) */
-  @media (max-width: 520px) {
-    footer { justify-content: center; }
-    .brand { flex-direction: column; text-align: center; gap: 14px; }
-    .brand .divider { width: 48px; height: 1px; align-self: center; }
-    .brand .dept span { text-wrap: balance; }   /* the department's name in two even lines, not one and a word */
-    footer { display: none; }   /* on a phone the footer is the start page's alone (the user's request, 2026-12-21) */
-  }
   .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
   /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
   body { position: relative; }
@@ -457,9 +429,56 @@ try {
   .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The menu at the top of every page, the same on each (golgi's CLAUDE.md: change them all together) */
+  .site-bar {
+    position: sticky; top: 0; z-index: 40; flex: none; display: grid; align-items: center; column-gap: 20px;
+    grid-template: 76px / minmax(0, 1fr) auto auto; padding: 0 16px 0 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
+     phone the name alone */
+  .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
+  .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
+  .site-brand .dept { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .site-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:focus-visible, .site-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+  .site-menu { display: flex; gap: 2px; }
+  .site-menu a {
+    padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: .95rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .site-menu a:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .site-menu a[aria-current] { background: #E4ECF4; color: var(--accent); }
+  .site-bar .lang-switch { position: static; }
+  /* (its last link ends where the column below does, wherever the logo and names leave room for it; else beside the
+     language switch: the user's report, 2026-12-23) */
+  @media (min-width: 1200px) {
+    .site-menu { position: absolute; right: calc(50% - 23rem + 10px); }
+    .site-bar .lang-switch { grid-column: 3; }
+  }
+  /* (narrower, the links on a row of their own, which alone stays at the top) */
+  @media (max-width: 1120px) {
+    .site-bar { top: -76px; grid-template: 76px auto / minmax(0, 1fr) auto; padding: 0 16px 0 20px; }
+    .site-bar .lang-switch { grid-area: 1 / 2; }
+    .site-menu { grid-area: 2 / 1 / 3 / 3; width: 0; min-width: calc(100% + 36px); margin: 0 -16px 0 -20px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .site-menu::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
+    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
+    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
+    .site-menu a { padding: 7px 7px; font-size: .88rem; }
+  }
   /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
      (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .lang-switch { display: none; } }
+  @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
+  .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
   /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
      of the screen and settles in its normal place at the end of the list. */
   .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
@@ -494,17 +513,17 @@ try {
   .level-stack { display: none; }
   .note-layer { display: none; }
   .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
-  @media (min-width: 1320px) {
+  @media (min-width: 1352px) {
     .guide-result { position: static; box-shadow: none; }
     #guideCards { position: relative; }
     .level-stack {
       display: block; position: absolute; top: 0; bottom: 20px; left: calc(100% + 20px);   /* bottom: last card's margin */
-      width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px);
+      width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px);
     }
     /* Starts level with the top of the page's card and follows the scroll down a long card. */
-    .level-stack-inner { position: sticky; top: 24px; display: grid; gap: 12px; }
+    .level-stack-inner { position: sticky; top: 100px; display: grid; gap: 12px; }
     /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
-    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 44rem) / 2 + 20px - 40px); }
+    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px); }
     .none-note {
       position: absolute; left: 0; right: 0;
       padding: 9px 14px; border-radius: 12px;
@@ -517,7 +536,23 @@ try {
 </style>
 </head>
 <body>
-<!-- Language switch (top right). Same markup on every page; the choice is shared via localStorage. -->
+<!-- The menu, the same on every page (its links lead to the start page's pages; a tool is among Tools) -->
+<header class="site-bar">
+  <div class="site-brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div>
+      <p class="site-name"><a href="index.html" data-i18n="group">Data-Driven Trauma Science</a></p>
+      <span class="dept" data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+  <nav class="site-menu" aria-label="Sections" data-i18n-attr="aria-label:sections">
+    <a href="index.html#projects" data-i18n="navProjects">Projects</a>
+    <a href="index.html#grants" data-i18n="navGrants">Grants</a>
+    <a href="index.html#tools" data-i18n="navTools" aria-current="true">Tools</a>
+    <a href="index.html#publications" data-i18n="navPublications">Publications</a>
+    <a href="index.html#people" data-i18n="navPeople">People</a>
+  </nav>
 <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
   <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
     <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
@@ -538,11 +573,12 @@ try {
     <span>EN</span>
   </button>
 </div>
+</header>
 <div class="layout">
 <main>
   <header>
-    <a class="back" href="index.html" data-i18n="back">← Home</a>
-    <h1><span data-i18n="title">AI-based Triage</span><span class="badge internal" data-i18n="network">Internal</span></h1>
+    <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
+    <h1><span data-i18n="title">AI-based Triage</span></h1>
     <p id="intro" data-i18n="intro">Support for trauma team activation, using an AI model.</p>
   </header>
 
@@ -657,17 +693,6 @@ try {
   </div>
 </aside>
 </div>
-
-<footer>
-  <div class="brand">
-    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
-    <span class="divider" aria-hidden="true"></span>
-    <div class="dept">
-      <span class="group" data-i18n="group">Data-driven trauma science</span>
-      <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
-    </div>
-  </div>
-</footer>
 
 <!-- Model details window, opened from the ⓘ icon in the model menu. -->
 <dialog class="model-info" id="infoDialog" aria-labelledby="infoTitle">
@@ -822,11 +847,11 @@ function evenCounts(...counts) {
 }
 const STR = {
   en: {
+    sections: "Sections", navProjects: "Projects", navTools: "Tools", navPublications: "Publications", navGrants: "Grants", navPeople: "People",
     language: "Language",
-    title: "AI-based Triage", network: "Internal",
-    back: "← Home",
+    title: "AI-based Triage",
+    back: "← Tools",
     intro: "Support for trauma team activation, using an AI model.",
-    triageMethod: "Triage method", tabAi: "AI-based", tabGuide: "Guidelines",
     caseDescription: "Case description",
     casePlaceholder: "e.g. 34-year-old male, motorcycle collision, GCS 9, systolic BP 85 mmHg…",
     chars: n => `${n} characters`,
@@ -853,56 +878,16 @@ const STR = {
     discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
     confirmReplace: "Replace the text you have typed with this unfinished case?",
     confirmDiscard: "Discard this case? Its decision will not be submitted.",
-    patientAge: "Patient age", geriatric: "Geriatric (≥65\u00A0years)", adult: "Adult", child: "Child (<15\u00A0years)",
-    criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
-    lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
-    noneFulfilled: "No criteria fulfilled",
-    noneObs: "No cautions fulfilled",
-    refTitle: "Reference",
-    stepBack: "← Back",
-    stepNext: "Next →",
-    stepOf: (n, m) => `Step ${n} of ${m}`,
-    obsNote: "If no criteria are fulfilled but one or more of these apply, contact the doctor on call " +
-             "to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
-    // Count for one card; k: the card's kind (phys / anat / mech).
-    cardCrit: (k, n) => `${n} × ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
-                        "criterion fulfilled",
-    guideSub: (n1, n2, nObs) => {
-      // Just the number of criteria fulfilled; the level is in the label above. Cautions never change the result box.
-      // Both levels' criteria ticked: Level 1's count, then Level 2's below it (Level 1 decides the level; the user's
-      // request, 2026-12-22), the counts padded with figure spaces, in tabular figures, so "Level" starts at one
-      // place on both lines (the user's request, 2026-12-22).
-      if (n1 && n2) {
-        const [c1, c2] = evenCounts(n1, n2);
-        return `${c1} × Level 1 criterion fulfilled\n${c2} × Level 2 criterion fulfilled`;
-      }
-      const n = n1 + n2;
-      return n ? `${n} × criterion fulfilled`
-           : "No criteria fulfilled";
-    },
-    guideTitle: level => `Guidelines: ${level}`,
-    infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
-    explainL1: "At least one Level 1 criterion is fulfilled, so the guidelines give TTA level 1.",
-    explainL2: "No Level 1 criterion is fulfilled but at least one Level 2 criterion is, so the guidelines give TTA level 2.",
-    explainObs: "No criteria are fulfilled, so the guidelines give No TTA. Because one or more cautions apply, the doctor " +
-                "on call should be contacted to prioritise the patient, adjust the need for an alarm or correct the alarm level.",
-    explainNone: "All groups were checked and no criteria are fulfilled, so the guidelines give No TTA.",
-    guidePending: "Checklist not finished",
-    guidePendingSub: "Tick a criterion, or No criteria fulfilled, to go on",
-    explainPending: "The checklist is not finished yet. In each group shown, tick the criteria that apply, " +
-                    "or No criteria fulfilled to go on to the next group.",
-    group: "Data-driven trauma science",
+ adult: "Adult", child: "Child",
+    group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
   sv: {
+    sections: "Avsnitt", navProjects: "Projekt", navTools: "Verktyg", navPublications: "Publikationer", navGrants: "Anslag", navPeople: "Personer",
     language: "Språk",
-    title: "Traumatriage",
-    back: "← Startsida",
-    intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
-    gTitle: "Riktlinjebaserad triage", poc: "Konceptbevis",
-    gIntro: "Traumalarm enligt Nationella traumalarmskriterier.",
-    geriNote: "Det finns inga geriatriska traumalarmskriterier i Sverige.",
-    triageMethod: "Triagemetod", tabAi: "AI-baserad", tabGuide: "Riktlinjer",
+    title: "AI-baserad triage",
+    back: "← Verktyg",
+    intro: "Stöd för traumalarm, med en AI-modell.",
     caseDescription: "Fallbeskrivning",
     casePlaceholder: "t.ex. 34-årig man, MC-olycka, GCS 9, systoliskt BT 85 mmHg…",
     chars: n => `${n} tecken`,
@@ -929,44 +914,7 @@ const STR = {
     discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
     confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
     confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
-    patientAge: "Patientens ålder", geriatric: "Geriatrisk (≥65\u00A0år)", adult: "Vuxen", child: "Barn (<15\u00A0år)",
-    criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
-    lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
-    noneFulfilled: "Inga kriterier uppfyllda",
-    noneObs: "Inga observandum uppfyllda",
-    refTitle: "Referens",
-    stepBack: "← Tillbaka",
-    stepNext: "Nästa →",
-    stepOf: (n, m) => `${n} av ${m}`,
-    obsNote: "Om inga kriterier för traumalarm är uppfyllda, men ett eller flera observandum föreligger, ska detta " +
-             "föranleda kontakt med jourhavande läkare för att prioritera handläggning av patient, anpassa behov av " +
-             "larm eller korrigera larmnivå.",
-    cardCrit: (k, n) => `${n} × ` + ({
-      phys: "fysiologiskt kriterium uppfyllt",
-      anat: "anatomiskt kriterium uppfyllt",
-      mech: "kriterium för skademekanism uppfyllt",
-    }[k] || "kriterium uppfyllt"),
-    guideSub: (n1, n2, nObs) => {
-      if (n1 && n2) {
-        const [c1, c2] = evenCounts(n1, n2);
-        return `${c1} × kriterium för nivå 1 uppfyllt\n${c2} × kriterium för nivå 2 uppfyllt`;
-      }
-      const n = n1 + n2;
-      return n ? `${n} × kriterium uppfyllt`
-           : "Inga kriterier uppfyllda";
-    },
-    guideTitle: level => `Riktlinjer: ${level}`,
-    infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
-    explainL1: "Minst ett kriterium för nivå 1 är uppfyllt, så riktlinjerna ger traumalarm nivå 1.",
-    explainL2: "Inget kriterium för nivå 1 är uppfyllt men minst ett för nivå 2, så riktlinjerna ger traumalarm nivå 2.",
-    explainObs: "Inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm. Eftersom ett eller flera observandum " +
-                "föreligger bör jourhavande läkare kontaktas för att prioritera handläggning av patienten, anpassa behov " +
-                "av larm eller korrigera larmnivå.",
-    explainNone: "Alla grupper är genomgångna och inga kriterier är uppfyllda, så riktlinjerna ger inget traumalarm.",
-    guidePending: "Checklistan är inte klar",
-    guidePendingSub: "Kryssa ett kriterium, eller Inga kriterier uppfyllda, för att gå vidare",
-    explainPending: "Checklistan är inte klar än. Kryssa i de kriterier som gäller i varje grupp som visas, " +
-                    "eller Inga kriterier uppfyllda för att gå vidare till nästa grupp.",
+ adult: "Vuxen", child: "Barn",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
   },
