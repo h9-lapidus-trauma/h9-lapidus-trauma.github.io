@@ -908,8 +908,8 @@ const GUIDELINE_VERSIONS = [{
         sv: "Oskyddad person som utsatts för högenergetiskt våld, med risk för svåra skador trots stabila vitalparametrar",
         hint: {
           en: "E.g. thrown from a galloping horse; kicked or trampled by a horse (abdomen, chest, head, pelvis); " +
-              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed collision on " +
-              "a ski slope; jet ski or water ski accident; snowmobile, ATV or e-scooter accident. 35 km/h is a " +
+              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed (>35 km/h) " +
+              "collision on a ski slope; jet ski or water ski accident; snowmobile, ATV or e-scooter accident. 35 km/h is a " +
               "guide. An immobilised patient or a traffic accident in itself is not automatically a reason for " +
               "a trauma alarm.",
           sv: "T.ex. avkastad av häst i galopp; sparkad/trampad av häst i buk/thorax/huvud/bäcken; " +
@@ -978,8 +978,8 @@ const GUIDELINE_VERSIONS = [{
         sv: "Oskyddad person som utsatts för högenergetiskt våld, med risk för svåra skador trots stabila vitalparametrar",
         hint: {
           en: "E.g. thrown from a galloping horse; kicked or trampled by a horse (abdomen, chest, head, pelvis); " +
-              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed collision on " +
-              "a ski slope; jet ski or water ski accident; snowmobile or ATV accident.",
+              "skier, sledder or cyclist hitting a fixed object at high speed (>35 km/h); high-speed (>35 km/h) " +
+              "collision on a ski slope; jet ski or water ski accident; snowmobile or ATV accident.",
           sv: "T.ex. avkastad av häst i galopp; sparkad/trampad av häst i buk/thorax/huvud/bäcken; " +
               "skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål; " +
               "kollisionsolycka i hög fart (över 35 km/h) i skidbacke; olycka med vattenskoter eller vattenskidor; " +
@@ -1664,7 +1664,7 @@ function downloadGuidelinesPdf() {
   // Each page's foot: where it comes from, the day it was made, page n of m
   const address = new URL(location.pathname, location.href);
   address.searchParams.set("version", GUIDELINES.version);
-  const made = new Date().toISOString().slice(0, 10);
+  const made = new Date().toLocaleDateString("sv-SE");   // (year-month-day, the reader's own day, not UTC's)
   pages.forEach((page, i) => {
     const foot = `${address.href} · ${made}`, n = `${i + 1} / ${pages.length}`;
     page.push(`BT ${pdfColour(muted)} rg ${margin} ${margin - 8} Td /F1 8 Tf (${pdfRuns(foot).map(r => r.s).join("")}) Tj ET`);

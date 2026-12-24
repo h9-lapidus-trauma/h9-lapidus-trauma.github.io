@@ -108,7 +108,8 @@ offer it.
   request, 2026-12-23, which took it and the Unfinished cases off that page entirely, New case staying in Next's place
   on its final page) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
-  always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on.
+  always. Sent to the server's `/decision` (`groupServerURL`), still only pretended while their `demo` is on: then Report is shown in the
+  app's preview alone (`GROUP_SERVER.simulated`), never on the published page, where a patient ID would go nowhere.
   **Simulating the hospital network** is the app's alone: Packages ▸ Release ▸ golgi's Preview serves this folder's
   site to the default browser from the app (127.0.0.1 alone), every page with a Simulate hospital network switch put
   in, which sets `window.groupServerSimulated` before the page's scripts run (`server.js`'s `GROUP_SERVER.simulated`):
@@ -118,7 +119,9 @@ offer it.
 - `triage.html`: AI-based Triage's fallback: asks the server and sends the visitor on, or says the tool is "Only
   available on the hospital network" (Try again, Open anyway; the user's request, 2026-12-21; the server side is a plan in
   the workspace's IDEAS.md, AI-based triage served by the server).
-- `classifier.html`: the AI-based Triage tool itself, in demo mode here (`CONFIG.demo`); the server is to serve it.
+- `classifier.html`: the AI-based Triage tool itself, in demo mode here (`CONFIG.demo`); the server is to serve it. Anyone
+  who knows its address can open it, so while in demo mode it says that the models and their numbers are simulated
+  (`disclaimerDemo`, always in view), and it is `noindex`.
 - **Developer tools** (the user's decision, 2026-12-22): never published, seen in the app's preview alone. Their pages
   are `NAME.dev.html`, which `.gitignore` leaves out (`*.dev.html`), so they are never committed nor mirrored to
   GitHub (nor kept on GitLab: this Mac's folder is their only copy); their cards on `index.html` are in a
@@ -141,7 +144,7 @@ offer it.
   traumalarmskriterier: uppdatering 2024. Löf …; 2024." (title and subtitle joined by a colon).
   Every count of criteria is written as a count times one criterion, "2 × anatomical criterion fulfilled", "1 ×
   kriterium för nivå 1 uppfyllt"; with both levels ticked, a line each, their counts padded so Level starts at one
-  place (`evenCounts`; the user's requests, 2026-12-22). `classifier.html`'s Guidelines tab the same. The age
+  place (`evenCounts`; the user's requests, 2026-12-22). The age
   switch's Geriatric and Child have their ages as a smaller line below, without brackets (`.age`; the user's
   request, 2026-12-22). Geriatric is shown only for a version with geriatric criteria (`geriatric` in
   `GUIDELINE_VERSIONS`): none of 2017, 2024 and 2026 has any, so it is hidden, the switch Adult and Child alone (a 2028 with

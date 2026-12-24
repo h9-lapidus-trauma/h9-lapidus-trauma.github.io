@@ -8,7 +8,7 @@
 const GROUP_SERVER = {
   // HTTPS, with a certificate browsers trust; empty until the server serves the tools (then nothing is asked and
   // the server counts as unreachable)
-  address: "",                    // e.g. "https://grp-lapidus-trauma.kh.sll.se"
+  address: "",                    // e.g. "https://server.example.org"
   check: "/health",               // any HTTPS answer from here counts (no CORS needed: no-cors)
   waitMs: 4000,                   // how long to wait for it
   // Simulate being on the hospital network, so the pages can be tried as they are there: set by GRP Lapidus Trauma's

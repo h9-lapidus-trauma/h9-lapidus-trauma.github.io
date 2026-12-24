@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title data-i18n="title">AI-based Triage</title>
 <!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
      then shifts (the user's report, 2026-12-22) -->
@@ -169,7 +170,7 @@ try {
 
   /* Model details window (native <dialog>). Long content scrolls inside the body. */
   .model-info {
-    /* One fixed size for every details window (models and guideline results), whatever the content;
+    /* One fixed size for every details window (models), whatever the content;
        longer content scrolls inside. */
     width: min(46rem, calc(100vw - 32px)); height: min(80vh, 44rem);
     margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
@@ -193,95 +194,12 @@ try {
   .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
   .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
   .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
-  /* Criteria fulfilled (Guidelines ⓘ): one tinted row per criterion with a coloured left edge, as on the cards. */
-  .model-info .dlg-body ul.met-list { list-style: none; padding: 0; display: grid; gap: 4px; }
-  .met-list li { padding: 6px 12px; border-left: 5px solid; border-radius: 6px; }
-  .met-list.lvl1 li { border-left-color: #AD3533; background: #F7DCDA; }
-  .met-list.lvl2 li { border-left-color: #F2DC1F; background: #FFF3A8; }
-  .met-list.obs li { border-left-color: #2E56A6; background: var(--accent-tint); }
   .model-info .dlg-body ul { padding-left: 1.2rem; }
   .model-info .dlg-body a { color: var(--accent); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Selected model: tinted background and accent-coloured name instead of a check mark. */
   .menu li[aria-selected="true"], .menu li[aria-selected="true"].active { background: #E4ECF4; }
   .menu li[aria-selected="true"] .name { color: var(--accent); font-weight: 600; }
-  /* Triage mode switch (AI-based / Guidelines): two equal segments, the chosen one raised. */
-  .mode-switch {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px;
-    background: #ECECE6; border-radius: 12px;
-  }
-  .mode-switch button[role="tab"] {
-    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
-    color: var(--muted); font-size: 1rem; font-weight: 600;
-  }
-  .mode-switch button[role="tab"][aria-selected="false"]:hover { color: var(--ink); background: var(--hover-bg); }
-  .mode-switch button[role="tab"][aria-selected="true"] {
-    background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12);
-  }
-  .mode-switch button[role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* Guidelines tab: criteria checklist and the resulting TTA level. */
-  fieldset.criteria { margin: 0; padding: 0; border: 0; min-width: 0; }
-  fieldset.criteria legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
-  /* Small level tag next to each card title, in the level's colour. */
-  .lvl-tag { padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
-  /* Each Level 1 / Level 2 card gets a coloured left edge in the
-     colour of that level's TTA button. The group adds no border or padding, so cards keep full width. */
-  .level-group .card { border-left-width: 5px; }
-  .level-group.lvl1 .card { border-left-color: #AD3533; }
-  .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
-  /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
-  .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
-  .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: #AD3533; }
-  .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
-  .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
-  /* Explanation under the Observandum title, and example lines under a criterion. */
-  fieldset.criteria .crit-note { margin: -2px 0 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); }
-  fieldset.criteria .crit-hint { display: block; margin-top: 2px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
-  /* Child mode swaps adult criteria that have a children's version for that version. */
-  #guidePanel:not(.child-mode) li.child, #guidePanel.child-mode li.adult { display: none; }
-  /* Adult / Child selector: a smaller version of the triage-method switch. */
-  .age-switch {
-    display: grid; width: fit-content; margin: 0 auto 20px;   /* centred */
-    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
-    background: #ECECE6; border-radius: 12px;
-  }
-  .age-switch button {
-    padding: 7px 16px; border: 0; border-radius: 9px; background: none;
-    color: var(--muted); font-size: .95rem; font-weight: 600;
-  }
-  .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: var(--hover-bg); }
-  .age-switch button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-  .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
-  fieldset.criteria label {
-    display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; margin: 0 -10px;
-    border-radius: 8px; cursor: pointer; line-height: 1.4;
-  }
-  fieldset.criteria label:hover { background: var(--hover-bg); }
-  fieldset.criteria input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer; }
-  fieldset.criteria.lvl1 input { accent-color: #AD3533; }
-  fieldset.criteria.lvl2 input { accent-color: #B8A200; }
-  /* Ticked criteria get a light tint of their level's colour. */
-  fieldset.criteria.lvl1 label:has(input:checked) { background: #F7DCDA; }
-  fieldset.criteria.lvl2 label:has(input:checked) { background: #FFF3A8; }
-  fieldset.criteria.lvlobs input { accent-color: var(--accent); }
-  fieldset.criteria.lvlobs label:has(input:checked) { background: var(--accent-tint); }
-  .guide-verdict {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 13px 15px; border-radius: 11px; border: 2px solid;
-  }
-  .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; white-space: pre-line; font-variant-numeric: tabular-nums; }   /* a line per level, its counts' digits of one width */
-  /* Same colours as the TTA buttons. */
-  .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
-  .guide-verdict.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }   /* dark text: olive looked green */
-  .guide-verdict.none { background: #E8F3E9; border-color: #2E7D32; color: #2E7D32; }
-  /* Checklist not finished: a white box with a grey border, like the Level 1 / Level 2 boxes with nothing ticked
-     (a grey fill disappeared against the page background when floating beside the cards). */
-  .guide-verdict.incomplete { background: var(--card); border-color: var(--line); color: var(--ink); }
-  .guide-verdict.incomplete .gv-sub { color: var(--muted); opacity: 1; }
-  .guide-verdict button.info-btn { flex: none; color: inherit; }   /* red / olive / green, like the box */
-  .guide-verdict button.info-btn:hover { color: inherit; background: var(--hover-bg); }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 20px; margin-bottom: 20px;
@@ -479,60 +397,6 @@ try {
   .back:hover { text-decoration: underline; }
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
-  /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
-     of the screen and settles in its normal place at the end of the list. */
-  .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
-  .guide-side { display: contents; }   /* no box of its own here, so the result can stick within the whole panel */
-  /* No TTA on the Cautions page: an ordinary card in the page, not floating. */
-  .guide-result.inline { position: static; box-shadow: none; }
-  .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
-  /* Final page: reference card under Back / step counter. */
-  .ref-title { margin: 0 0 6px; font-size: 1.05rem; }
-  .ref-text { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
-  /* Wide screens: the result box floats in the free space to the right of the cards, 20px from them (the
-     same gap as between the cards); the script moves it there and back. It starts level with the card of the
-     page shown and follows the scroll down a long card, with notes for the groups already answered above it. Narrower screens: no
-     room beside the cards, so it hovers at the bottom of the screen. */
-  /* Pages: Back, "Step 2 of 4", Next under the card. Back / Next stay in place (visibility) when not usable. */
-  .guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 20px; }
-  .guide-nav button { font-size: .95rem; padding: 8px 18px; }
-  .guide-nav .step-count { font-size: .9rem; color: var(--muted); }
-  /* A new page slides in from the right (forward) or the left (back). */
-  @keyframes slideFromRight { from { opacity: 0; transform: translateX(40px); } }
-  @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-40px); } }
-  .slide-next { animation: slideFromRight .28s ease-out; }
-  .slide-back { animation: slideFromLeft .28s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .slide-next, .slide-back { animation: none; } }
-  /* "No criteria fulfilled" card under the page's cards: smaller, same gap above it as between cards. */
-  .none-card { padding: 10px 20px; }
-  .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
-  .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
-  .none-card:has(input:checked) label { color: var(--ink); }
-  /* No coloured left edge on these: a plain card. */
-  .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
-  .level-stack { display: none; }
-  .note-layer { display: none; }
-  .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
-  @media (min-width: 1352px) {
-    .guide-result { position: static; box-shadow: none; }
-    #guideCards { position: relative; }
-    .level-stack {
-      display: block; position: absolute; top: 0; bottom: 20px; left: calc(100% + 20px);   /* bottom: last card's margin */
-      width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px);
-    }
-    /* Starts level with the top of the page's card and follows the scroll down a long card. */
-    .level-stack-inner { position: sticky; top: 100px; display: grid; gap: 12px; }
-    /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
-    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px); }
-    .none-note {
-      position: absolute; left: 0; right: 0;
-      padding: 9px 14px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--line); color: var(--muted);
-      font-size: .9rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.06);
-    }
-    /* In the stack the result is just its coloured box, without the surrounding card. */
-    .level-stack .guide-result { margin: 0; padding: 0; border: 0; background: none; }
-  }
 </style>
 </head>
 <body>
@@ -631,7 +495,7 @@ try {
     </div>
   </section>
 
-  <p class="disclaimer" id="disclaimer" data-i18n="disclaimer">Research prototype. Not for clinical decision-making.</p>
+  <p class="disclaimer" id="disclaimer" data-i18n="disclaimerDemo">Demonstration: the models and their numbers are simulated. Not for clinical decision-making.</p>
 
   <!-- The user's own decision, in its own card, separate from the model's prediction.
        Shown once a prediction has been made. -->
@@ -830,7 +694,7 @@ const $ = id => document.getElementById(id);
 /* ---------- Language (English / Swedish) ----------
    Every interface text is in STR below, once per language. Static text in the HTML is marked with
    data-i18n="key" (the element's text) or data-i18n-attr="attribute:key; …" (placeholder, aria-label,
-   title). Entries that contain numbers or names are functions. Texts in CONFIG and GUIDELINES can be
+   title). Entries that contain numbers or names are functions. Texts in CONFIG can be
    { en: "…", sv: "…" }. The choice is stored in localStorage ("site-lang") and shared with the start
    page; the first visit follows the browser's language. */
 const LANG_KEY = "site-lang";
@@ -839,12 +703,6 @@ let lang = (() => {
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
   return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
 })();
-// Two counts as text of one width: the shorter padded at its left with figure spaces (U+2007, a digit's width, not
-// collapsed by white-space: pre-line), so what follows them lines up (the result box's Level 1 and Level 2 lines)
-function evenCounts(...counts) {
-  const width = Math.max(...counts.map(n => String(n).length));
-  return counts.map(n => "\u2007".repeat(width - String(n).length) + n);
-}
 const STR = {
   en: {
     sections: "Sections", navProjects: "Projects", navTools: "Tools", navPublications: "Publications", navGrants: "Grants", navPeople: "People",
@@ -865,6 +723,7 @@ const STR = {
     confBorder: "Borderline: close to the decision threshold",
     confModerate: "Moderate confidence", confHigh: "High confidence",
     disclaimer: "Research prototype. Not for clinical decision-making.",
+    disclaimerDemo: "Demonstration: the models and their numbers are simulated. Not for clinical decision-making.",
     report: "Report", ttaHeading: "Trauma team activation",
     tta1: "TTA level 1", tta2: "TTA level 2", ttaNone: "No TTA",
     patientId: "Patient ID", reserveId: "Reserve ID", idPlaceholder: "YYYYMMDD-XXXX",
@@ -878,7 +737,6 @@ const STR = {
     discard: "Discard", discardCase: id => `Discard case ${id}`, withoutId: "without patient ID",
     confirmReplace: "Replace the text you have typed with this unfinished case?",
     confirmDiscard: "Discard this case? Its decision will not be submitted.",
- adult: "Adult", child: "Child",
     group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
   },
@@ -901,6 +759,7 @@ const STR = {
     confBorder: "Gränsfall: nära beslutströskeln",
     confModerate: "Måttlig säkerhet", confHigh: "Hög säkerhet",
     disclaimer: "Forskningsprototyp. Inte avsedd för kliniska beslut.",
+    disclaimerDemo: "Demonstration: modellerna och deras siffror är simulerade. Inte avsedd för kliniska beslut.",
     report: "Rapportera", ttaHeading: "Traumalarm",
     tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm",
     patientId: "Patient-ID", reserveId: "Reservnummer", idPlaceholder: "ÅÅÅÅMMDD-XXXX",
@@ -914,7 +773,6 @@ const STR = {
     discard: "Ta bort", discardCase: id => `Ta bort fall ${id}`, withoutId: "utan patient-ID",
     confirmReplace: "Ersätta texten du har skrivit med det här ofärdiga fallet?",
     confirmDiscard: "Ta bort det här fallet? Beslutet kommer inte att skickas.",
- adult: "Vuxen", child: "Barn",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
   },
@@ -927,7 +785,7 @@ function t(key, ...args) {
 const num = x => x.toLocaleString(lang === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 3 });
 const pct = p => (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB",
   { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
-// A text from CONFIG / GUIDELINES: { en, sv } in the current language, or a plain string as it is.
+// A text from CONFIG: { en, sv } in the current language, or a plain string as it is.
 const L = v => (v && typeof v === "object") ? (v[lang] ?? v.en) : v;
 function applyStaticText() {
   document.documentElement.lang = lang;
@@ -940,6 +798,8 @@ function applyStaticText() {
     }));
   document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
 }
+// (what the page is: a demonstration as long as its numbers are made up)
+$("disclaimer").dataset.i18n = CONFIG.demo ? "disclaimerDemo" : "disclaimer";
 applyStaticText();
 const input = $("input"), submit = $("submit");
 
@@ -1004,7 +864,7 @@ function infoTemplate(m) {
 }
 const infoDialog = $("infoDialog");
 let infoOpener = null;   // element to give focus back to when the window closes
-/* Opens the details window with a title and content (used for model details and guideline results). */
+/* Opens the details window with a title and content (used for model details). */
 function openInfoWindow(title, content, opener) {
   $("infoTitle").textContent = title;
   $("infoBody").replaceChildren(content);
@@ -1182,14 +1042,15 @@ function show(out, model) {
 }
 
 /* The TTA card replaces the disclaimer: the disclaimer shows until a prediction is made,
-   then the TTA card takes over; a new case or a new model brings the disclaimer back. */
+   then the TTA card takes over; a new case or a new model brings the disclaimer back. In demo mode
+   the disclaimer stays, saying that the numbers are simulated. */
 // (the TTA card, Report, only while the group's server answers, server.js: a report holds a patient ID, so it is
 // made on the hospital network alone; without it the disclaimer stays, and there are no unfinished cases; the user's
 // request, 2026-12-21)
 function showTTA(visible) {
   ttaWanted = visible;
   $("tta").hidden = !(visible && reportAvailable);
-  $("disclaimer").hidden = visible && reportAvailable;
+  $("disclaimer").hidden = visible && reportAvailable && !CONFIG.demo;
   $("nextCase").hidden = !visible;
 }
 
@@ -1497,9 +1358,10 @@ function setLang(l) {
 }
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
-// Report, and with it the unfinished cases, once the group's server answers (see showTTA)
+// Report, and with it the unfinished cases, once the group's server answers (see showTTA); never while the page only
+// pretends (demo), but in the app's preview: nobody is to enter a patient ID where it goes nowhere
 groupServerReachable().then(reachable => {
-  if (!reachable) return;
+  if (!reachable || (CONFIG.demo && !GROUP_SERVER.simulated)) return;
   reportAvailable = true;
   showTTA(ttaWanted);
   renderPending();

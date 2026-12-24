@@ -558,7 +558,7 @@ const STR = {
     toolsSoon: "Tools will be listed here.",
     projectsSoon: "Research projects will be listed here.",
     language: "Language", tools: "Tools",
-    h1: "Data-Driven Trauma Science",   // (the group's name, decided by the user, 2026-12-23, written so everywhere; in Swedish Datadriven traumaforskning; "Data-driven trauma tools", then "… – Team Oscar Lapidus", then "… (DDTS)", before)
+    h1: "Data-Driven Trauma Science",   // (the group's name, decided by the user, 2026-12-23, written so everywhere; in Swedish Datadriven traumaforskning)
     intro: "Our research group at Karolinska Institutet develops and validates prediction models for trauma care.",
     triageName: "AI-based Triage",
     triageDesc: "TTA level from an AI model that reads a description of the case",
@@ -1008,8 +1008,8 @@ document.querySelectorAll("[data-holder]").forEach(h => {
 // People: a card with a KI profile (data-ki) shows that profile's photo, taken from KI each time, so a new photo there
 // is shown here at once (the user's request, 2026-12-23). KI sends one without a photo on to a grey placeholder
 // (ki.se/default-profile-image) and answers 404 for one it doesn't know: then, as when it can't be reached, their
-// initials stay. Asked with fetch (KI allows it from any site), which says where it was sent on; told apart by size
-// until Rebecka Rubenson Wahlin's photo, 180 × 180 as the placeholder, was taken for it (2026-12-23)
+// initials stay. Asked with fetch (KI allows it from any site), which says where it was sent on; never told apart
+// by size, as a real photo can be as small as the placeholder
 const kiFetched = new Set();
 document.querySelectorAll("[data-ki]").forEach(card => {
   const who = card.dataset.person || card.dataset.holder;
@@ -1053,10 +1053,14 @@ async function loadNews() {
   let kept = null;
   try { kept = localStorage.getItem(NEWS_KEY + lang); } catch { /* blocked */ }
   if (kept) try { drawNews(JSON.parse(kept)); } catch { /* spoilt: asked below */ }
+  let keptStories = [];
+  try { keptStories = JSON.parse(kept) || []; } catch { /* spoilt: none */ }
   const members = [...document.querySelectorAll("[data-person][data-ki-uid]")];
   const lists = await Promise.all(members.map(m =>
     fetch(`${host}/rest/ki-profile-news?uid=${encodeURIComponent(m.dataset.kiUid)}`, { referrerPolicy: "no-referrer" })
-      .then(r => r.ok ? r.json() : []).catch(() => [])
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      // (KI not answering for one: the stories shown of them last stay, rather than News emptying until next time)
+      .catch(() => keptStories.filter(st => (st.people || []).includes(m.dataset.person)))
       .then(items => (Array.isArray(items) ? items : []).map(it => ({ ...it, who: m.dataset.person })))));
   if (asked !== newsAsked) return;   // (the language changed meanwhile)
   const stories = new Map();
@@ -1075,15 +1079,19 @@ async function loadNews() {
 // A story's picture: its page's og:image (KI's pages allow being read from any site), as KI's own small version of
 // it (Drupal's image style related_article, ~20 kB, the full picture often 1.5 MB); asked once per story
 // Each story's picture address kept in the browser (localStorage), so a later visit shows it at once without asking
-// KI's page again (the user's report, 2026-12-23: the pictures came slowly)
+// KI's page again (the user's report, 2026-12-23: the pictures came slowly); one that couldn't be had isn't kept, so it
+// is asked for again
 const PIC_KEY = "ki-news-pictures";
 let storedPictures = {};
 try { storedPictures = JSON.parse(localStorage.getItem(PIC_KEY)) || {}; } catch { /* blocked or spoilt */ }
 const storyPictures = new Map();
+function keepPictures() {
+  try { localStorage.setItem(PIC_KEY, JSON.stringify(storedPictures)); } catch { /* full or blocked */ }
+}
 function storyPicture(url) {
-  if (url in storedPictures) return Promise.resolve(storedPictures[url]);
+  if (storedPictures[url]) return Promise.resolve(storedPictures[url]);
   if (!storyPictures.has(url)) storyPictures.set(url, fetch(url, { referrerPolicy: "no-referrer" })
-    .then(r => r.ok ? r.text() : "")
+    .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(page => {
       const og = new DOMParser().parseFromString(page, "text/html").querySelector('meta[property="og:image"]');
       const src = og && new URL(og.content, url);
@@ -1092,11 +1100,10 @@ function storyPicture(url) {
       return m ? `${src.origin}/sites/nyheter/files/styles/related_article/public/${m[1]}.webp` : src.href;
     })
     .then(src => {
-      storedPictures[url] = src;
-      try { localStorage.setItem(PIC_KEY, JSON.stringify(storedPictures)); } catch { /* full or blocked */ }
+      if (src) { storedPictures[url] = src; keepPictures(); }
       return src;
     })
-    .catch(() => null));
+    .catch(() => { storyPictures.delete(url); return null; }));
   return storyPictures.get(url);
 }
 function drawNews(stories) {
@@ -1122,6 +1129,7 @@ function drawNews(stories) {
       pic.alt = "";
       pic.referrerPolicy = "no-referrer";
       pic.addEventListener("load", () => room.replaceWith(pic));
+      pic.addEventListener("error", () => { delete storedPictures[st.url]; storyPictures.delete(st.url); keepPictures(); });
       pic.src = src;
     });
     return row;
