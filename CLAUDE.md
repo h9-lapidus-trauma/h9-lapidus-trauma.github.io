@@ -189,7 +189,7 @@ offer it.
   cautions' text, before the page's own: `t`). Above the reference, page and PDF, both languages, one note alone: what a child is
   (`notesTitle`, `childNote`; translation notes, on the systolic and the seatbelt, removed: the user's decision, 2026-12-25).
   2017 and 2026 are 2024's but for: 2017 has no unprotected patient (20); 2026's burns have high voltage >1 kV, and its 20 has
-  35 km/h as a guide value and e-scooters (in English 18 says "or equivalent, unprotected and high-energy trauma" for the poster's "se tillägg/förtydliganden", 2026 alone: the user's request, 2026-12-25).
+  35 km/h as a guide value and e-scooters (18 says "or equivalent*" and 20 begins "*Unprotected" ("motsvarande*", "*Oskyddad"), for the poster's "se tillägg/förtydliganden", 2026 alone: the user's request, 2026-12-25).
   **Criterion 18 (motorcycle; 22 until the numbers were merged) is for adults and children** in every version and language (the user's decision, 2026-12-25;
   adults' alone before).
   **Versions** (the user's request, 2026-12-22: a version history like the variable definitions' builds, but published
