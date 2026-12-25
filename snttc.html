@@ -1742,14 +1742,16 @@ function drawVersions() {
   const typed = versionField.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   // Left: the versions each word typed is about, by year, build or an interpretation of theirs. Right: the interpretations of
   // the version shown, or while typing of the first left, but for those a word about them leaves out
-  const starts = (name, word) => String(name).startsWith(word);
-  const about = (v, word) => starts(v.year, word) || starts(v.build, word);
+  // (anywhere in a year or an interpretation's number, "26" finding 2026: the user's request, 2026-12-25; a build from its
+  // start, as the box doesn't show it)
+  const has = (name, word) => String(name).includes(word);
+  const about = (v, word) => has(v.year, word) || v.build.startsWith(word);
   const [versions, readings] = versionColumns;
   versions.rows = GUIDELINE_VERSIONS.filter(v =>
-    typed.every(word => about(v, word) || interpretationsOf(v).some(x => starts(x.interpretation, word))));
+    typed.every(word => about(v, word) || interpretationsOf(v).some(x => has(x.interpretation, word))));
   const looked = typed.length ? versions.rows[0] : GUIDELINES;
   readings.rows = !looked ? [] : interpretationsOf(looked).filter(x =>
-    typed.every(word => about(looked, word) || starts(x.interpretation, word)));
+    typed.every(word => about(looked, word) || has(x.interpretation, word)));
   $("versionFound").textContent = looked ? "" : t("noVersion", typed.join(" "));
   $("versionColumns").hidden = !looked;   // (nothing found: the message alone, the user's request, 2026-12-25)
   $("interpretationNone").hidden = !looked || readings.rows.length > 0;
