@@ -721,6 +721,7 @@ const STR = {
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
+    yearVersion: year => `${year} version`,
     critNumber: n => `Criterion ${n}`, critTag: level => level === "obs" ? "Caution" : `Level ${level} TTA`,
     infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
     explainL1: "At least one Level 1 criterion is fulfilled, so the guidelines give TTA level 1.",
@@ -782,6 +783,7 @@ const STR = {
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
+    yearVersion: year => `${year} års version`,
     critNumber: n => `Kriterium ${n}`, critTag: level => level === "obs" ? "Observandum" : `Traumalarm nivå ${level}`,
     infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
     explainL1: "Minst ett kriterium för nivå 1 är uppfyllt, så riktlinjerna ger traumalarm nivå 1.",
@@ -1891,7 +1893,7 @@ function downloadGuidelinesPdf(version) {
   };
   const muted = "#5E5E5E", inner = margin + 12, indent = inner + 28;   // (inner: inside the frame, as the level's heading)
   text(t("gTitle"), { size: 18, bold: true, lead: 22 });
-  text(String(version.year), { size: 11, colour: muted, before: 2 });   // (without "Version N": the user's request, 2026-12-25)
+  text(t("yearVersion", version.year), { size: 11, colour: muted, before: 2 });   // ("2024 version", after the year alone: the user's requests, 2026-12-25)
   // Each level in its colour, its groups, its criteria numbered 1, 2, … through both levels, the number in bold
   // (the user's request, 2026-12-23, after bullets; the cautions, not criteria, have dashes)
   let n = 0;

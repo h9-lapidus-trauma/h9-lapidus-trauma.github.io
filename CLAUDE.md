@@ -179,7 +179,7 @@ offer it.
   the reference; last, on a page of their own, the `about` texts, each under its criterion (`aboutTitle`, `aboutNote`), after
   the general comments (`generalComments`, in the PDF alone; the
   user's request, 2026-12-25, after the group's supplement), only those written; each page's foot the version's
-  address and page n / m (no date: the user's request, 2026-12-25); A4, named "TITLE (YEAR).pdf". Written by the page itself
+  address and page n / m (no date: the user's request, 2026-12-25); A4, "2024 version" ("2024 års version") under its title (the user's request, 2026-12-25), named "TITLE (YEAR).pdf". Written by the page itself
   (`downloadGuidelinesPdf`, `pdfFile`), no library: in DM Sans, embedded (the user's request, 2026-12-25),
   from `fonts/DMSans-pdf-Regular.ttf` and `-Bold.ttf`, fetched at the first download (`loadPdfFonts`; PDF's built-in
   Helvetica and Symbol if that fails), kerned by `pdfShow`; ≤ and ≥ at free codes, any other character outside WinAnsi
