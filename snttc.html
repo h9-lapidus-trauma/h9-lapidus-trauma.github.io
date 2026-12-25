@@ -84,14 +84,12 @@ try {
   /* The version picker: the model picker's rules below (.picker, .model-btn, .menu, kept from classifier.html, its
      counterpart; golgi CLAUDE.md, "A new control copies its counterpart first"); its padding's height kept out of
      the column, so the rows keep their spacing; its grey wash's right edge the column's, as at the row's end before */
-  .intro .picker { margin: 12px 0 -8px; align-self: flex-end; }   /* about a blank line below the intro (the user's request, 2026-12-23) */
-  /* The box of versions: registry.dev.html's build box, its values as they are (the user's request, 2026-12-22: "like
-     this", the builds' picker, without ⌘-click to compare): under the button, its right edge the button's, as wide
-     as its rows (kept while typing narrows them); a field on its top line, unframed; the versions below a line, newest
-     first, each its name and date, the shown one tinted with its name in the accent; what is wrong with what is typed
-     said below */
+  .intro .pickers { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin: 12px 0 -8px; align-self: flex-end; }   /* about a blank line below the intro (the user's request, 2026-12-23) */
+  /* The box of versions and interpretations: registry.dev.html's build box, its values as they are (the user's request,
+     2026-12-22): under the button, its right edge the button's; its field, then a column each (the user's request, 2026-12-25), a line between, newest first, the shown one tinted with
+     its name in the accent */
   .versions {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; min-width: 9rem; padding: 6px;
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; padding: 6px;
     background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
   }
   .version-find { display: flex; align-items: center; gap: 6px; width: 100%; height: 2.6rem; padding: 0 4px; cursor: text; }
@@ -101,9 +99,16 @@ try {
     color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem;
   }
   .versions input::placeholder { font-family: "DM Sans", system-ui, sans-serif; font-size: 1rem; }
-  .versions .suggest {
-    max-height: 16rem; overflow-y: auto; margin: 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--line);
-  }
+  .versions .columns { display: flex; padding-top: 6px; border-top: 1px solid var(--line); }
+  .versions .columns[hidden] { display: none; }
+  .versions .columns > div + div { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line); }
+  .versions .column { margin: 0; padding: 6px 12px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .versions .suggest { max-height: 16rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; min-width: 5.5rem; }
+  .versions .none { margin: 0; padding: 9px 12px; font-size: .85rem; color: var(--muted); }   /* (as a row) */
+  /* (centred in their columns, headings too: the user's request, 2026-12-25) */
+  .versions .column, .versions .none { text-align: center; }
+  .versions .columns .suggest li { justify-content: center; }
+  .versions .suggest:focus { outline: none; }   /* (the row the arrows are on is tinted) */
   .versions .suggest li {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer;
     white-space: nowrap; font-size: .85rem; color: var(--muted);
@@ -175,19 +180,6 @@ try {
   /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
      as wide as the page column (46rem), its text lines up with the page title and intro. */
   .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 13px 19px 22px; line-height: 1.55; }   /* (13px and the line's own room above its letters: as much as at the left) */
-  /* The interpretation a criterion's text is from, between the title and the text, its button's end at the close button's */
-  .model-info .interpretation {
-    display: flex; align-items: center; justify-content: space-between; flex: none; padding: 8px 14px 0 19px;
-    color: var(--muted); font-size: .9rem;
-  }
-  .model-info .interpretation .menu { width: max-content; }
-  .model-info .interpretation .menu:focus { outline: none; }   /* (the row the arrows are on is tinted) */
-  .model-info .interpretation #interpretationName, .model-info .interpretation .name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem;
-  }
-  .model-info .interpretation .day { font-size: .85rem; }
-  .model-info .interpretation .menu li.current { background: #E4ECF4; }
-  .model-info .interpretation .menu li.current .name { color: var(--accent); font-weight: 600; }
   .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
   .model-info .dlg-body > :first-child { margin-top: 0; }
   .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
@@ -369,6 +361,7 @@ try {
     display: grid; place-items: center; background: none; color: var(--muted);
     font: italic 600 .72rem/1 Georgia, serif;
   }
+  button.info-btn[hidden] { display: none; }
   button.info-btn:hover { color: var(--accent); background: var(--hover-bg); }
   button.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .meter-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
@@ -452,17 +445,13 @@ try {
   @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
   .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
   .back:hover { text-decoration: underline; }
-  /* Its row, Download at the right end: a download arrow, plain as the version picker's button (the user's requests,
-     2026-12-25); its padding's height kept out of the row, so the title stays where the other tools' pages have it */
-  .top-row { display: flex; justify-content: space-between; align-items: center; margin: 0 0 16px; }
-  .top-row .back { margin: 0; }
-  .top-row .picker { margin: -8px 0; }
-  .top-row #guidePdf { padding: 8px; }
-  .top-row #guidePdf[hidden] { display: none; }
-  .top-row #guidePdf svg { width: 18px; height: 18px; }
-  .top-row .menu { width: max-content; }   /* (Full version, Criteria only: as wide as they are) */
-  .top-row .menu:focus { outline: none; }   /* (the row the arrows are on is tinted) */
-  .top-row .menu li { display: block; }
+  /* Download: a download arrow, plain as the pickers beside it (the user's requests, 2026-12-25) */
+  #guidePdf { padding: 8px; }
+  #guidePdf[hidden] { display: none; }
+  #guidePdf svg { width: 18px; height: 18px; }
+  .pickers .menu { width: max-content; }   /* (Criteria only, Full version: as wide as they are) */
+  .pickers .menu:focus { outline: none; }   /* (the row the arrows are on is tinted) */
+  .pickers .menu li:not([hidden]) { display: block; }
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
   /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
@@ -572,52 +561,61 @@ try {
 <div class="layout">
 <main>
   <header>
-    <!-- The way back, and at its row's right end the criteria of the version shown as a PDF to download (the user's
-         request, 2026-12-25; at the page's end until then) -->
-    <div class="top-row">
-      <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
-      <!-- (with or without the notes on the criteria, chosen in a menu, classifier.html's model menu: the user's request,
-           2026-12-25) -->
-      <div class="picker">
-        <button type="button" class="model-btn" id="guidePdf" title="Download" aria-label="Download"
-                aria-haspopup="menu" aria-expanded="false" aria-controls="pdfMenu"
-                data-i18n-attr="title:downloadPdf; aria-label:downloadPdf">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
-               aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>
-        </button>
-        <ul class="menu" id="pdfMenu" role="menu" aria-label="Download" tabindex="-1" hidden
-            data-i18n-attr="aria-label:downloadPdf">
-          <li id="pdfWithout" role="menuitem"><span class="name" data-i18n="withoutNotes">Criteria only</span></li>
-          <li id="pdfWith" role="menuitem"><span class="name" data-i18n="withNotes">Full version</span></li>
-        </ul>
-      </div>
-    </div>
+    <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
     <h1><span data-i18n="gTitle">Swedish National Trauma Triage Criteria</span></h1>
     <!-- The intro, and at its row's right end the version of the guidelines shown, which opens their versions (the
          user's requests, 2026-12-22: a version history like the variable definitions' builds, whose versions the
          group publishes itself; on a row of its own under the intro, at its right end, the user's choice the same day) -->
     <div class="intro" id="intro">
-      <span data-i18n="gIntro">Trauma team activation according to the Swedish National Trauma Triage Criteria (SNTTC), published by Säker Traumavård and Löf. Translated into English by our research group. Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.</span>
-      <!-- The button and menu copy classifier.html's model picker (.picker, .model-btn, .menu), as its counterpart -->
-      <div class="picker">
-        <button type="button" class="model-btn" id="versionBtn"
-                aria-haspopup="true" aria-expanded="false" aria-controls="versionMenu" aria-label="Choose version"
-                data-i18n-attr="aria-label:chooseVersion">
-          <span id="versionName"></span>
-          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
-               aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-        </button>
-        <!-- The box under it, as registry.dev.html's build box (#builds): a field to type a version in, the versions
-             below it, what is wrong with what is typed -->
-        <div class="versions" id="versionMenu" hidden>
-          <div class="version-find">
-            <input type="search" id="findVersion" autocomplete="off" spellcheck="false" placeholder="Search"
-                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="versionList"
-                   aria-label="The version of the guidelines to show"
-                   data-i18n-attr="placeholder:versionPrompt; aria-label:versionLabel">
+      <span data-i18n="gIntro">Trauma team activation according to the Swedish National Trauma Triage Criteria (SNTTC), published by Säker Traumavård and Löf. Translated into English by our research group.</span>
+      <!-- (for every version, with an interpretation or not: the user's decision, 2026-12-25) -->
+      <span data-i18n="aboutNote">Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.</span>
+      <!-- Which criteria and which reading of them, and both as a PDF (the user's requests, 2026-12-25; the
+           interpretation in the ⓘs' window, and Download at the right of ← Tools, before) -->
+      <div class="pickers">
+        <!-- One button for both, its box in two columns, each choosing its own (the user's request, 2026-12-25, after a picker
+             each); the button copies classifier.html's model picker (.picker, .model-btn), its counterpart -->
+        <div class="picker" id="versionPicker">
+          <button type="button" class="model-btn" id="versionBtn" aria-haspopup="true" aria-expanded="false"
+                  aria-controls="versionMenu">
+            <span id="versionName"></span>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                 aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="versions" id="versionMenu" hidden>
+            <div class="version-find">
+              <input type="search" id="findVersion" autocomplete="off" spellcheck="false" placeholder="Search"
+                     aria-controls="versionList interpretationList" aria-label="Search for a year or an interpretation"
+                     data-i18n-attr="placeholder:versionPrompt; aria-label:versionLabel">
+            </div>
+            <div class="columns" id="versionColumns">
+              <div>
+                <p class="column" id="versionColumn" data-i18n="version">Version</p>
+                <ul class="suggest" id="versionList" role="listbox" aria-labelledby="versionColumn" tabindex="0"></ul>
+              </div>
+              <div>
+                <p class="column" id="interpretationColumn" data-i18n="interpretation">Interpretation</p>
+                <ul class="suggest" id="interpretationList" role="listbox" aria-labelledby="interpretationColumn" tabindex="0"></ul>
+                <p class="none" id="interpretationNone" data-i18n="noInterpretation" hidden>None yet</p>
+              </div>
+            </div>
+            <p class="missing" id="versionFound" aria-live="polite"></p>
           </div>
-          <ul class="suggest" id="versionList" role="listbox" aria-label="Versions" data-i18n-attr="aria-label:versions" hidden></ul>
-          <p class="missing" id="versionFound" aria-live="polite"></p>
+        </div>
+        <!-- (with or without the notes on the criteria, chosen in a menu, classifier.html's model menu: the user's request,
+             2026-12-25) -->
+        <div class="picker">
+          <button type="button" class="model-btn" id="guidePdf" title="Download" aria-label="Download"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="pdfMenu"
+                  data-i18n-attr="title:downloadPdf; aria-label:downloadPdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                 aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>
+          </button>
+          <ul class="menu" id="pdfMenu" role="menu" aria-label="Download" tabindex="-1" hidden
+              data-i18n-attr="aria-label:downloadPdf">
+            <li id="pdfWithout" role="menuitem"><span class="name" data-i18n="withoutNotes">Criteria only</span></li>
+            <li id="pdfWith" role="menuitem"><span class="name" data-i18n="withNotes">Full version</span></li>
+          </ul>
         </div>
       </div>
     </div>
@@ -649,7 +647,7 @@ try {
     <!-- Reference for the criteria, on the final page only (under Back / step counter). -->
     <section class="card guide-ref" id="guideRef" hidden>
       <div class="version-notes">
-        <h3 class="ref-title" data-i18n="notesTitle">Notes</h3>
+        <h3 class="ref-title" data-i18n="definitionsTitle">Definitions</h3>
         <p class="ref-text" data-i18n="childNote">Children are defined as individuals under 15 years.</p>
       </div>
       <h3 class="ref-title" data-i18n="refTitle">Reference</h3>
@@ -679,21 +677,6 @@ try {
   <div class="dlg-head">
     <h2 id="infoTitle"></h2>
     <button type="button" class="dlg-close" id="infoClose" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
-  </div>
-  <!-- A criterion's: the interpretation its text is from, which opens their list (the user's request, 2026-12-25); the
-       button and menu copy classifier.html's model picker, as the version's -->
-  <div class="interpretation" id="interpretation" hidden>
-    <span data-i18n="interpretation">Interpretation</span>
-    <div class="picker">
-      <button type="button" class="model-btn" id="interpretationBtn" aria-haspopup="menu" aria-expanded="false"
-              aria-controls="interpretationMenu">
-        <span id="interpretationName"></span>
-        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
-             aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-      </button>
-      <ul class="menu" id="interpretationMenu" role="menu" aria-label="Interpretation" tabindex="-1" hidden
-          data-i18n-attr="aria-label:interpretation"></ul>
-    </div>
   </div>
   <div class="dlg-body" id="infoBody"></div>
 </dialog>
@@ -733,12 +716,11 @@ const STR = {
     gTitle: "Swedish National Trauma Triage Criteria",
     // (where the criteria come from, whose the translation is, and whose the ⓘs' reading: the user's request, 2026-12-23;
     // the Swedish without the translation's sentence, its criteria being Löf's own wording)
-    gIntro: "Trauma team activation according to the Swedish National Trauma Triage Criteria (SNTTC), published by Säker Traumavård and Löf. Translated into English by our research group. Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.",
+    gIntro: "Trauma team activation according to the Swedish National Trauma Triage Criteria (SNTTC), published by Säker Traumavård and Löf. Translated into English by our research group.",
     emptyVersion: "This version's criteria haven't been added yet.",
     downloadPdf: "Download",   // (the criteria as a PDF; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22)
     withNotes: "Full version", withoutNotes: "Criteria only",   // ("With notes", "Without notes" until the user's request, 2026-12-25)
     aboutCriterion: "What counts as fulfilled", aboutCriterionAria: c => `What counts as fulfilling: ${c}`,
-    aboutMissing: "What counts as fulfilling this criterion hasn't been written yet.",
     clear: "Clear", models: "Models",
  close: "Close",
     disclaimer: "Research prototype. Not for clinical decision-making.",
@@ -749,10 +731,10 @@ const STR = {
     lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
     noneFulfilled: "No criteria fulfilled",
     noneObs: "No cautions fulfilled",
-    refTitle: "Reference", notesTitle: "Notes", aboutTitle: "Notes on the evaluation of specific TTA criteria", generalTitle: "General comments", specificTitle: "Specific comments",
+    refTitle: "Reference", definitionsTitle: "Definitions", aboutTitle: "Notes on the evaluation of specific TTA criteria", generalTitle: "General comments", specificTitle: "Specific comments",
     aboutNote: "Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.", childNote: "Children are defined as individuals under 15 years.",
-    chooseVersion: "Choose version", versionPrompt: "Search",   // ("Specify a version" until the user's request, 2026-12-22)
-    versionLabel: "The version of the guidelines to show", noVersion: v => `No version starts with ${v}`, versions: "Versions",
+    chooseVersion: "Choose version and interpretation", version: "Version", versionPrompt: "Search",
+    versionLabel: "Search for a year or an interpretation", noVersion: v => `Nothing matches ${v}`, noInterpretation: "None yet",
     stepBack: "← Back",
     stepNext: "Next →",
     stepOf: (n, m) => `${n} of ${m}`,
@@ -777,7 +759,7 @@ const STR = {
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
-    interpretation: "Interpretation", chooseInterpretation: "Choose interpretation", interpretationNo: n => `Interpretation ${n}`,
+    interpretation: "Interpretation", interpretationNo: n => `Interpretation ${n}`,
     yearVersion: year => `${year} version`,
     critNumber: n => `Criterion ${n}`, critTag: level => level === "obs" ? "Caution" : `Level ${level} TTA`,
     infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
@@ -800,12 +782,11 @@ const STR = {
     back: "← Verktyg",
     intro: "Stöd för traumalarm, med en AI-modell eller de nationella traumalarmskriterierna.",
     gTitle: "Nationella traumalarmskriterier",
-    gIntro: "Traumalarm enligt Nationella traumalarmskriterier, utgivna av Säker Traumavård och Löf. Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på Löfs riktlinjer och vår kliniska bedömning.",
+    gIntro: "Traumalarm enligt Nationella traumalarmskriterier, utgivna av Säker Traumavård och Löf.",
     emptyVersion: "Den här versionens kriterier har inte lagts in än.",
     downloadPdf: "Ladda ner",
     withNotes: "Fullständig version", withoutNotes: "Endast kriterier",
     aboutCriterion: "Vad som räknas som uppfyllt", aboutCriterionAria: c => `Vad som räknas som uppfyllt: ${c}`,
-    aboutMissing: "Vad som räknas som uppfyllt för det här kriteriet har inte skrivits än.",
     clear: "Rensa", models: "Modeller",
  close: "Stäng",
     disclaimer: "Forskningsprototyp. Inte avsedd för kliniska beslut.",
@@ -815,10 +796,10 @@ const STR = {
     lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
     noneFulfilled: "Inga kriterier uppfyllda",
     noneObs: "Inga observandum uppfyllda",
-    refTitle: "Referens", notesTitle: "Anmärkning", aboutTitle: "Kommentarer till bedömningen av enskilda traumalarmskriterier", generalTitle: "Allmänna kommentarer", specificTitle: "Specifika kommentarer",
+    refTitle: "Referens", definitionsTitle: "Definitioner", aboutTitle: "Kommentarer till bedömningen av enskilda traumalarmskriterier", generalTitle: "Allmänna kommentarer", specificTitle: "Specifika kommentarer",
     aboutNote: "Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på Löfs riktlinjer och vår kliniska bedömning.", childNote: "Barn definieras som individ under 15 år.",
-    chooseVersion: "Välj version", versionPrompt: "Sök",
-    versionLabel: "Versionen av riktlinjerna som ska visas", noVersion: v => `Ingen version börjar med ${v}`, versions: "Versioner",
+    chooseVersion: "Välj version och tolkning", version: "Version", versionPrompt: "Sök",
+    versionLabel: "Sök efter ett år eller en tolkning", noVersion: v => `Inget matchar ${v}`, noInterpretation: "Ingen än",
     stepBack: "← Tillbaka",
     stepNext: "Nästa →",
     stepOf: (n, m) => `${n} av ${m}`,
@@ -840,7 +821,7 @@ const STR = {
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
-    interpretation: "Tolkning", chooseInterpretation: "Välj tolkning", interpretationNo: n => `Tolkning ${n}`,
+    interpretation: "Tolkning", interpretationNo: n => `Tolkning ${n}`,
     yearVersion: year => `${year} års version`,
     critNumber: n => `Kriterium ${n}`, critTag: level => level === "obs" ? "Observandum" : `Traumalarm nivå ${level}`,
     infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
@@ -890,7 +871,6 @@ let infoOpener = null;   // element to give focus back to when the window closes
 function openInfoWindow(title, content, opener) {
   $("infoTitle").textContent = title;
   $("infoBody").replaceChildren(content);
-  $("interpretation").hidden = true;   // (a criterion's alone: showCriterionInfo)
   infoOpener = opener;
   infoDialog.showModal();
   $("infoBody").scrollTop = 0;
@@ -936,7 +916,7 @@ $("newCase").addEventListener("click", clearCase);
    child's criterion: under the number of the one above it in the PDF, none of its own, so the numbers are exactly those
    the group's reviewers use, ribosome's tta_criteria_mapping, checked by its tests; the user's decision, 2026-12-25), and about: { en, sv }, what counts as
    fulfilling it, shown by its ⓘ and last in the PDF (written here for the unprotected patient alone, Löf's words; the
-   group's own come from INTERPRETATIONS; 2–4 and the children's have none, which their ⓘ says).
+   group's own come from INTERPRETATIONS; 2–4, the children's and the cautions have none, so no ⓘ).
    clarified: true: a Level 2 criterion as any, but in the Additions/clarifications box, not the list (the user's request, 2026-12-25).
    Any Level 1 criterion → TTA level 1; otherwise any Level 2 criterion → TTA level 2; otherwise No TTA.
    Observandum items never trigger an alarm; they only prompt contact with the doctor on call. */
@@ -1233,14 +1213,15 @@ const GUIDELINE_VERSIONS = [{
    decision, 2026-12-25), after a version's own `about` where it has one (Löf's words, the unprotected patient's). 2–4 have
    none: the supplement says only which registry value was used, the study's method. From 50 and 35 km/h, the limits
    themselves counted, as in the supplement (the user's decision). Paragraphs are parted by "\n".
-   Each reading of the criteria is an interpretation with a number of its own, apart from the criteria's builds, as Löf's
+   (Called Notes, in the address too, for a while on 2026-12-25; taken back, the user's decision.) Each reading of the criteria is an interpretation with a number of its own, made as a build's ("ba6fede", its year
+   and count, tried and taken back, 2026-12-25: too like the guidelines' year), apart from the criteria's builds, as Löf's
    criteria are seldom changed but the group's reading may be from study to study (the user's request, 2026-12-25; for some
-   hours a build was both). Newest first, any of them with any build, chosen in a criterion's ⓘ. One a study assesses by is
+   hours a build was both). Newest first, each for one build alone (INTERPRETED, below), chosen beside its year. One a study assesses by is
    marked at the page's top (permanent-address) and never changed; a new one is written at the top as
      { interpretation: "0123abc",
        from: "ba6fede",
        date: "2027-02-01", notes: { 14: { en: "…", sv: "…" } } }
-   (each on lines of its own, as below): the one it is from but for what it says itself. */
+   (each on lines of its own, as below): the one it is from but for what it says itself; and its build in INTERPRETED. */
 const INTERPRETATIONS = [{
   interpretation: "ba6fede",
   date: "2026-12-25",
@@ -1319,13 +1300,16 @@ for (const one of [...INTERPRETATIONS].reverse()) {   // (oldest first: one may 
   if (base) Object.assign(one, { ...base, ...one, notes: { ...base.notes, ...one.notes } });
 }
 // The interpretation shown: the address's, ?interpretation=, else the newest
+// The build each interpretation is of, and of no other: ba6fede is of 2024's criteria alone (the user's decision, 2026-12-25;
+// any with any build for some hours). A version without one shows none of the group's notes
+const INTERPRETED = { ba6fede: "311ab5c" };
+const interpretationsOf = v => INTERPRETATIONS.filter(x => INTERPRETED[x.interpretation] === v.build);
 const interpretationAsked = address => INTERPRETATIONS.find(x => x.interpretation === address.get("interpretation"));
-let INTERPRETATION = interpretationAsked(new URLSearchParams(location.search)) || INTERPRETATIONS[0];
-const generalComments = () => [L(INTERPRETATION.general), ...L(INTERPRETATION.notes[15]).split("\n").slice(1)];
+const generalComments = reading => [L(reading.general), ...L(reading.notes[15]).split("\n").slice(1)];
 // What a criterion's ⓘ says, by its number (the PDF's; none for a caution): the version's own words (Löf's), then the
 // interpretation's; "" for none
-function criterionAbout(item, number) {
-  const note = item.sameNumber || !number ? null : INTERPRETATION.notes[number];
+function criterionAbout(item, number, reading = INTERPRETATION) {
+  const note = item.sameNumber || !number ? null : reading?.notes[number];
   return [item.about, note].filter(Boolean).map(L).join("\n");
 }
 // The version a page opens on: the newest with its criteria written in
@@ -1337,8 +1321,12 @@ function versionYear(v) {
 // The one an address asks for, ?build= (the user's request, 2026-12-25; ?version=2024 until then). Never renumbered nor
 // called anything else once an address is in a publication: permanent-address, at the page's top
 function versionAsked(address) { return GUIDELINE_VERSIONS.find(v => v.build === address.get("build")); }
-// The version shown: the address's, else the opening one
-let GUIDELINES = versionAsked(new URLSearchParams(location.search)) || OPENING_VERSION;
+// The version shown: the address's, else that of the interpretation it asks for, else the opening one
+const askedFirst = new URLSearchParams(location.search);
+let GUIDELINES = versionAsked(askedFirst) || GUIDELINE_VERSIONS.find(v => interpretationsOf(v).includes(interpretationAsked(askedFirst)))
+  || OPENING_VERSION;
+// The interpretation shown: the address's if it is of that version, else the version's newest; null while it has none
+let INTERPRETATION = interpretationsOf(GUIDELINES).find(x => x === interpretationAsked(askedFirst)) || interpretationsOf(GUIDELINES)[0] || null;
 // Level 1 and Level 2 cards are wrapped in a group that gives each card a coloured left edge (no heading:
 // the result box at the bottom is the only place that names the TTA level). Observandum cards go directly
 // in the panel.
@@ -1347,6 +1335,11 @@ let GUIDELINES = versionAsked(new URLSearchParams(location.search)) || OPENING_V
 let stepNo = 0;
 // One in the Additions/clarifications box, where the version has it in this language
 const inBox = (item, version = GUIDELINES) => !!(item.clarified && version.clarifications?.[lang]);
+// The checklist's ⓘs, [criterion, button]: hidden where there is nothing to say (drawInfos, when the interpretation changes)
+let criterionInfos = [];
+function drawInfos() {
+  criterionInfos.forEach(([item, button]) => { button.hidden = !criterionAbout(item, criterionPlace(item).number); });
+}
 // A criterion's line: its tick box, text and ⓘ
 function criterionLine(item, level) {
   const text = L(item);
@@ -1361,9 +1354,9 @@ function criterionLine(item, level) {
   const txt = document.createElement("span");
   txt.append(...criterionNodes(item));
   label.append(box, txt);
-  // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }), in the details window; a placeholder until the
-  // group writes it (the user's choices, 2026-12-22: every criterion its button now; its text unfolded in the
-  // card tried and taken back, 2026-12-23)
+  // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }) and the interpretation's note, in the details window;
+  // hidden where neither says anything (the user's decision, 2026-12-25, after a text saying so; its text unfolded in the card
+  // tried and taken back, 2026-12-23)
   const row = document.createElement("div");
   row.className = "crit-row";
   const about = document.createElement("button");
@@ -1371,6 +1364,7 @@ function criterionLine(item, level) {
   about.title = t("aboutCriterion"); about.setAttribute("aria-label", t("aboutCriterionAria", text));
   about.addEventListener("click", () => showCriterionInfo(item, about));
   row.append(label, about);
+  criterionInfos.push([item, about]);
   li.append(row);
   return li;
 }
@@ -1496,6 +1490,7 @@ function underlinedAt(item, text) {
 }
 // Builds all cards in the current language, keeping which boxes were ticked (same order every time).
 function buildGuidelines() {
+  criterionInfos = [];
   const ticked = [...$("guideCards").querySelectorAll("input")].map(b => b.checked);
   homeGuideResult();   // take the result box out of the stack before the stack is rebuilt
   $("guideCards").replaceChildren();
@@ -1537,6 +1532,7 @@ function buildGuidelines() {
   placeGuideResultBox();
   $("guideCards").querySelectorAll("input").forEach((b, i) => { b.checked = !!ticked[i]; });
   updateGuideResult();
+  drawInfos();
 }
 // Shows the note when you come back (Back / Next) to a page already answered "No criteria fulfilled", as a reminder
 // of that answer; not when the box is ticked (you see it ticked). Notes for other pages are left out: reaching a
@@ -1720,101 +1716,150 @@ function drawReference() {
 drawReference();
 buildGuidelines();
 
-/* ---------- Version ----------
-   As registry.dev.html's builds (the user's request, 2026-12-22, without ⌘-click to compare): the button says the
-   year of the version shown (the newest's too: "Latest" until the user's choice, 2026-12-22, the year saying which
-   criteria are ticked against, and staying true in a screenshot); a click opens a box under it with a field, focused, and every
-   version, newest first, each its year then its name, the shown one tinted; typing
-   narrows the list to the versions whose name or year starts with it; a click, or the arrows and Return, takes one; Escape or a click
-   elsewhere closes it. Choosing another starts over, as another age group does (the case so far kept among the
-   Unfinished cases, which remember their version), and puts it in the address (none for the one it opens on), so a
-   link or bookmark opens the same criteria. */
+/* ---------- Version and interpretation ----------
+   One button for both, saying the year of the version shown ("Latest" until the user's choice, 2026-12-22, so it stays true in a
+   screenshot; the interpretation's number is in the box, the address and the PDF alone); a click opens a box under it with a column for each, newest first, the shown one
+   tinted. The field above them, focused, searches both (the user's request, 2026-12-25): by year,
+   build or interpretation, each word typed narrowing them ("2024 ba6"); Return takes the first left in each column, tinted
+   meanwhile. The right column has the interpretations of that version alone, "None yet" where there are none. A click,
+   or the arrows and Return, takes one (left and right change column, up from the first is the field); Escape or a click elsewhere closes
+   it. Another version starts over, as another age group does (the case so far kept among the Unfinished cases, which
+   remember their version); another interpretation keeps what is ticked. Both go in the address (shownToAddress), so a
+   link or bookmark opens the same. */
 const versionBtn = $("versionBtn"), versionBox = $("versionMenu"), versionField = $("findVersion");
-const versionList = $("versionList"), versionSaid = $("versionFound");
-let versionsOpen = false, versionRows = [], versionMarked = -1;
+// The box's two columns: which criteria (each version its year alone; its build is in the address and the PDF's: the user's
+// request, 2026-12-25) and which interpretation of them (its number; the day it was made too until the user's request, the same day). Choosing in one leaves the
+// box open, so both can be chosen
+const versionColumns = [
+  { marked: null, list: $("versionList"), shown: () => GUIDELINES, choose: v => chooseVersion(v), word: v => versionYear(v) },
+  { marked: null, list: $("interpretationList"), shown: () => INTERPRETATION, choose: one => chooseInterpretation(one),
+    word: one => one.interpretation },
+];
 function drawVersions() {
-  $("versionName").textContent = versionYear(GUIDELINES);
-  versionBtn.setAttribute("aria-expanded", String(versionsOpen));
-  versionBox.hidden = !versionsOpen;
+  const said = INTERPRETATION ? t("interpretationNo", INTERPRETATION.interpretation) : "";
+  $("versionName").textContent = versionYear(GUIDELINES);   // (without the interpretation's number: the user's decision, 2026-12-25)
+  versionBtn.setAttribute("aria-label", `${t("chooseVersion")}: ${versionYear(GUIDELINES)}${said && ", " + said}`);
+  const typed = versionField.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // Left: the versions each word typed is about, by year, build or an interpretation of theirs. Right: the interpretations of
+  // the version shown, or while typing of the first left, but for those a word about them leaves out
+  const starts = (name, word) => String(name).startsWith(word);
+  const about = (v, word) => starts(v.year, word) || starts(v.build, word);
+  const [versions, readings] = versionColumns;
+  versions.rows = GUIDELINE_VERSIONS.filter(v =>
+    typed.every(word => about(v, word) || interpretationsOf(v).some(x => starts(x.interpretation, word))));
+  const looked = typed.length ? versions.rows[0] : GUIDELINES;
+  readings.rows = !looked ? [] : interpretationsOf(looked).filter(x =>
+    typed.every(word => about(looked, word) || starts(x.interpretation, word)));
+  $("versionFound").textContent = looked ? "" : t("noVersion", typed.join(" "));
+  $("versionColumns").hidden = !looked;   // (nothing found: the message alone, the user's request, 2026-12-25)
+  $("interpretationNone").hidden = !looked || readings.rows.length > 0;
+  versionColumns.forEach(column => {
+    column.list.replaceChildren(...column.rows.map((one, i) => {
+      const li = document.createElement("li");
+      li.id = `${column.list.id}-${i}`; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+      if (one === column.shown()) { li.classList.add("current"); li.setAttribute("aria-current", "true"); }
+      const name = document.createElement("span");
+      name.className = "build"; name.textContent = column.word(one);
+      li.append(name);
+      li.addEventListener("click", () => { column.choose(one); markVersion(column, i); });
+      return li;
+    }));
+  });
 }
-// The list under the field: the versions whose year or build starts with what is typed, newest first
-function suggestVersions() {
-  const typed = versionField.value.trim();
-  versionRows = GUIDELINE_VERSIONS.filter(v => 
-    [v.year, v.build].some(x => x.startsWith(typed.toLowerCase())));
-  versionMarked = -1;
-  versionList.replaceChildren(...versionRows.map((v, i) => {
-    const li = document.createElement("li");
-    li.id = "version-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
-    const name = document.createElement("span");
-    // (its year alone, as the button; its build is in the address and the PDF's: the user's request, 2026-12-25)
-    name.className = "build"; name.textContent = versionYear(v);
-    li.append(name);
-    if (v === GUIDELINES) { li.classList.add("current"); li.setAttribute("aria-current", "true"); }
-    // (pressed, not clicked: a click would come after the field lost its focus)
-    li.addEventListener("mousedown", e => { e.preventDefault(); chooseVersion(v); });
-    return li;
-  }));
-  versionList.hidden = !versionRows.length;
-  versionSaid.textContent = versionRows.length ? "" : t("noVersion", typed);
-  versionField.setAttribute("aria-expanded", String(!versionList.hidden));
-  versionField.removeAttribute("aria-activedescendant");
+// The row the arrows are on, in the column that has the keyboard (i: null for none)
+function markVersion(column, i) {
+  const rows = [...column.list.children];
+  if (!rows.length) i = null;
+  column.marked = i === null ? null : (i + rows.length) % rows.length;
+  rows.forEach((li, j) => li.setAttribute("aria-selected", String(j === column.marked)));
+  if (i === null) column.list.removeAttribute("aria-activedescendant");
+  else { column.list.setAttribute("aria-activedescendant", rows[column.marked].id); rows[column.marked].scrollIntoView({ block: "nearest" }); }
 }
-function openVersions(open) {
-  versionsOpen = open;
-  if (!open) { versionField.value = ""; versionSaid.textContent = ""; versionBox.style.width = ""; }
+function openVersions(open, refocus = false) {
+  versionBox.hidden = !open;
+  versionBtn.setAttribute("aria-expanded", String(open));
+  versionField.value = "";
+  versionBox.style.width = "";
   drawVersions();
   if (open) {
-    suggestVersions();
+    versionBox.style.width = versionBox.offsetWidth + "px";   // (kept as the rows narrow)
     versionField.focus();
-    // (kept as wide as the whole list while open, so typing never narrows the box)
-    versionBox.style.width = "";
-    versionBox.style.width = versionBox.offsetWidth + "px";
-  }
+  } else if (refocus) versionBtn.focus();
+}
+// What Return takes, tinted: the first row of each column the words narrow
+function searchVersions() {
+  drawVersions();
+  versionColumns.forEach(column => markVersion(column, versionField.value.trim() ? 0 : null));
+}
+versionField.addEventListener("input", searchVersions);
+versionField.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") versionColumns[0].list.focus();
+  else if (e.key === "Enter") {
+    const taken = versionColumns.map(column => column.marked === null ? null : column.rows[column.marked]);
+    if (!taken.some(Boolean)) return;
+    openVersions(false, true);
+    versionColumns.forEach((column, c) => { if (taken[c]) column.choose(taken[c]); });
+  } else if (e.key === "Escape") openVersions(false, true);
+  else return;
+  e.preventDefault();
+});
+versionColumns.forEach((column, c) => {
+  column.list.addEventListener("focus", () => markVersion(column, Math.max(0, column.rows.indexOf(column.shown()))));
+  column.list.addEventListener("blur", () => markVersion(column, null));
+  column.list.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") markVersion(column, column.marked + 1);
+    else if (e.key === "ArrowUp") { if (column.marked) markVersion(column, column.marked - 1); else versionField.focus(); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") versionColumns[1 - c].list.focus();
+    else if (e.key === "Enter" || e.key === " ") {
+      const i = column.marked;
+      if (i !== null) { column.choose(column.rows[i]); markVersion(column, i); }
+    }
+    else if (e.key === "Escape") openVersions(false, true);
+    else return;
+    e.preventDefault();
+  });
+});
+// What is shown, in the address: always both numbers, the newest's too, so a link copied from it opens the same for ever
+// (the user's request, 2026-12-25; none for the newest before). The page's bare address opens the newest
+function shownToAddress() {
+  const address = new URL(location.href);
+  address.searchParams.set("build", GUIDELINES.build);
+  if (INTERPRETATION) address.searchParams.set("interpretation", INTERPRETATION.interpretation);
+  else address.searchParams.delete("interpretation");
+  history.replaceState(history.state, "", address);
 }
 // Shows a version's criteria, its address too
 function showGuidelineVersion(v) {
-  const address = new URL(location.href);
-  if (v === OPENING_VERSION) address.searchParams.delete("build"); else address.searchParams.set("build", v.build);
-  history.replaceState(history.state, "", address);
   if (v === GUIDELINES) return;
   GUIDELINES = v;
+  INTERPRETATION = interpretationsOf(v)[0] || null;
+  shownToAddress();
   drawReference();
   $("guideCards").querySelectorAll("input").forEach(b => { b.checked = false; });
   buildGuidelines();
   drawVersions();
 }
 function chooseVersion(v) {
-  openVersions(false);
-  versionField.blur();
   if (v === GUIDELINES) return;
   showGuidelineVersion(v);
   setAgeGroup(ageGroup);   // the age group's criteria in the new checklist
   clearCase();
 }
-versionBtn.addEventListener("click", () => openVersions(!versionsOpen));
-versionField.addEventListener("input", suggestVersions);
-versionField.addEventListener("keydown", e => {
-  const open = !versionList.hidden && versionRows.length;
-  if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-    versionMarked = (versionMarked + (e.key === "ArrowDown" ? 1 : -1) + versionRows.length) % versionRows.length;
-    const options = [...versionList.querySelectorAll('[role="option"]')];
-    options.forEach((li, i) => li.setAttribute("aria-selected", String(i === versionMarked)));
-    options[versionMarked].scrollIntoView({ block: "nearest" });
-    versionField.setAttribute("aria-activedescendant", "version-" + versionMarked);
-    e.preventDefault();
-  } else if (e.key === "Enter") {
-    // the one the arrows are on, else the only one left
-    const v = versionMarked >= 0 ? versionRows[versionMarked] : versionRows.length === 1 ? versionRows[0] : null;
-    if (v) chooseVersion(v);
-    e.preventDefault();
-  } else if (e.key === "Escape") {
-    openVersions(false); versionBtn.focus(); e.preventDefault();
-  }
-});
+// Another interpretation is for every ⓘ and Download's Full version; what is ticked stays, as no level depends on it
+function chooseInterpretation(one) {
+  if (one === INTERPRETATION) return;
+  INTERPRETATION = one;
+  shownToAddress();
+  drawInfos();
+  drawVersions();
+}
+versionBtn.addEventListener("click", () => openVersions(versionBox.hidden, true));
 // (composedPath: a row redrawn under the click is no longer in the page, but was in the picker when pressed)
 document.addEventListener("mousedown", e => {
-  if (versionsOpen && !e.composedPath().includes($("versionBtn").closest(".picker"))) openVersions(false);
+  if (!versionBox.hidden && !e.composedPath().includes($("versionPicker"))) openVersions(false);
+});
+versionBox.addEventListener("focusout", e => {   // (tabbed out of it)
+  if (e.relatedTarget && !$("versionPicker").contains(e.relatedTarget)) openVersions(false);
 });
 drawVersions();
 // ⓘ in the result box: lists the ticked criteria (and observandum), grouped, in the details window.
@@ -1864,18 +1909,12 @@ function criterionPlace(item) {
 function showCriterionInfo(item, opener) {
   const { level, number } = criterionPlace(item);
   const body = document.createElement("div");
-  const write = () => body.replaceChildren(...(criterionAbout(item, number) || t("aboutMissing")).split("\n").map(paragraph => {
+  body.append(...criterionAbout(item, number).split("\n").map(paragraph => {
     const p = document.createElement("p");
     p.textContent = paragraph;
     return p;
   }));
-  write();
   openInfoWindow(L(item), body, opener);
-  // (a caution is no criterion, so nothing of it is interpreted)
-  $("interpretation").hidden = !number;
-  drawInterpretation();
-  openInterpretations(false, false);
-  interpretationChosen = write;
   const head = document.createElement("span"), tag = document.createElement("span"), name = document.createElement("span");
   head.className = "crit-head"; name.className = "crit-name";
   tag.className = "lvl-tag lvl" + level; tag.textContent = t("critTag", level);
@@ -1884,63 +1923,8 @@ function showCriterionInfo(item, opener) {
   name.append(...criterionNodes(item));
   $("infoTitle").replaceChildren(head, name);
 }
-/* The interpretation in a criterion's ⓘ: its button and menu, working as Download's. Another chosen is shown at once, for
-   every criterion and in the PDF, and put in the address (none for the newest); what is ticked stays, as no level depends
-   on it. */
-const interpretationBtn = $("interpretationBtn"), interpretationMenu = $("interpretationMenu");
-let interpretationActive = 0, interpretationChosen = () => {};
-function markInterpretation(i) {
-  const rows = [...interpretationMenu.children];
-  interpretationActive = (i + rows.length) % rows.length;
-  rows.forEach((li, j) => li.classList.toggle("active", j === interpretationActive));
-  interpretationMenu.setAttribute("aria-activedescendant", rows[interpretationActive].id);
-}
-function drawInterpretation() {
-  $("interpretationName").textContent = INTERPRETATION.interpretation;
-  interpretationBtn.setAttribute("aria-label", `${t("chooseInterpretation")}: ${INTERPRETATION.interpretation}`);
-  interpretationMenu.replaceChildren(...INTERPRETATIONS.map((one, i) => {
-    const li = document.createElement("li"), name = document.createElement("span"), day = document.createElement("span");
-    li.id = "interpretation-" + one.interpretation;
-    li.setAttribute("role", "menuitemradio"); li.setAttribute("aria-checked", String(one === INTERPRETATION));
-    if (one === INTERPRETATION) li.classList.add("current");
-    // (its number and the day it was made, as the variable definitions' builds)
-    name.className = "name"; name.textContent = one.interpretation;
-    day.className = "day"; day.textContent = one.date;
-    li.append(name, day);
-    li.addEventListener("click", () => chooseInterpretation(one));
-    li.addEventListener("mousemove", () => { if (interpretationActive !== i) markInterpretation(i); });
-    return li;
-  }));
-}
-function openInterpretations(open, refocus = true) {
-  interpretationMenu.hidden = !open;
-  interpretationBtn.setAttribute("aria-expanded", String(open));
-  if (open) { markInterpretation(INTERPRETATIONS.indexOf(INTERPRETATION)); interpretationMenu.focus(); }
-  else if (refocus) interpretationBtn.focus();
-}
-function chooseInterpretation(one) {
-  INTERPRETATION = one;
-  const address = new URL(location.href);
-  if (one === INTERPRETATIONS[0]) address.searchParams.delete("interpretation");
-  else address.searchParams.set("interpretation", one.interpretation);
-  history.replaceState(history.state, "", address);
-  drawInterpretation();
-  openInterpretations(false);
-  interpretationChosen();
-}
-interpretationBtn.addEventListener("click", () => openInterpretations(interpretationMenu.hidden));
-interpretationMenu.addEventListener("keydown", e => {
-  if (e.key === "ArrowDown") { e.preventDefault(); markInterpretation(interpretationActive + 1); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); markInterpretation(interpretationActive - 1); }
-  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseInterpretation(INTERPRETATIONS[interpretationActive]); }
-  else if (e.key === "Escape") { e.preventDefault(); openInterpretations(false); }   // (the menu alone, not the window)
-  else if (e.key === "Tab") openInterpretations(false, false);
-});
-document.addEventListener("click", e => {
-  if (!interpretationMenu.hidden && !e.target.closest(".interpretation .picker")) openInterpretations(false, false);
-});
 /* ---------- The version's criteria as a PDF ----------
-   Download, at the page's top right, downloads every criterion of the version shown, by level, as an A4 PDF (the user's
+   Download, last in the row under the intro, downloads every criterion of the version shown, by level, as an A4 PDF (the user's
    request, 2026-12-22: a file, not the print dialog). Written here, no library (the site has none): in the
    site's DM Sans (the user's request, 2026-12-25; Helvetica before), its regular and bold in the file itself: fonts/'s
    DMSans-pdf-*.ttf, cut down to the characters below, as a PDF can't have the site's own woff2; fetched as the first is
@@ -2054,7 +2038,8 @@ function pdfFile(pages, title) {
   return out;
 }
 // Lays a version out on pages and downloads it, with the notes on its criteria or without
-function downloadGuidelinesPdf(version, notes = true) {
+function downloadGuidelinesPdf(version, reading) {
+  const notes = !!reading;   // (reading: the interpretation whose notes come last; none for the criteria only)
   const { w, h, margin } = PDF_PAGE, width = w - 2 * margin, bottom = margin + 28;
   const pages = [];
   let ops, y;
@@ -2153,7 +2138,7 @@ function downloadGuidelinesPdf(version, notes = true) {
       // (in line with the criteria's text, not the numbers: the user's request, 2026-12-25; not Observandum twice)
       if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, x: indent, before: 10, keep: 20 });
       for (const item of items) {
-        if (inBox(item, version)) { abouts.push([++n, L(item), criterionAbout(item, n)]); continue; }
+        if (inBox(item, version)) { abouts.push([++n, L(item), notes ? criterionAbout(item, n, reading) : ""]); continue; }
         // (as on Löf's poster, a child's criterion begins "Child:" and is a step in under the adults' it belongs to; the
         // numbers all stay in one column: the user's requests, 2026-12-25)
         // (an age in the criterion goes with the child, "Child (1–5 years): Heart rate <70 …": the user's request, 2026-12-25)
@@ -2165,14 +2150,14 @@ function downloadGuidelinesPdf(version, notes = true) {
         if (y - room(shown, 10.5, 14.7, at) < bottom) newPage();   // (the number on the page of its criterion)
         if (!item.sameNumber) mark(cautions ? "–" : `${++n}`);
         text(shown, { x: at, item });
-        const about = criterionAbout(item, cautions ? null : n);
+        const about = notes && criterionAbout(item, cautions ? null : n, reading);
         if (about) abouts.push([n, shown, about]);
       }
     }
     closeFrame();
   }
   // What a child is, "Child:" not giving the age: the only note, here and on the page (the user's decision, 2026-12-25)
-  text(t("notesTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
+  text(t("definitionsTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
   text(t("childNote"), { size: 9.5, colour: muted, before: 2 });
   if (version.source) {
     text(t("refTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
@@ -2185,10 +2170,11 @@ function downloadGuidelinesPdf(version, notes = true) {
   if (abouts.length) {
     newPage();
     text(t("aboutTitle"), { size: 14, bold: true });
-    text(t("aboutNote"), { size: 9.5, colour: muted, before: 2 });
-    text(t("interpretationNo", INTERPRETATION.interpretation), { size: 9.5, colour: muted, before: 2 });
+    // (as the year under the first page's title: the user's request, 2026-12-25)
+    text(t("interpretationNo", reading.interpretation), { size: 11, colour: muted, before: 2 });
+    text(t("aboutNote"), { size: 9.5, colour: muted, before: 6 });
     text(t("generalTitle"), { size: 11.5, bold: true, before: 14 });
-    generalComments().forEach(comment => text(comment, { size: 10, before: 4 }));
+    generalComments(reading).forEach(comment => text(comment, { size: 10, before: 4 }));
     text(t("specificTitle"), { size: 11.5, bold: true, before: 18 });
   }
   for (const [number, criterion, about] of abouts) {
@@ -2206,14 +2192,15 @@ function downloadGuidelinesPdf(version, notes = true) {
   // without the day it was made: the user's requests, 2026-12-25)
   const address = new URL(location.pathname, location.href);
   address.searchParams.set("build", version.build);
-  if (abouts.length) address.searchParams.set("interpretation", INTERPRETATION.interpretation);   // (only where its notes are)
+  if (abouts.length) address.searchParams.set("interpretation", reading.interpretation);   // (only where its notes are)
   pages.forEach((page, i) => {
     const foot = address.href, n = `${i + 1} / ${pages.length}`;
     if (i === pages.length - 1)
       page.push(`BT ${pdfColour(muted)} rg ${((w - pdfWidth(foot, 8)) / 2).toFixed(2)} ${margin - 8} Td ${pdfShow(foot, 8)} ET`);
     page.push(`BT ${pdfColour(muted)} rg ${(w - margin - pdfWidth(n, 8)).toFixed(2)} ${margin - 8} Td ${pdfShow(n, 8)} ET`);
   });
-  const name = `${t("gTitle")} (${versionYear(version)})`;   // (the year in parentheses: the user's request, 2026-12-25)
+  // (the year in parentheses, without the interpretation, which the PDF itself names: the user's requests, 2026-12-25)
+  const name = `${t("gTitle")} (${versionYear(version)})`;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([Uint8Array.from(pdfFile(pages, name), c => c.charCodeAt(0))], { type: "application/pdf" }));
   link.download = name.replace(/[\\/:*?"<>|]/g, "") + ".pdf";
@@ -2223,23 +2210,27 @@ function downloadGuidelinesPdf(version, notes = true) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 // Its menu, Criteria only and Full version (with the notes; in that order, the user's request, 2026-12-25): classifier.html's model menu
-const pdfBtn = $("guidePdf"), pdfMenu = $("pdfMenu"), pdfRows = [...pdfMenu.children];
-let pdfActive = 0;
+const pdfBtn = $("guidePdf"), pdfMenu = $("pdfMenu"), pdfWith = $("pdfWith");
+let pdfRows = [$("pdfWithout"), pdfWith], pdfActive = 0;
 function markPdfRow(i) {
   pdfActive = (i + pdfRows.length) % pdfRows.length;
   pdfRows.forEach((li, j) => li.classList.toggle("active", j === pdfActive));
   pdfMenu.setAttribute("aria-activedescendant", pdfRows[pdfActive].id);
 }
 function openPdfMenu(open, refocus = true) {
+  if (open) {   // (Full version only where the version has an interpretation)
+    pdfWith.hidden = !INTERPRETATION;
+    pdfRows = [$("pdfWithout"), ...(INTERPRETATION ? [pdfWith] : [])];
+  }
   pdfMenu.hidden = !open;
   pdfBtn.setAttribute("aria-expanded", String(open));
   if (open) { markPdfRow(0); pdfMenu.focus(); } else if (refocus) pdfBtn.focus();
 }
 async function choosePdf(i) {
-  const version = GUIDELINES;
+  const version = GUIDELINES, reading = i === 1 ? INTERPRETATION : null;   // (Criteria only: no notes)
   openPdfMenu(false);
   await loadPdfFonts();
-  downloadGuidelinesPdf(version, pdfRows[i].id === "pdfWith");
+  downloadGuidelinesPdf(version, reading);
 }
 pdfBtn.addEventListener("click", () => openPdfMenu(pdfMenu.hidden));
 pdfRows.forEach((li, i) => {
@@ -2253,7 +2244,7 @@ pdfMenu.addEventListener("keydown", e => {
   else if (e.key === "Escape" || e.key === "Tab") openPdfMenu(false, e.key === "Escape");
 });
 document.addEventListener("click", e => {
-  if (!pdfMenu.hidden && !e.target.closest(".top-row .picker")) openPdfMenu(false, false);
+  if (!pdfMenu.hidden && !pdfMenu.parentElement.contains(e.target)) openPdfMenu(false, false);
 });
 // Adult / Child selector. Child mode replaces adult criteria that have a children's version (marked adult:
 // true) with that version; other criteria apply to both. Switching unticks the hidden ones so they don't count.

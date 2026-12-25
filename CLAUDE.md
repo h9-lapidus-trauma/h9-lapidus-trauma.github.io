@@ -140,6 +140,9 @@ offer it.
   coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two proofs of concept,
   Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Proof of concept badge). Each says
   which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
+- **A public page's address is permanent from its first release** (the user's request, 2026-12-25): a developer tool made public
+  (`NAME.dev.html` renamed `NAME.html`) is never renamed or removed again, so settle its name with the user first.
+  `tests/test_permanent.py` stops the release otherwise; what the page says may change.
 - **Permanent addresses** (the user's request, 2026-12-25): one printed in a publication can never change. It is marked in its
   page's `<head>`, `<meta name="permanent-address" content="snttc.html?build=…&amp;interpretation=…">`, **as a study begins to
   assess by it**, not only as it is published. From then on never take the line away, rename or remove the page, renumber,
@@ -152,11 +155,15 @@ offer it.
 - **Criteria and interpretations have numbers of their own** (the user's decision, 2026-12-25, after a build being both for some
   hours): a **build** is a version of Löf's criteria (`GUIDELINE_VERSIONS`), seldom changed; an **interpretation** the group's
   reading of them, the ⓘ notes and general comments (`INTERPRETATIONS`, newest first, `interpretationAsked`,
-  `criterionAbout`), which may change from study to study; any of them with any build. A new one is written at the top,
-  `from` another, with only the `notes` that differ. Chosen in a criterion's ⓘ (`#interpretation`, a row between its title and
-  text; a caution has none), for every criterion and the PDF's Full version, which names it; `?interpretation=` in the address, none for the
-  newest. Both numbers are seven characters, as the variable definitions' builds (the user's request, 2026-12-25, after
-  "Build 3"): the first of the SHA-1 of the text as first written, never made anew.
+  `criterionAbout`), which may change from study to study. "Interpretation" ("Tolkning") on the page, in the PDF and in the address; "Notes" tried and taken back (the user's decision, 2026-12-25). Each is of one build alone (`INTERPRETED`, `interpretationsOf`): ba6fede of 2024's
+  (the user's decision, the same day), so 2017 and 2026 have none yet: "None yet" in the box, no ⓘ but where the version
+  itself has words (2026's 20, Löf's), the intro the same for all (its sentence on explanations left out for some hours; the user's decisions, the same day), no Full version to download. A new one is written at the top, with its build in `INTERPRETED`,
+  `from` another, with only the `notes` that differ. Chosen in the version's box (`#versionMenu`, `versionColumns`: one button, "2024" (the interpretation's number on it tried and taken off, the user's decision, 2026-12-25), a
+  column each; the user's request, 2026-12-25, after a row in the ⓘs' window and a picker of its own the same day), for every ⓘ and Download's Full version, whose PDF names it (its menu row and file name don't: the user's requests, the same day);
+  `?build=` and `?interpretation=` in the address
+  once chosen, the newest's too, so a copied link always opens the same (`shownToAddress`; the user's request, 2026-12-25). Both numbers are seven characters, as the variable definitions' builds (the user's request, 2026-12-25, after
+  "Build 3"; an interpretation's year and count, "2026.1", tried and taken back the same day, too like the guidelines'
+  year): the first of the SHA-1 of the text as first written, never made anew.
 - Other guidelines get a page each, named after them (the user's request, 2026-12-25; `guidelines.html`, `snttc.html`'s address before,
   taken away the same day, as no old link has to work: the user's decision).
 - `snttc.html`: Swedish National Trauma Triage Criteria ("Nationella traumalarmskriterier"), a checklist of them (Säker Traumavård, Löf). **One name everywhere** (the user's decision, 2026-12-25, as in the group's manuscript and Holmberg's studies): that is the criteria's name in English, SNTTC its abbreviation, given in the page's introduction and not in titles (the user's request, the same day), "TTA criteria" the general description, "Nationella traumalarmskriterier" the Swedish; never "Trauma Triage Guidelines", "Trauma Team Activation Criteria" as a name, or SNTTAC. The tool's card has the same name (index.html, cytoplasm's website.swift, nucleus's `_TOOLS_PROGRAM`). **Löf's brochures** are
@@ -182,12 +189,11 @@ offer it.
   user's requests, 2026-12-22 and 23). The texts are in `INTERPRETATIONS`, by the criterion's number, for every version:
   the group's rules for its reviews, from its study's supplement, in the present and translated (the user's decision, 2026-12-25);
   the unprotected patient's begins with Löf's words and examples (its own `about`). 2–4 (the supplement has only the
-  study's method there) and the children's have none and say "What counts as fulfilling this criterion hasn't been written yet"
-  (the user's choice, 2026-12-22). No small text under a criterion any more (2026-12-25). Where there is a pointer the ⓘ is seen only while its row is hovered or the keyboard on
+  study's method there), the children's and the cautions have none, and no ⓘ (`drawInfos`; the user's decision, 2026-12-25, after an ⓘ saying it hasn't been written). No small text under a criterion any more (2026-12-25). Where there is a pointer the ⓘ is seen only while its row is hovered or the keyboard on
   it (`:focus-visible`, so a click's focus doesn't keep it); always on a touch screen; its room kept
   (the user's request, 2026-12-22).
-  **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a plain `button.model-btn` with a download arrow, no outline (the word its tooltip) at the far right of the ← Tools row
-  (`.top-row`; it opens a menu, `#pdfMenu`, classifier.html's model menu: Criteria only, then Full version ("Endast kriterier",
+  **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a plain `button.model-btn` with a download arrow, no outline (the word its tooltip) last in the row under the intro, after the version and
+  interpretation (`.pickers`; the user's request, 2026-12-25, after the far right of the ← Tools row; it opens a menu, `#pdfMenu`, classifier.html's model menu: Criteria only, then Full version ("Endast kriterier",
   "Fullständig version"; "With notes", "Without notes" first), the former leaving out the `about` texts' page, the user's request, 2026-12-25; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
   over the print dialog): every criterion of the version shown, in the page's language, by level (each heading
   on the page's own wash for it: Level 1 red, Level 2 yellow, Observandum blue with its note, the text dark in all three, as the page's own level tags; the user's requests, 2026-12-25), each group's criteria numbered 1, 2, … through both levels,
@@ -209,7 +215,7 @@ offer it.
   **The versions' English follows Löf's poster** (the user's texts, 2026-12-25; not the Swedish): the words the poster
   underlines (`underline`, `criterionNodes`, every place they stand), `ENGLISH_STRINGS` (title, level headings,
   cautions' text, before the page's own: `t`). Above the reference, page and PDF, both languages, one note alone: what a child is
-  (`notesTitle`, `childNote`; translation notes, on the systolic and the seatbelt, removed: the user's decision, 2026-12-25).
+  (`definitionsTitle`, "Definitions", "Notes" before, the user's decision, 2026-12-25; `childNote`; translation notes, on the systolic and the seatbelt, removed: the user's decision, 2026-12-25).
   **Additions/clarifications** (`clarifications`, 2024 and 2026; the user's request, 2026-12-25: the English the user's text, the Swedish as in Löf's brochures): Löf's
   own text on criterion 20, not the group's reading, so never left out with the notes: a card under
   Level 2's criteria (`clarificationsCard`), and in the PDF, with or without notes, a box on page 2 before the
@@ -229,14 +235,13 @@ offer it.
   the left, until the user's requests, 2026-12-22; the intro saying where the criteria come from (Säker Traumavård and Löf), that the English translation is the
   group's, and that what counts as fulfilling each criterion (ⓘ) is based on Löf's guidelines and the group's own
   judgement (the user's request, 2026-12-23; the Swedish without the translation's sentence)),
-  the version picker behaves and looks as the builds' on `registry.dev.html`, without ⌘-click to compare (the user's
-  request, 2026-12-22): its button says the version shown, its year alone, "2017", the newest's too (the user's requests, 2026-12-22, after "2017 (Version 1)", and after
-  Latest for the newest: the year says which criteria are ticked against and stays true in a screenshot), and
-  opens a box (`.versions`, the build box's values) with a field, "Search" ("Sök"; "Specify a version" until the user's request, 2026-12-22), and every
-  version below it, newest first, each by its year alone, as on the button and the PDF, with its build while another has the same year (`versionYear`; the user's request,
-  2026-12-25, after "2026  Revision 2" and "2026  5e03001"), the shown one tinted (a Latest tag in its row tried
-  and taken away, the user's request, 2026-12-22);
-  typing narrows them by year or build ("No version starts with …"). Each version's `date`, kept for the record and not
+  the version picker looks as the builds' on `registry.dev.html` (its values): one button for the version and the
+  interpretation, "2024", opening a box (`.versions`) with a column for each (`versionColumns`; the
+  user's request, 2026-12-25) under a field that searches both, "2024 ba6" (`searchVersions`; the user's request, the same day),
+  newest first, the shown one
+  tinted; choosing in one leaves the box open for the other. A version is its year alone, on the button, in the box and on the
+  PDF, the newest's too (the user's requests, 2026-12-22 and 25: the year says which criteria are ticked against and stays true in
+  a screenshot), with its build while another has the same year (`versionYear`). Each version's `date`, kept for the record and not
   shown, is the month it was published, YYYY-MM, as
   far as Löf's material shows (2026-11, 2024-10, 2016-12, each source in a comment, the user to confirm each; the user's request, 2026-12-22). (The model picker's menu with "Version 2024" on its button, a line saying what each is, the year as
   the sentence's last word and the Latest tag on the button were each tried the same day.) Choosing another starts

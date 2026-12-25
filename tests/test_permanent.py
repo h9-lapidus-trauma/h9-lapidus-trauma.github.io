@@ -1,5 +1,9 @@
-"""The website's permanent addresses: those printed in a publication, which can never be changed (the user's request,
-2026-12-25). A page says so itself, in its <head>, a line for each address:
+"""The website's permanent addresses (the user's requests, 2026-12-25).
+
+Every public page's address, from its first release on: the page can't be removed or renamed. (A developer tool's,
+*.dev.html, is never released, so its name is free until it is made public. What a page says may change.)
+
+And those printed in a publication, which must show the same for ever. A page says so itself, in its <head>, a line for each:
 
     <meta name="permanent-address" content="snttc.html?build=311ab5c&amp;interpretation=ba6fede">
 
@@ -17,9 +21,9 @@ from urllib.parse import parse_qs
 
 FOLDER = Path(__file__).parent.parent
 MARK = re.compile(r'<meta name="permanent-address" content="([^"]*)">\n?')
-NUMBER = r'[0-9a-f]{7}'
-# Marked and released for an hour or two on 2026-12-25, then given up: builds were 1, 2, 3 until the user wanted real build
-# numbers, and it was in no publication. Never add one that is
+NUMBER = {'build': r'[0-9a-f]{7}', 'interpretation': r'[0-9a-f]{7}'}
+# Marked and released for an hour or two on 2026-12-25, then given up as builds got real numbers, the study it was for not
+# yet published. Never add one that is in a publication, nor any without the user's word
 GIVEN_UP = {'snttc.html?build=2'}
 
 
@@ -49,7 +53,7 @@ def based(text, number):
     # An interpretation and those it is made from
     chain = [number]
     while True:
-        base = re.search(rf'^  interpretation: "{chain[-1]}",\n  from: "([^"]*)"', text, flags=re.M)
+        base = re.search(rf'^  interpretation: "{re.escape(chain[-1])}",\n  from: "([^"]*)"', text, flags=re.M)
         if not base or base[1] in chain:
             return chain
         chain.append(base[1])
@@ -74,7 +78,8 @@ def said(text, names):
 
 def problems(now, before):
     # What is wrong with the pages as they are now ({name: text}), given how they were last released
-    found = []
+    found = [f'{name} is a public page, so its address is permanent: put it back under that name'
+             for name in sorted(before) if name not in now]
     for name, text in before.items():
         for address in sorted(marked(text) - GIVEN_UP):
             if address not in marked(now.get(name, '')):
@@ -113,6 +118,17 @@ class Permanent(unittest.TestCase):
             before = {name: git('show', f'{commit}:{name}') for name in names}
             self.assertEqual(problems(now, before), [])
 
+    def test_each_interpretation_is_of_a_build(self):
+        # (INTERPRETED; a marked address with an interpretation of another build would show none of its notes)
+        listed = re.search(r'^const INTERPRETED = \{(.*?)\};', self.text, flags=re.M | re.S)[1]
+        of = {number: build for number, build in re.findall(r'"?(\w+)"?: "(\w+)"', listed)}
+        self.assertEqual(set(of), set(numbers(self.text, 'interpretation')))
+        self.assertLessEqual(set(of.values()), set(numbers(self.text, 'build')))
+        for address in marked(self.text):
+            names = named(address)[1]
+            if 'interpretation' in names:
+                self.assertEqual(names.get('build'), of[names['interpretation']], address)
+
     def test_the_pages_numbers(self):
         for kind, pattern in (('build', r'^  build: '), ('interpretation', r'^  interpretation: "')):
             found = numbers(self.text, kind)
@@ -120,7 +136,7 @@ class Permanent(unittest.TestCase):
             self.assertEqual(len(found), len(re.findall(pattern, self.text, flags=re.M)))
             self.assertEqual(len(found), len(set(found)))
             for number in found:
-                self.assertRegex(number, f'^{NUMBER}$')
+                self.assertRegex(number, f'^{NUMBER[kind]}$')
                 for what, part in said(self.text, {kind: number}).items():
                     self.assertTrue(part, what)
 
@@ -138,7 +154,7 @@ class Permanent(unittest.TestCase):
             return problems({'snttc.html': page.replace(old, new, 1)}, before)
 
         def block(kind, number):
-            return re.search(rf'^  {kind}: "{number}",\n.*?^\}}(?=, \{{$|\];$)', page, flags=re.M | re.S)[0]
+            return re.search(rf'^  {kind}: "{re.escape(number)}",\n.*?^\}}(?=, \{{$|\];$)', page, flags=re.M | re.S)[0]
 
         self.assertEqual(problems(before, before), [])
         # what may change: something newer added, a comment, another build's own text
@@ -160,6 +176,10 @@ class Permanent(unittest.TestCase):
             self.assertNotEqual(old, new)
             self.assertTrue(after(old, new), new[:80])
         self.assertTrue(problems({}, before))
+        # a public page without a mark: its text may change, its name not
+        self.assertEqual(problems({'tool.html': 'new', 'more.html': ''}, {'tool.html': 'old'}), [])
+        self.assertTrue(problems({'renamed.html': 'old'}, {'tool.html': 'old'}))
+        self.assertTrue(problems({'tool.dev.html': 'old'}, {'tool.html': 'old'}))
         self.assertTrue(problems({'other.html': page}, before))
         self.assertTrue(problems({'snttc.html': page.replace(f'content="{address}"', 'content="snttc.html?build=0000005"')}, {}))
         # an interpretation made from another is frozen with it
