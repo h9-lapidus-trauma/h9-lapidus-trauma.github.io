@@ -209,15 +209,13 @@ try {
   .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
   /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
   .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
-  /* Additions/clarifications, under Level 2's criteria: a black edge (the user's request, 2026-12-25); its title the
-     criteria cards' (fieldset.criteria legend) */
-  .level-group.lvl2 .card.clarify { border-left-color: #1A1A1A; }
-  .clarify h2 { margin-top: 0; display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
-  .clarify h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 500; line-height: 1.4; }
-  .clarify p { margin: 0 0 8px; line-height: 1.4; }
-  .clarify ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "–  "; line-height: 1.4; }
-  .clarify li + li { margin-top: 2px; }
-  .clarify p:last-child { margin-bottom: 0; }
+  /* Additions/clarifications, under Level 2's criteria, its edge theirs (the user's request, 2026-12-25; black before): Löf's
+     text in line with its criterion's, past the tick box */
+  .clarify .said { padding: 4px 0 0 28px; font-size: .95rem; }
+  .clarify .said p { margin: 0 0 8px; line-height: 1.4; }
+  .clarify .said ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "–  "; line-height: 1.4; display: block; }
+  .clarify .said li + li { margin-top: 2px; }
+  .clarify .said p:last-child { margin-bottom: 0; }
   .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: var(--ink); }   /* (dark as Level 2's: the user's request, 2026-12-25) */
   .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
   .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
@@ -903,6 +901,7 @@ $("newCase").addEventListener("click", clearCase);
    the group's reviewers use, ribosome's tta_criteria_mapping, checked by its tests; the user's decision, 2026-12-25), and about: { en, sv }, what counts as
    fulfilling it, shown by its ⓘ and last in the PDF (written here for the unprotected patient alone, Löf's words; the
    group's own come from CRITERIA_NOTES; 2–4 and the children's have none, which their ⓘ says).
+   clarified: true: a Level 2 criterion as any, but in the Additions/clarifications box, not the list (the user's request, 2026-12-25).
    Any Level 1 criterion → TTA level 1; otherwise any Level 2 criterion → TTA level 2; otherwise No TTA.
    Observandum items never trigger an alarm; they only prompt contact with the doctor on call. */
 /* The motorcycle criterion is everyone's in every version, children's too (the user's decision, 2026-12-25; adults' alone
@@ -937,8 +936,8 @@ const GUIDELINE_VERSIONS = [{
   // Its criteria from Löf's brochure "Nationella traumalarmskriterier, uppdatering 2026" (the user, 2026-12-23): as
   // 2024's but for high-voltage accidents beside burns, e-scooters among the unprotected's examples, and a
   // sentence on them (35 km/h a guide; that immobilisation or a traffic accident alone is no reason is on 2024's poster too). The MC criterion's
-  // "se tillägg/förtydliganden" points to the unprotected criterion, labelled so on the poster: an asterisk
-  // on both, in both languages (no number: the checklist shows none), two criteria still (the user's requests, 2026-12-25).
+  // "se tillägg/förtydliganden" points to the unprotected criterion, in the box of that name, as on the poster, in
+  // both languages, two criteria still (the user's decision, 2026-12-25, after an asterisk on each).
   // The unprotected criterion, here and in 2024, without Löf's "with risk of severe injury despite stable vital signs"
   // in its name: first in its details (ⓘ) instead, Löf's examples after it, no longer in small text under the
   // criterion (the user's decisions, 2026-12-25).
@@ -968,7 +967,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
       { en: "Amputation above hand/foot", sv: "Amputation ovan hand/fot", underline: { en: "above" } },
       { en: "Major external haemorrhage", sv: "Stor yttre blödning" },
-      { en: "Burn ≥18% or inhalation injury or high-voltage accident >1 kV",
+      { en: "Burn ≥18% TBSA or inhalation injury or high-voltage accident >1 kV",
         sv: "Brännskada ≥18 % eller inhalationsskada eller olycka med högspänning >1 kV", underline: { en: "or" } },   // (high voltage new in 2026)
     ] },
   ],
@@ -978,12 +977,12 @@ const GUIDELINE_VERSIONS = [{
       { en: "Car accident >50 km/h without seatbelt", sv: "Bilolycka >50 km/h utan bilbälte", underline: { en: "without" } },
       { en: "Ejected from vehicle", sv: "Utkastad ur fordon" },
       { en: "Trapped with extrication time >20 minutes", sv: "Fastklämd med losstagningstid >20 min", underline: { en: "with" } },
-      { en: "Motorcycle accident (or equivalent*) >35 km/h", sv: "MC-olycka (eller motsvarande*) >35 km/h" },
+      { en: "Motorcycle accident (or equivalent, see Additions/clarifications) >35 km/h", sv: "MC-olycka (eller motsvarande, se tillägg/förtydliganden) >35 km/h" },
       { en: "Hit/run over by a motor vehicle", sv: "Påkörd/överkörd av motorfordon", child: true, sameNumber: true },
       { en: "Fall >5 metres", sv: "Fall >5 m", adult: true },
       { en: "Fall >3 metres", sv: "Fall >3 m", child: true, sameNumber: true },
-      { en: "*Unprotected patient exposed to high-energy trauma",
-        sv: "*Oskyddad person som utsatts för högenergetiskt våld",
+      { en: "Unprotected patient exposed to high-energy trauma",
+        sv: "Oskyddad person som utsatts för högenergetiskt våld", clarified: true,
         about: {
           en: "If the mechanism of injury suggests that the patient, UNPROTECTED, has been exposed to high-energy trauma, " +
               "and there is a risk of severe injury despite stable vital signs. The figure of 35 km/h should be regarded as " +
@@ -1004,7 +1003,7 @@ const GUIDELINE_VERSIONS = [{
   // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
   // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
   clarifications: { en: {
-    title: "Additions/clarifications", number: "20", heading: "*Unprotected patient exposed to high-energy trauma",
+    title: "Level 2 TTA – Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
     text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
           "has been exposed to high-energy trauma, " +
           "and there is a risk of severe injury despite stable vital signs. The figure of 35 km/h should be regarded as a guide value.",
@@ -1014,7 +1013,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV/e-scooter accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Tillägg/förtydliganden", number: "20", heading: "*Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Traumalarm nivå 2 – Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar. Siffran 35 km/h ska ses som ett riktmärke.",
     examplesTitle: "Exempel kan vara:",
@@ -1066,7 +1065,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
       { en: "Amputation above hand/foot", sv: "Amputation ovan hand/fot", underline: { en: "above" } },
       { en: "Major external haemorrhage", sv: "Stor yttre blödning" },
-      { en: "Burn ≥18% or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada", underline: { en: "or" } },
+      { en: "Burn ≥18% TBSA or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada", underline: { en: "or" } },
     ] },
   ],
   level2: [
@@ -1080,7 +1079,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "Fall >5 metres", sv: "Fall >5 m", adult: true },
       { en: "Fall >3 metres", sv: "Fall >3 m", child: true, sameNumber: true },
       { en: "Unprotected patient exposed to high-energy trauma",
-        sv: "Oskyddad person som utsatts för högenergetiskt våld",
+        sv: "Oskyddad person som utsatts för högenergetiskt våld", clarified: true,
         about: {
           en: "If the mechanism of injury suggests that the patient, UNPROTECTED, has been exposed to high-energy trauma, " +
               "and there is a risk of severe injury despite stable vital signs. Examples: thrown from a galloping horse; " +
@@ -1098,7 +1097,7 @@ const GUIDELINE_VERSIONS = [{
   // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
   // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
   clarifications: { en: {
-    title: "Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
+    title: "Level 2 TTA – Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
     text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
           "has been exposed to high-energy trauma, " +
           "and there is a risk of severe injury despite stable vital signs.",
@@ -1108,7 +1107,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Traumalarm nivå 2 – Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar.",
     examplesTitle: "Exempel kan vara:",
@@ -1163,7 +1162,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
       { en: "Amputation above hand/foot", sv: "Amputation ovan hand/fot", underline: { en: "above" } },
       { en: "Major external haemorrhage", sv: "Stor yttre blödning" },
-      { en: "Burn ≥18% or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada", underline: { en: "or" } },
+      { en: "Burn ≥18% TBSA or inhalation injury", sv: "Brännskada ≥18 % eller inhalationsskada", underline: { en: "or" } },
     ] },
   ],
   level2: [
@@ -1227,8 +1226,10 @@ const CRITERIA_NOTES = {
             "The bleeding does not need to be ongoing, but a large volume has to be documented: ≥500\u00a0ml, use of a tourniquet, or descriptions such as profuse, heavy or extensive bleeding. Descriptions such as oozing, seeping or dripping do not fulfil the criterion.",
         sv: "En skada med potential för fortsatt blödning krävs, t.ex. artärskada, pulserande blödning eller stort sår.\n" +
             "Blödningen behöver inte vara pågående, men en stor mängd ska vara dokumenterad: ≥500\u00a0ml, användning av tourniquet, eller beskrivningar som profus, kraftig eller riklig blödning. Beskrivningar som sivande, sipprande eller droppande uppfyller inte kriteriet." },
-  14: { en: "If the burned area is described by body region without a percentage (e.g. \"burn to the abdomen\"), the whole region is assumed to be burned.",
-        sv: "Om brännskadan beskrivs med kroppsdel utan procentangivelse (t.ex. \"brännskada på buken\") antas hela kroppsdelen vara brännskadad." },
+  14: { en: "The percentage is the burned share of the total body surface area (TBSA).\n" +   // (the user's request, 2026-12-25)
+            "If the burned area is described by body region without a percentage (e.g. \"burn to the abdomen\"), the whole region is assumed to be burned.",
+        sv: "Procentsatsen avser hur stor andel av den totala kroppsytan (TBSA) som är brännskadad.\n" +
+            "Om brännskadan beskrivs med kroppsdel utan procentangivelse (t.ex. \"brännskada på buken\") antas hela kroppsdelen vara brännskadad." },
   15: { en: "A speed ≥50\u00a0km/h, or rollover of the vehicle.\n" +
             "Vehicle occupants are assumed to have worn a seatbelt unless otherwise documented, as seatbelt use is mandatory in Sweden. If seatbelt use is documented as unknown, the occupant is assumed to be unbelted.\n" +
             "In collisions between two moving vehicles, such as head-on collisions, the speeds of both vehicles are added to give the collision speed.",
@@ -1293,6 +1294,35 @@ let GUIDELINES = versionAt(new URLSearchParams(location.search).get("version")) 
 // Checklist in pages (steps): 0 Level 1 (Physiological and Anatomical cards), 1 Level 2 (Mechanism of injury),
 // 2 Cautions. A page is shown only once "No criteria fulfilled" is ticked on every card before it (updateSteps).
 let stepNo = 0;
+// One in the Additions/clarifications box, where the version has it in this language
+const inBox = (item, version = GUIDELINES) => !!(item.clarified && version.clarifications?.[lang]);
+// A criterion's line: its tick box, text and ⓘ
+function criterionLine(item, level) {
+  const text = L(item);
+  const li = document.createElement("li");
+  if (item.child) li.className = "child";
+  if (item.adult) li.className = "adult";   // replaced by the children's version in Child mode
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.dataset.level = level;
+  box.dataset.text = text;   // used in the "criteria fulfilled" window
+  box.addEventListener("change", updateGuideResult);
+  const txt = document.createElement("span");
+  txt.append(...criterionNodes(item));
+  label.append(box, txt);
+  // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }), in the details window; a placeholder until the
+  // group writes it (the user's choices, 2026-12-22: every criterion its button now; its text unfolded in the
+  // card tried and taken back, 2026-12-23)
+  const row = document.createElement("div");
+  row.className = "crit-row";
+  const about = document.createElement("button");
+  about.type = "button"; about.className = "info-btn"; about.textContent = "i";
+  about.title = t("aboutCriterion"); about.setAttribute("aria-label", t("aboutCriterionAria", text));
+  about.addEventListener("click", () => showCriterionInfo(item, about));
+  row.append(label, about);
+  li.append(row);
+  return li;
+}
 function buildCriteria(groups, level) {
   let target = $("guideCards");
   if (level === "1" || level === "2") {
@@ -1323,39 +1353,19 @@ function buildCriteria(groups, level) {
       fs.append(note);
     }
     const ul = document.createElement("ul");
-    items.forEach(item => {
-      const text = L(item);
-      const li = document.createElement("li");
-      if (item.child) li.className = "child";
-      if (item.adult) li.className = "adult";   // replaced by the children's version in Child mode
-      const label = document.createElement("label");
-      const box = document.createElement("input");
-      box.type = "checkbox"; box.dataset.level = level;
-      box.dataset.text = text;   // used in the "criteria fulfilled" window
-      box.addEventListener("change", updateGuideResult);
-      const txt = document.createElement("span");
-      txt.append(...criterionNodes(item));
-      label.append(box, txt);
-      // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }), in the details window; a placeholder until the
-      // group writes it (the user's choices, 2026-12-22: every criterion its button now; its text unfolded in the
-      // card tried and taken back, 2026-12-23)
-      const row = document.createElement("div");
-      row.className = "crit-row";
-      const about = document.createElement("button");
-      about.type = "button"; about.className = "info-btn"; about.textContent = "i";
-      about.title = t("aboutCriterion"); about.setAttribute("aria-label", t("aboutCriterionAria", text));
-      about.addEventListener("click", () => showCriterionInfo(item, about));
-      row.append(label, about);
-      li.append(row);
-      ul.append(li);
-    });
+    items.filter(item => !inBox(item)).forEach(item => ul.append(criterionLine(item, level)));
     fs.append(ul);
     card.append(fs);
     target.append(card);
     cards.push(card);
   });
   // Under Level 2's criteria, the version's additions and clarifications, where it has them in this language
-  if (level === "2" && GUIDELINES.clarifications?.[lang]) target.append(clarificationsCard(GUIDELINES.clarifications[lang], stepNo));
+  const boxed = groups.flatMap(({ kind, items }) => items.filter(item => inBox(item)).map(item => ({ item, kind })));
+  if (boxed.length) {
+    const card = clarificationsCard(GUIDELINES.clarifications[lang], boxed[0], level);
+    target.append(card);
+    cards.push(card);
+  }
   // One small card under the page's cards (Level 1: Physiological and Anatomical together) to confirm they were
   // checked and nothing applies. It and the page's criteria exclude each other. It does not change the result.
   {
@@ -1397,18 +1407,24 @@ function buildCriteria(groups, level) {
   }
   stepNo++;   // one page per level
 }
-// A version's `clarifications`: a card as the criteria's, its edge black, nothing in it to tick
-function clarificationsCard(c, step) {
+// A version's `clarifications`: a card as the criteria's, with the criterion it is about to tick, Löf's text under it
+function clarificationsCard(c, { item, kind }, level) {
   const card = document.createElement("section");
-  card.className = "card clarify"; card.dataset.step = step;
-  const add = (tag, text, to = card) => { const el = document.createElement(tag); el.textContent = text; to.append(el); return el; };
-  add("h2", c.title);
-  add("h3", `${c.number} ${c.heading}`);
-  add("p", c.text);
-  add("p", c.examplesTitle);
-  const list = add("ul", "");
+  card.className = "card guide clarify";
+  card.dataset.step = stepNo; card.dataset.name = c.title; card.dataset.kind = kind; card.dataset.note = "";
+  const fs = document.createElement("fieldset");
+  fs.className = "criteria lvl" + level;
+  const add = (tag, text, to) => { const el = document.createElement(tag); el.textContent = text; to.append(el); return el; };
+  add("legend", c.title, fs);
+  add("ul", "", fs).append(criterionLine(item, level));
+  const said = add("div", "", fs);
+  said.className = "said";
+  add("p", c.text, said);
+  add("p", c.examplesTitle, said);
+  const list = add("ul", "", said);
   c.examples.forEach(example => add("li", example, list));
-  add("p", c.end);
+  add("p", c.end, said);
+  card.append(fs);
   return card;
 }
 // A criterion's text, the word its `underline` names ({ en, sv }) underlined, as on Löf's poster
@@ -1999,11 +2015,11 @@ function downloadGuidelinesPdf(version, notes = true) {
     text(heading, { size: 14, bold: true, x: inner, lead: 17 });
     y -= 7;
   };
-  // The version's additions and clarifications, before the cautions, on the second page: a box as the levels', in black (the
+  // The version's additions and clarifications, before the cautions, on the second page: a box in Level 2's colours, its criterion there and not in the list (the
   // user's request, 2026-12-25)
   const clarify = c => {
     if (pages.length < 2) newPage(); else y -= 18;
-    openFrame(c.title, "#ECECE6", "#1A1A1A");
+    openFrame(c.title, "#FFF3A8", "#F2DC1F");
     y -= 4;
     mark(c.number);
     text(c.heading, { x: indent, bold: true });
@@ -2033,6 +2049,7 @@ function downloadGuidelinesPdf(version, notes = true) {
       // (in line with the criteria's text, not the numbers: the user's request, 2026-12-25; not Observandum twice)
       if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, x: indent, before: 10, keep: 20 });
       for (const item of items) {
+        if (inBox(item, version)) { abouts.push([++n, L(item), L(item.about)]); continue; }
         // (as on Löf's poster, a child's criterion begins "Child:" and is a step in under the adults' it belongs to; the
         // numbers all stay in one column: the user's requests, 2026-12-25)
         // (an age in the criterion goes with the child, "Child (1–5 years): Heart rate <70 …": the user's request, 2026-12-25)
