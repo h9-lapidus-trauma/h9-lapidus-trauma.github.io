@@ -159,7 +159,7 @@ offer it.
   (the user's decision, the same day), so 2017 and 2026 have none yet: "None yet" in the box, no ⓘ but where the version
   itself has words (2026's 20, Löf's), the intro the same for all (its sentence on explanations left out for some hours; the user's decisions, the same day), no Full version to download. A new one is written at the top, with its build in `INTERPRETED`,
   `from` another, with only the `notes` that differ. Chosen in the version's box (`#versionMenu`, `versionColumns`: one button, "2024" (the interpretation's number on it tried and taken off, the user's decision, 2026-12-25), a
-  column each; the user's request, 2026-12-25, after a row in the ⓘs' window and a picker of its own the same day), for every ⓘ and Download's Full version, whose PDF names it (its menu row and file name don't: the user's requests, the same day);
+  column each; the user's request, 2026-12-25, after a row in the ⓘs' window and a picker of its own the same day), for every ⓘ and Download's Full version, whose PDF names it, "Interpretation ID: ba6fede" (its menu row and file name don't: the user's requests, the same day);
   `?build=` and `?interpretation=` in the address
   once chosen, the newest's too, so a copied link always opens the same (`shownToAddress`; the user's request, 2026-12-25). Both numbers are seven characters, as the variable definitions' builds (the user's request, 2026-12-25, after
   "Build 3"; an interpretation's year and count, "2026.1", tried and taken back the same day, too like the guidelines'

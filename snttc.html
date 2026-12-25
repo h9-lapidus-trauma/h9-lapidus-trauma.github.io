@@ -759,7 +759,7 @@ const STR = {
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
-    interpretation: "Interpretation", interpretationNo: n => `Interpretation ${n}`,
+    interpretation: "Interpretation", interpretationNo: n => `Interpretation ID: ${n}`,
     yearVersion: year => `${year} version`,
     critNumber: n => `Criterion ${n}`, critTag: level => level === "obs" ? "Caution" : `Level ${level} TTA`,
     infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
@@ -821,7 +821,7 @@ const STR = {
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
-    interpretation: "Tolkning", interpretationNo: n => `Tolkning ${n}`,
+    interpretation: "Tolkning", interpretationNo: n => `Tolknings-ID: ${n}`,
     yearVersion: year => `${year} års version`,
     critNumber: n => `Kriterium ${n}`, critTag: level => level === "obs" ? "Observandum" : `Traumalarm nivå ${level}`,
     infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
@@ -2172,7 +2172,7 @@ function downloadGuidelinesPdf(version, reading) {
   if (abouts.length) {
     newPage();
     text(t("aboutTitle"), { size: 14, bold: true });
-    // (as the year under the first page's title: the user's request, 2026-12-25)
+    // (as the year under the first page's title, "Interpretation ID: ba6fede": the user's requests, 2026-12-25)
     text(t("interpretationNo", reading.interpretation), { size: 11, colour: muted, before: 2 });
     text(t("aboutNote"), { size: 9.5, colour: muted, before: 6 });
     text(t("generalTitle"), { size: 11.5, bold: true, before: 14 });
