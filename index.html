@@ -487,6 +487,14 @@ try {
         </div>
         <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
       </a>
+      <!-- (a placeholder, its criteria still to be written in: the user's request, 2026-12-25) -->
+      <a class="tool" data-tool="transport" href="transport.dev.html">
+        <div>
+          <h3><span data-i18n="transportName">Prehospital Trauma Centre Transport Criteria</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
+          <p data-i18n="transportDesc">When to transport a trauma patient directly to a trauma centre</p>
+        </div>
+        <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
+      </a>
       <a class="tool" data-tool="mortality" href="mortality.dev.html">
         <div>
           <h3><span data-i18n="mortName">Mortality Predictor</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
@@ -573,6 +581,7 @@ const STR = {
     kiProfile: "KI profile ↗", more: "More →", close: "Close",
     grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
+    transportName: "Prehospital Trauma Centre Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
     group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
@@ -597,6 +606,7 @@ const STR = {
     kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
     grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
+    transportName: "Prehospitala kriterier för transport till traumacenter", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
@@ -883,7 +893,7 @@ function showPage() {
     if (link === now) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
   });
   home.hidden = !!now;
-  document.title = (now ? STR[lang][now.dataset.i18n] + " – " : "") + STR[lang].group;
+  // (the tab's title is the group's name on every one, as they are parts of one page: the user's request, 2026-12-25)
   // (on a phone, its link brought into view in the menu's row)
   if (now) menu.scrollLeft = now.offsetLeft - (menu.clientWidth - now.offsetWidth) / 2;
   const name = now ? now.hash : "";
