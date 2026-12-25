@@ -23,8 +23,7 @@
 try {
   var asked = new URLSearchParams(location.search).get("lang"), kept = null;
   try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
-  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
-             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept : "en";
   if (chosen === "sv") document.documentElement.classList.add("lang-pending");
 } catch (e) { /* shown as it is */ }
 </script>
@@ -698,7 +697,7 @@ let advancing = -1;
 let lang = (() => {
   const asked = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null); if (asked) return asked;   // ?lang=sv or ?lang=en first
   try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
-  return /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  return "en";
 })();
 // Two counts as text of one width: the shorter padded at its left with figure spaces (U+2007, a digit's width, not
 // collapsed by white-space: pre-line), so what follows them lines up (the result box's Level 1 and Level 2 lines)

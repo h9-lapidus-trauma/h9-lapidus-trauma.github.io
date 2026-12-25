@@ -71,8 +71,10 @@ offer it.
   site being public, those to be first, then by surname.
 - **Publications** on `index.html` (the user's request, 2026-12-23): its section, each article a row linking to its full text at the publisher's (a new
   tab), newest first: its title (the article's own, English in both languages), its year, its authors and journal as
-  Vancouver writes them, and "Full text →" ("Fulltext →"). From the app since the same day (Research ▸ Publications), its
-  link made from its DOI. (An article's text as a
+  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Master's theses** below the articles,
+  under a heading of their own, one card, newest first, their university and year in the journal's place, a link only with a DOI
+  (the user's request, 2026-12-25). Both from the group's Zotero library, by the tags `ddts-publication` and
+  `ddts-masterthesis` there (the user's decisions, 2026-12-25; nucleus's `_ZOTERO_PROGRAM`). (An article's text as a
   page of ours, its PDF on a page of its own and in a window over the start page were each tried and taken away the
   same day, the user's decision: the publisher's page alone. Its licence, CC BY-NC-ND 4.0, would allow sharing it
   unchanged.)
@@ -80,10 +82,10 @@ offer it.
   by the server itself; started anew the same day, the cards written by hand taken away): the People, Projects, Grants and
   Publications cards are drawn from `https://ki-ddts.github.io/content/research.json`, in a public GitHub repository of its
   own (`ki-ddts/content`) which the group's server writes within minutes of a switch in the app (Team ▸ People, Research ▸
-  Projects and Publications, a grant's window in Economy; nucleus's `server/_website.py`). **Never edited by hand**, and
+  Projects, a grant's window in Economy) or a tag in Zotero (publications); nucleus's `server/_website.py`. **Never edited by hand**, and
   nothing of it is in this repository. It holds `people` (name in the address, title their name, role { en, sv }, ki, uid),
   `projects` (name in the address, title and summary { en, sv }, status, members), `grants` (funder, kind, year, holders,
-  the main applicant first, amount in SEK, project) and `publications` (title, authors, journal, year, doi, members);
+  the main applicant first, amount in SEK, project) and `publications` (kind: article or thesis, title, authors, journal, year, doi, members);
   nobody is named who isn't on the site under People; what is public is decided on the server (by default since 2026-12-23, the user's decision, an admin's choice winning); and `tools` (id, name and description { en, sv }, badge, project),
   the published tools' cards (`data-tool`, drawn by `drawTools`: words, badge, order, which are shown; the user's decision,
   2026-12-23, managed in the app's Research ▸ Tools), a project's card listing its tools shown. The cards written in
@@ -352,15 +354,15 @@ offer it.
   starting 48 px below the menu.
 - **A page in a language by its address**: `?lang=sv` or `?lang=en` (`server.js`'s `siteLangFromAddress`) opens any
   page in it and keeps it as the browser's choice; the switch writes the language into the address
-  (`siteLangToAddress`, the page not loaded again), so a bookmark keeps it. Without it, the choice kept, else the
-  browser's language (the user's request, 2026-12-21).
+  (`siteLangToAddress`, the page not loaded again), so a bookmark keeps it. Without it, the choice kept, else
+  English, whatever the browser's language (the user's request, 2026-12-25; the browser's language before).
 - **A page never counts on what is new in `server.js`**: GitHub lets browsers keep each file for 10 minutes, apart, so
   for a while after a release a page may run with the old `server.js`. A function added to it is called only after
   `typeof … === "function"` (as `siteLangFromAddress`, `siteLangToAddress`); without that, the whole script stopped
   on a phone and the guidelines page (then Guideline-based Triage) showed no criteria (the user's report, 2026-12-21).
 - **Nothing moves as a page loads** (the user's report, 2026-12-22): each page preloads DM Sans (`<link
   rel="preload">`), and one to be shown in Swedish is kept unseen (`lang-pending`, set by a small script in its head
-  as `server.js`'s `?lang`, the kept choice or the browser's language decide) until its texts are put in Swedish, at
+  as `server.js`'s `?lang` or the kept choice decide) until its texts are put in Swedish, at
   most a second. A new page copies both from the others.
 - The site's files are kept as they were supplied; don't reformat them. Everything in the repository is served, so
   a file that isn't the site's (notes, other sources) is not kept here.

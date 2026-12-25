@@ -20,8 +20,7 @@
 try {
   var asked = new URLSearchParams(location.search).get("lang"), kept = null;
   try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
-  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
-             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept : "en";
   if (chosen === "sv") document.documentElement.classList.add("lang-pending");
 } catch (e) { /* shown as it is */ }
 </script>
@@ -580,7 +579,7 @@ const STR = {
     sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
     fundingLabel: "Funding",
     kiProfile: "KI profile ↗", more: "More →", close: "Close",
-    grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    masterTheses: "Master's theses", grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     transportName: "Prehospital Trauma Centre Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
@@ -605,7 +604,7 @@ const STR = {
     sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
     fundingLabel: "Finansiering",
     kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
-    grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    masterTheses: "Masteruppsatser", grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     transportName: "Prehospitala kriterier för transport till traumacenter", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
@@ -615,7 +614,7 @@ const STR = {
 };
 let lang = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null);   // ?lang=sv or ?lang=en first
 if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
-if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+if (!STR[lang]) lang = "en";
 // The group's content: its people, projects, grants and publications, as switched on for the website in the group's app
 // (GRP Lapidus Trauma) and published by the group's server within minutes, in a repository of its own (ki-ddts/content;
 // the user's decisions, 2026-12-23). Read as data, never run, and set as text alone. The page's own texts are in their
@@ -711,24 +710,30 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   });
   // (its title, authors and journal as Vancouver writes them, linking to its text at the publisher's by its DOI)
   const ended = text => /[.?!]$/.test(text) ? text : text + ".";
-  // (a card per year, in the content's order, the newest first; those without a year last, under no heading)
+  // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the master's
+  // theses below them all, one card under a heading of their own: the user's request, 2026-12-25)
   const years = new Map();
   const yearCard = year => {
     if (!years.has(year)) {
       const group = make("section", "", list("panel-publications"));
-      if (year) make("h3", "year-head", group).textContent = year;
+      if (year === "theses") key(make("h3", "year-head", group), "masterTheses");
+      else if (year) make("h3", "year-head", group).textContent = year;
       years.set(year, make("div", "year-card", group));
     }
     return years.get(year);
   };
-  publications.forEach(p => {
-    const card = make(p.doi ? "a" : "div", "tool pub", yearCard(String(p.year || "")));
+  const isThesis = p => p.kind === "thesis";
+  [...publications.filter(p => !isThesis(p)), ...publications.filter(isThesis)].forEach(p => {
+    const card = make(p.doi ? "a" : "div", "tool pub", yearCard(isThesis(p) ? "theses" : String(p.year || "")));
     if (p.year) card.dataset.year = p.year;
     const body = make("div", "", card);
     card.dataset.people = p.members.map(personOf).join(" ");
     make("h3", "", body).textContent = p.title;
     if (p.authors) make("p", "authors", body).textContent = ended(p.authors);
-    if (p.journal) {
+    if (isThesis(p)) {
+      const from = [p.journal, p.year].filter(Boolean).join(", ");
+      if (from) make("p", "", body).textContent = from + ".";
+    } else if (p.journal) {
       const line = make("p", "", body);
       make("span", "journal", line).textContent = p.journal.replace(/\.$/, "");
       line.append(".");

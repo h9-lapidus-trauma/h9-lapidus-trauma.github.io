@@ -17,8 +17,7 @@
 try {
   var asked = new URLSearchParams(location.search).get("lang"), kept = null;
   try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
-  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept
-             : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept : "en";
   if (chosen === "sv") document.documentElement.classList.add("lang-pending");
 } catch (e) { /* shown as it is */ }
 </script>
@@ -247,7 +246,7 @@ const STR = {
 };
 let lang = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null);   // ?lang=sv or ?lang=en first
 if (!lang) try { lang = localStorage.getItem(LANG_KEY); } catch { /* blocked */ }
-if (!STR[lang]) lang = /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+if (!STR[lang]) lang = "en";
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
