@@ -209,6 +209,15 @@ try {
   .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
   /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
   .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
+  /* Additions/clarifications, under Level 2's criteria: a black edge (the user's request, 2026-12-25); its title the
+     criteria cards' (fieldset.criteria legend) */
+  .level-group.lvl2 .card.clarify { border-left-color: #1A1A1A; }
+  .clarify h2 { margin-top: 0; display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+  .clarify h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 500; line-height: 1.4; }
+  .clarify p { margin: 0 0 8px; line-height: 1.4; }
+  .clarify ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "–  "; line-height: 1.4; }
+  .clarify li + li { margin-top: 2px; }
+  .clarify p:last-child { margin-bottom: 0; }
   .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: var(--ink); }   /* (dark as Level 2's: the user's request, 2026-12-25) */
   .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
   .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
@@ -992,6 +1001,29 @@ const GUIDELINE_VERSIONS = [{
               "utlösa traumalarm." } },   // (e-scooters and the 35 km/h sentence new in 2026)
     ] },
   ],
+  // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
+  // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
+  clarifications: { en: {
+    title: "Additions/clarifications", number: "20", heading: "*Unprotected patient exposed to high-energy trauma",
+    text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
+          "has been exposed to high-energy trauma, " +
+          "and there is a risk of severe injury despite stable vital signs. The figure of 35 km/h should be regarded as a guide value.",
+    examplesTitle: "Examples:",
+    examples: ["Thrown from a galloping horse", "Kicked/trampled by a horse (abdomen/chest/head/pelvis)",
+               "Skier/sledder/cyclist colliding with a fixed object at high speed (>35 km/h)",
+               "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV/e-scooter accident"],
+    end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
+  }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
+    title: "Tillägg/förtydliganden", number: "20", heading: "*Oskyddad person som utsatts för högenergetiskt våld",
+    text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
+          "och det finns risk för svåra skador trots stabila vitalparametrar. Siffran 35 km/h ska ses som ett riktmärke.",
+    examplesTitle: "Exempel kan vara:",
+    examples: ["Avkastad av häst i galopp", "Sparkad/trampad av häst i buk/thorax/huvud/bäcken",
+               "Skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål",
+               "Kollisionsolyckor i hög fart (över 35 km/h) i skidbacke", "Olycka med vattenskoter eller vattenskidor",
+               "Olycka med snöskoter/fyrhjuling/elsparkcykel"],
+    end: "Rörelsebegränsad patient eller trafikolycka per se ska inte automatiskt utgöra skäl för att utlösa traumalarm.",
+  } },
   observandum: [
     { group: { en: "Cautions", sv: "Observandum" },
       none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
@@ -1063,6 +1095,29 @@ const GUIDELINE_VERSIONS = [{
               "olycka med snöskoter/fyrhjuling." } },
     ] },
   ],
+  // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
+  // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
+  clarifications: { en: {
+    title: "Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
+    text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
+          "has been exposed to high-energy trauma, " +
+          "and there is a risk of severe injury despite stable vital signs.",
+    examplesTitle: "Examples:",
+    examples: ["Thrown from a galloping horse", "Kicked/trampled by a horse (abdomen/chest/head/pelvis)",
+               "Skier/sledder/cyclist colliding with a fixed object at high speed (>35 km/h)",
+               "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV accident"],
+    end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
+  }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
+    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
+          "och det finns risk för svåra skador trots stabila vitalparametrar.",
+    examplesTitle: "Exempel kan vara:",
+    examples: ["Avkastad av häst i galopp", "Sparkad/trampad av häst i buk/thorax/huvud/bäcken",
+               "Skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål",
+               "Kollisionsolyckor i hög fart (över 35 km/h) i skidbacke", "Olycka med vattenskoter eller vattenskidor",
+               "Olycka med snöskoter/fyrhjuling"],
+    end: "Rörelsebegränsad patient eller trafikolycka per se ska inte automatiskt utgöra skäl för att utlösa traumalarm.",
+  } },
   observandum: [
     { group: { en: "Cautions", sv: "Observandum" },
       none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
@@ -1299,6 +1354,8 @@ function buildCriteria(groups, level) {
     target.append(card);
     cards.push(card);
   });
+  // Under Level 2's criteria, the version's additions and clarifications, where it has them in this language
+  if (level === "2" && GUIDELINES.clarifications?.[lang]) target.append(clarificationsCard(GUIDELINES.clarifications[lang], stepNo));
   // One small card under the page's cards (Level 1: Physiological and Anatomical together) to confirm they were
   // checked and nothing applies. It and the page's criteria exclude each other. It does not change the result.
   {
@@ -1339,6 +1396,20 @@ function buildCriteria(groups, level) {
     }));
   }
   stepNo++;   // one page per level
+}
+// A version's `clarifications`: a card as the criteria's, its edge black, nothing in it to tick
+function clarificationsCard(c, step) {
+  const card = document.createElement("section");
+  card.className = "card clarify"; card.dataset.step = step;
+  const add = (tag, text, to = card) => { const el = document.createElement(tag); el.textContent = text; to.append(el); return el; };
+  add("h2", c.title);
+  add("h3", `${c.number} ${c.heading}`);
+  add("p", c.text);
+  add("p", c.examplesTitle);
+  const list = add("ul", "");
+  c.examples.forEach(example => add("li", example, list));
+  add("p", c.end);
+  return card;
 }
 // A criterion's text, the word its `underline` names ({ en, sv }) underlined, as on Löf's poster
 function criterionNodes(item) {
@@ -1920,16 +1991,40 @@ function downloadGuidelinesPdf(version, notes = true) {
   const levels = [[version.level1, t("lvlTag", 1), "#F7DCDA", "#AD3533"],
                   [version.level2, t("lvlTag", 2), "#FFF3A8", "#F2DC1F"],
                   [version.observandum, t("infoObs"), "#E8EEF5", "#2E56A6"]];
-  for (const [groups, heading, wash, colour] of levels) {
-    if (!groups || !groups.length) continue;
-    const cautions = groups === version.observandum;
-    y -= 18;
-    if (y - 24 - 60 < bottom) newPage();   // (not left alone at a page's foot)
+  // A box's top: its heading on its wash, a line under it
+  const openFrame = (heading, wash, colour) => {
     ops.push(`${pdfColour(wash)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} 24 re f`,
              `${pdfColour(colour)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} ${line} re f`);   // (a line under it too)
     frame = { colour, top: y };
     text(heading, { size: 14, bold: true, x: inner, lead: 17 });
     y -= 7;
+  };
+  // The version's additions and clarifications, before the cautions, on the second page: a box as the levels', in black (the
+  // user's request, 2026-12-25)
+  const clarify = c => {
+    if (pages.length < 2) newPage(); else y -= 18;
+    openFrame(c.title, "#ECECE6", "#1A1A1A");
+    y -= 4;
+    mark(c.number);
+    text(c.heading, { x: indent, bold: true });
+    text(c.text, { x: indent, before: 4 });
+    text(c.examplesTitle, { x: indent, before: 4 });
+    for (const example of c.examples) {
+      y -= 2;
+      if (y - room(example, 10.5, 14.7, indent + 14) < bottom) newPage();
+      ops.push(`BT ${pdfColour("#1A1A1A")} rg ${indent.toFixed(2)} ${(y - 14.7).toFixed(2)} Td ${pdfShow("–", 10.5)} ET`);
+      text(example, { x: indent + 14 });
+    }
+    text(c.end, { x: indent, before: 6 });
+    closeFrame();
+  };
+  for (const [groups, heading, wash, colour] of levels) {
+    if (!groups || !groups.length) continue;
+    const cautions = groups === version.observandum;
+    if (cautions && version.clarifications?.[lang]) clarify(version.clarifications[lang]);
+    y -= 18;
+    if (y - 24 - 60 < bottom) newPage();   // (not left alone at a page's foot)
+    openFrame(heading, wash, colour);
     if (cautions) {
       text(t("obsNote"), { size: 9.5, colour: muted, x: inner, before: 4 });
       y -= 4;
