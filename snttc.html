@@ -440,7 +440,7 @@ try {
   .top-row #guidePdf { padding: 8px; }
   .top-row #guidePdf[hidden] { display: none; }
   .top-row #guidePdf svg { width: 18px; height: 18px; }
-  .top-row .menu { width: max-content; }   /* (With notes, Without notes: as wide as they are) */
+  .top-row .menu { width: max-content; }   /* (Full version, Criteria only: as wide as they are) */
   .top-row .menu:focus { outline: none; }   /* (the row the arrows are on is tinted) */
   .top-row .menu li { display: block; }
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -567,8 +567,8 @@ try {
         </button>
         <ul class="menu" id="pdfMenu" role="menu" aria-label="Download" tabindex="-1" hidden
             data-i18n-attr="aria-label:downloadPdf">
-          <li id="pdfWith" role="menuitem"><span class="name" data-i18n="withNotes">With notes</span></li>
-          <li id="pdfWithout" role="menuitem"><span class="name" data-i18n="withoutNotes">Without notes</span></li>
+          <li id="pdfWith" role="menuitem"><span class="name" data-i18n="withNotes">Full version</span></li>
+          <li id="pdfWithout" role="menuitem"><span class="name" data-i18n="withoutNotes">Criteria only</span></li>
         </ul>
       </div>
     </div>
@@ -701,7 +701,7 @@ const STR = {
     gIntro: "Trauma team activation according to the Swedish National Trauma Triage Criteria (SNTTC), published by Säker Traumavård and Löf. Translated into English by our research group. Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.",
     emptyVersion: "This version's criteria haven't been added yet.",
     downloadPdf: "Download",   // (the criteria as a PDF; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22)
-    withNotes: "With notes", withoutNotes: "Without notes",
+    withNotes: "Full version", withoutNotes: "Criteria only",   // ("With notes", "Without notes" until the user's request, 2026-12-25)
     aboutCriterion: "What counts as fulfilled", aboutCriterionAria: c => `What counts as fulfilling: ${c}`,
     aboutMissing: "What counts as fulfilling this criterion hasn't been written yet.",
     clear: "Clear", models: "Models",
@@ -768,7 +768,7 @@ const STR = {
     gIntro: "Traumalarm enligt Nationella traumalarmskriterier, utgivna av Säker Traumavård och Löf. Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på Löfs riktlinjer och vår kliniska bedömning.",
     emptyVersion: "Den här versionens kriterier har inte lagts in än.",
     downloadPdf: "Ladda ner",
-    withNotes: "Med kommentarer", withoutNotes: "Utan kommentarer",
+    withNotes: "Fullständig version", withoutNotes: "Endast kriterier",
     aboutCriterion: "Vad som räknas som uppfyllt", aboutCriterionAria: c => `Vad som räknas som uppfyllt: ${c}`,
     aboutMissing: "Vad som räknas som uppfyllt för det här kriteriet har inte skrivits än.",
     clear: "Rensa", models: "Modeller",
@@ -2115,7 +2115,7 @@ function downloadGuidelinesPdf(version, notes = true) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-// Its menu, With notes and Without notes: classifier.html's model menu
+// Its menu, Full version (with the notes) and Criteria only: classifier.html's model menu
 const pdfBtn = $("guidePdf"), pdfMenu = $("pdfMenu"), pdfRows = [...pdfMenu.children];
 let pdfActive = 0;
 function markPdfRow(i) {

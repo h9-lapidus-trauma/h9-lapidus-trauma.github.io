@@ -168,8 +168,8 @@ offer it.
   it (`:focus-visible`, so a click's focus doesn't keep it); always on a touch screen; its room kept
   (the user's request, 2026-12-22).
   **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a plain `button.model-btn` with a download arrow, no outline (the word its tooltip) at the far right of the ← Tools row
-  (`.top-row`; it opens a menu, `#pdfMenu`, classifier.html's model menu: With notes, Without notes ("Med kommentarer", "Utan
-  kommentarer"), without leaving out the `about` texts' page, the user's request, 2026-12-25; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
+  (`.top-row`; it opens a menu, `#pdfMenu`, classifier.html's model menu: Full version, Criteria only ("Fullständig version", "Endast
+  kriterier"; "With notes", "Without notes" first), the latter leaving out the `about` texts' page, the user's request, 2026-12-25; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
   over the print dialog): every criterion of the version shown, in the page's language, by level (each heading
   on the page's own wash for it: Level 1 red, Level 2 yellow, Observandum blue with its note, the text dark in all three, as the page's own level tags; the user's requests, 2026-12-25), each group's criteria numbered 1, 2, … through both levels,
   the number in bold, centred in its column, without a full stop; **the level is shown by a frame in its colour round all its criteria**, a line under its heading too, but none round the notes, every text dark (`frame`, `closeFrame`; coloured numbers, numbers in coloured squares and an edge at the left alone tried and taken back, 2026-12-25; the user's request, 2026-12-23, numbering as in the group's
