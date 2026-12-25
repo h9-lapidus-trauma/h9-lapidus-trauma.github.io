@@ -104,7 +104,7 @@ offer it.
   hidden, then shown as any card, its "Internal" badge ("Intern") in sky blue (`--network`, #075985 on #E0F2FE; KI's plum and indigo too like the
   Developer badge's magenta, teal read as green, slate grey: the user's reports, 2026-12-22), its Open button the others' blue,
   linking straight to the server once it answers; never shown otherwise (the user's request, 2026-12-21). Its `href` is its fallback page.
-  **Report** (the TTA decision with a patient ID, on `classifier.html`; on `guidelines.html` too until the user's
+  **Report** (the TTA decision with a patient ID, on `classifier.html`; on `snttc.html` too until the user's
   request, 2026-12-23, which took it and the Unfinished cases off that page entirely, New case staying in Next's place
   on its final page) likewise: shown only
   while the server answers (`reportAvailable`), and with it the Unfinished cases (cases not yet reported); New case
@@ -138,7 +138,9 @@ offer it.
   coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two proofs of concept,
   Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Proof of concept badge). Each says
   which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
-- `guidelines.html`: Swedish National Trauma Triage Criteria ("Nationella traumalarmskriterier"), a checklist of them (Säker Traumavård, Löf). **One name everywhere** (the user's decision, 2026-12-25, as in the group's manuscript and Holmberg's studies): that is the criteria's name in English, SNTTC its abbreviation, given in the page's introduction and not in titles (the user's request, the same day), "TTA criteria" the general description, "Nationella traumalarmskriterier" the Swedish; never "Trauma Triage Guidelines", "Trauma Team Activation Criteria" as a name, or SNTTAC. The tool's card has the same name (index.html, cytoplasm's website.swift, nucleus's `_TOOLS_PROGRAM`). **Löf's brochures** are
+- `guidelines.html`: the next page's address until 2026-12-25, leading on to it with its `?version=` (links and downloaded PDFs
+  have it: never remove it or give it to another page). Other guidelines get a page each, named after them (the user's request).
+- `snttc.html`: Swedish National Trauma Triage Criteria ("Nationella traumalarmskriterier"), a checklist of them (Säker Traumavård, Löf). **One name everywhere** (the user's decision, 2026-12-25, as in the group's manuscript and Holmberg's studies): that is the criteria's name in English, SNTTC its abbreviation, given in the page's introduction and not in titles (the user's request, the same day), "TTA criteria" the general description, "Nationella traumalarmskriterier" the Swedish; never "Trauma Triage Guidelines", "Trauma Team Activation Criteria" as a name, or SNTTAC. The tool's card has the same name (index.html, cytoplasm's website.swift, nucleus's `_TOOLS_PROGRAM`). **Löf's brochures** are
   neither hosted nor linked to (the user's decision, 2026-12-23; copies of ours, then links to Löf's and the Internet
   Archive's, tried before and never released): the reference alone names them. The references are written as Vancouver's: "Säker Traumavård. Nationella
   traumalarmskriterier: uppdatering 2024. Löf …; 2024." (title and subtitle joined by a colon).
@@ -166,7 +168,8 @@ offer it.
   it (`:focus-visible`, so a click's focus doesn't keep it); always on a touch screen; its room kept
   (the user's request, 2026-12-22).
   **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a plain `button.model-btn` with a download arrow, no outline (the word its tooltip) at the far right of the ← Tools row
-  (`.top-row`; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
+  (`.top-row`; it opens a menu, `#pdfMenu`, classifier.html's model menu: With notes, Without notes ("Med kommentarer", "Utan
+  kommentarer"), without leaving out the `about` texts' page, the user's request, 2026-12-25; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
   over the print dialog): every criterion of the version shown, in the page's language, by level (each heading
   on the page's own wash for it: Level 1 red, Level 2 yellow, Observandum blue with its note, the text dark in all three, as the page's own level tags; the user's requests, 2026-12-25), each group's criteria numbered 1, 2, … through both levels,
   the number in bold, centred in its column, without a full stop; **the level is shown by a frame in its colour round all its criteria**, a line under its heading too, but none round the notes, every text dark (`frame`, `closeFrame`; coloured numbers, numbers in coloured squares and an edge at the left alone tried and taken back, 2026-12-25; the user's request, 2026-12-23, numbering as in the group's
@@ -178,8 +181,8 @@ offer it.
   headings in line with the criteria's text, not the numbers (the user's request, 2026-12-25),
   the reference; last, on a page of their own, the `about` texts, each under its criterion (`aboutTitle`, `aboutNote`), after
   the general comments (`generalComments`, in the PDF alone; the
-  user's request, 2026-12-25, after the group's supplement), only those written; each page's foot the version's
-  address and page n / m (no date: the user's request, 2026-12-25); A4, "2024 version" ("2024 års version") under its title (the user's request, 2026-12-25), named "TITLE (YEAR).pdf". Written by the page itself
+  user's request, 2026-12-25, after the group's supplement), only those written; each page's foot page n / m, the last
+  page's the version's address too, centred, that once (no date; the user's requests, 2026-12-25); A4, "2024 version" ("2024 års version") under its title (the user's request, 2026-12-25), named "TITLE (YEAR).pdf". Written by the page itself
   (`downloadGuidelinesPdf`, `pdfFile`), no library: in DM Sans, embedded (the user's request, 2026-12-25),
   from `fonts/DMSans-pdf-Regular.ttf` and `-Bold.ttf`, fetched at the first download (`loadPdfFonts`; PDF's built-in
   Helvetica and Symbol if that fails), kerned by `pdfShow`; ≤ and ≥ at free codes, any other character outside WinAnsi
@@ -279,7 +282,7 @@ offer it.
   repository is public there, its history and notes too, so nothing secret ever goes in.
   `.nojekyll` (empty) keeps GitHub from running Jekyll, which would turn `README.md` and `CLAUDE.md` into pages.
 - Every page is self-contained (its CSS and JavaScript inline) but for the group's content (the start page's, above) and `server.js`, which all seven share
-  (`index.html`, `triage.html`, `guidelines.html`, `classifier.html`, `mortality.dev.html`, `variables.dev.html`,
+  (`index.html`, `triage.html`, `snttc.html`, `classifier.html`, `mortality.dev.html`, `variables.dev.html`,
   `registry.dev.html`); nothing is built (the variable definitions' JSON is made by the app, above). Supplied together on 2026-12-21
   (the user's `frontend` folder), replacing the earlier landing page.
 
