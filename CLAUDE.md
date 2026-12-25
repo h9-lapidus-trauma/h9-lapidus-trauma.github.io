@@ -12,7 +12,7 @@ installs it, and the GitLab project carries the topic `not-a-package`, so the ap
 offer it.
 
 - `index.html`: the landing page, the group's tools; a tool still being tried out
-  has a "Proof of concept" badge ("Konceptbevis", amber, `.badge.poc`: none now, the Swedish National Trauma Triage Guidelines' taken away at the user's request,
+  has a "Proof of concept" badge ("Konceptbevis", amber, `.badge.poc`: none now, the Swedish National Trauma Triage Criteria' taken away at the user's request,
   2026-12-22; Prototype until the
   user's request, 2026-12-22). **Tags are on the start page's cards alone** (the user's decision, 2026-12-22): a
   tool's page has none beside its title (Internal, Developer and Proof of concept were there, as on its card, until
@@ -138,7 +138,7 @@ offer it.
   coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two proofs of concept,
   Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Proof of concept badge). Each says
   which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
-- `guidelines.html`: Swedish National Trauma Triage Guidelines ("Svenska nationella riktlinjer för traumatriage"; Guideline-based Triage until the user's request, 2026-12-22), a checklist of the Swedish national trauma team activation criteria (Säker Traumavård, Löf). **Löf's brochures** are
+- `guidelines.html`: Swedish National Trauma Triage Criteria ("Nationella traumalarmskriterier"), a checklist of them (Säker Traumavård, Löf). **One name everywhere** (the user's decision, 2026-12-25, as in the group's manuscript and Holmberg's studies): that is the criteria's name in English, SNTTC its abbreviation, given in the page's introduction and not in titles (the user's request, the same day), "TTA criteria" the general description, "Nationella traumalarmskriterier" the Swedish; never "Trauma Triage Guidelines", "Trauma Team Activation Criteria" as a name, or SNTTAC. The tool's card has the same name (index.html, cytoplasm's website.swift, nucleus's `_TOOLS_PROGRAM`). **Löf's brochures** are
   neither hosted nor linked to (the user's decision, 2026-12-23; copies of ours, then links to Löf's and the Internet
   Archive's, tried before and never released): the reference alone names them. The references are written as Vancouver's: "Säker Traumavård. Nationella
   traumalarmskriterier: uppdatering 2024. Löf …; 2024." (title and subtitle joined by a colon).
@@ -155,24 +155,43 @@ offer it.
   and never selects a word (the user's request, 2026-12-23). Its tick box is level with its first line when it wraps.
   **Each criterion has an ⓘ** at its row's right end, inside the row's wash (`.crit-row`: the tick box and text, its
   label, and the ⓘ; the result box's `button.info-btn` as it is; the user's requests, 2026-12-22, the ⓘ beside the
-  wash, outside it, tried first). It opens the details window, the criterion its title and what counts as fulfilling
+  wash, outside it, tried first). It opens the details window, its title the criterion's number (the PDF's,
+  `criterionPlace`; a caution has none) with a tag, "Level 1 TTA", "Level 2 TTA" or "Caution", and the criterion smaller on a line below (the user's request, 2026-12-25), and what counts as fulfilling
   it, the item's `about` ({ en, sv }), below (its text unfolded under the row instead tried and taken back, the
-  user's requests, 2026-12-22 and 23). None is written yet: each says "What counts as fulfilling this criterion
-  hasn't been written yet" until the group writes them in (the user's choice, 2026-12-22, over drafts of ours or ⓘs
-  only where written). Where there is a pointer the ⓘ is seen only while its row is hovered or the keyboard on
+  user's requests, 2026-12-22 and 23). The texts are `CRITERIA_NOTES`, by the criterion's number, for every version:
+  the group's rules for its reviews, from its study's supplement, in the present and translated (the user's decision, 2026-12-25);
+  the unprotected patient's begins with Löf's words and examples (its own `about`). 2–4 (the supplement has only the
+  study's method there) and the children's have none and say "What counts as fulfilling this criterion hasn't been written yet"
+  (the user's choice, 2026-12-22). No small text under a criterion any more (2026-12-25). Where there is a pointer the ⓘ is seen only while its row is hovered or the keyboard on
   it (`:focus-visible`, so a click's focus doesn't keep it); always on a touch screen; its room kept
   (the user's request, 2026-12-22).
-  **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a `button.secondary` centred at the page's end on
-  every page of the checklist (none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
-  over the print dialog): every criterion of the version shown, in the page's language, by level (Level 1
-  red, Level 2 olive, Observandum grey with its note), each group's criteria numbered 1, 2, … through both levels,
-  the number in bold in the margin in its level's colour (the user's request, 2026-12-23, numbering as in the group's
-  supplements, after bullets; the cautions keep bullets), children's and adults' marked "(Barn <15 år)", "(Vuxen)",
-  hints and any `about` text below them, kept on one page with their criterion; the reference last; each page's foot the version's
-  address, the day it was made and page n / m; A4, named "TITLE YEAR.pdf". Written by the page itself
-  (`downloadGuidelinesPdf`, `pdfFile`), no library: PDF's built-in Helvetica (nothing embedded), Symbol for ≤ and ≥
-  (outside Helvetica's character set; any other character outside WinAnsi becomes "?"), lines measured with the
-  browser's Helvetica or Arial. Checked by rendering it with PDFKit, 2026-12-22.
+  **Download** ("Ladda ner"; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22), a plain `button.model-btn` with a download arrow, no outline (the word its tooltip) at the far right of the ← Tools row
+  (`.top-row`; the user's request, 2026-12-25; at the page's end until then; in the picker's list and beside the picker tried the same day; none for a placeholder version; the user's request, 2026-12-22: a file downloaded,
+  over the print dialog): every criterion of the version shown, in the page's language, by level (each heading
+  on the page's own wash for it: Level 1 red, Level 2 yellow, Observandum blue with its note, the text dark in all three, as the page's own level tags; the user's requests, 2026-12-25), each group's criteria numbered 1, 2, … through both levels,
+  the number in bold, centred in its column, without a full stop; **the level is shown by a frame in its colour round all its criteria**, a line under its heading too, but none round the notes, every text dark (`frame`, `closeFrame`; coloured numbers, numbers in coloured squares and an edge at the left alone tried and taken back, 2026-12-25; the user's request, 2026-12-23, numbering as in the group's
+  supplements, after bullets; the cautions have dashes in the numbers' column, bullets until 2026-12-25), a child's beginning "Barn:" (with its age where it has one, "Barn (1–5 år): Puls …"; on the page, where Child is chosen, "1–5 år: Puls …") and a step in under
+  the adults' it belongs to, as on Löf's poster, the numbers all in one column (a child's has
+  none, `sameNumber`: **the numbers are exactly those the group's reviewers use**, 1–20 in ribosome's `tta_criteria_mapping`,
+  the user's decision, 2026-12-25; ribosome's tests compare the two; never renumber one alone, the reviews made are by
+  these numbers), an adults' as it is, without "(Vuxen)" since 2026-12-25, the groups'
+  headings in line with the criteria's text, not the numbers (the user's request, 2026-12-25),
+  the reference; last, on a page of their own, the `about` texts, each under its criterion (`aboutTitle`, `aboutNote`), after
+  the general comments (`generalComments`, in the PDF alone; the
+  user's request, 2026-12-25, after the group's supplement), only those written; each page's foot the version's
+  address and page n / m (no date: the user's request, 2026-12-25); A4, named "TITLE (YEAR).pdf". Written by the page itself
+  (`downloadGuidelinesPdf`, `pdfFile`), no library: in DM Sans, embedded (the user's request, 2026-12-25),
+  from `fonts/DMSans-pdf-Regular.ttf` and `-Bold.ttf`, fetched at the first download (`loadPdfFonts`; PDF's built-in
+  Helvetica and Symbol if that fails), kerned by `pdfShow`; ≤ and ≥ at free codes, any other character outside WinAnsi
+  becomes "?". Checked by rendering it with PDFKit.
+  **The versions' English follows Löf's poster** (the user's texts, 2026-12-25; not the Swedish): the words the poster
+  underlines (`underline`, `criterionNodes`, every place they stand), `ENGLISH_STRINGS` (title, level headings,
+  cautions' text, before the page's own: `t`). Above the reference, page and PDF, both languages, one note alone: what a child is
+  (`notesTitle`, `childNote`; translation notes, on the systolic and the seatbelt, removed: the user's decision, 2026-12-25).
+  2017 and 2026 are 2024's but for: 2017 has no unprotected patient (20); 2026's burns have high voltage >1 kV, and its 20 has
+  35 km/h as a guide value and e-scooters (no "additions/clarifications" in 18 or 20: the user's request, 2026-12-25).
+  **Criterion 18 (motorcycle; 22 until the numbers were merged) is for adults and children** in every version and language (the user's decision, 2026-12-25;
+  adults' alone before).
   **Versions** (the user's request, 2026-12-22: a version history like the variable definitions' builds, but published
   by the group itself): `GUIDELINE_VERSIONS`, written by hand in the page, newest first, each its name (`v1`, `v2`, `v3`, counted up), its
   `year` (2017, 2024, 2026), its `date`, its source and its criteria; a version is added at the top and released, never changed once published. On a
@@ -184,15 +203,16 @@ offer it.
   request, 2026-12-22): its button says the version shown, its year alone, "2017", the newest's too (the user's requests, 2026-12-22, after "2017 (Version 1)", and after
   Latest for the newest: the year says which criteria are ticked against and stays true in a screenshot), and
   opens a box (`.versions`, the build box's values) with a field, "Search" ("Sök"; "Specify a version" until the user's request, 2026-12-22), and every
-  version below it, newest first, each its year then its number written out ("2026  Version 3"; the user's choices,
+  version below it, newest first, each its year, then what it is ("2026  Revision 2", "2024  Revision 1", "2017  Original": the user's request, 2026-12-25, after "Version 3"; the user's choices,
   2026-12-22, after the years alone as names, then each with its month, then "v3  2026", then "2026  v3"; the address
-  and the report keep `v3`), the shown one tinted (a Latest tag in its row tried
+  says the year), the shown one tinted (a Latest tag in its row tried
   and taken away, the user's request, 2026-12-22);
   typing narrows them by name or year ("No version starts with …"). Each version's `date`, kept for the record and not
   shown, is the month it was published, YYYY-MM, as
   far as Löf's material shows (2026-11, 2024-10, 2016-12, each source in a comment, the user to confirm each; the user's request, 2026-12-22). (The model picker's menu with "Version 2024" on its button, a line saying what each is, the year as
   the sentence's last word and the Latest tag on the button were each tried the same day.) Choosing another starts
-  over as another age group does; `?version=` opens one (the one it opens on has none). (The report sent
+  over as another age group does; `?version=2024` opens one, by its year (`versionAddress`; the user's request, 2026-12-25;
+  a second of the same year `2026-2`, the first keeping its year alone; the older `v2` still opens it, `versionAt`; the one it opens on has none). (The report sent
   `guidelineVersion`, and an unfinished case remembered its version, until both were taken off the page, 2026-12-23.) v3 (2026), v2 (2024) and v1 (2017) are listed (the user's
   requests, 2026-12-22), each with its criteria (2026 and 2017 from Löf's brochures, in 2024's wording, the user's
   requests, 2026-12-23; a 2028 listed ahead taken away, 2026-12-23, as it doesn't exist). A version without criteria
@@ -244,8 +264,13 @@ offer it.
   tried and taken away the same day.) A registry is added by a line in `index.json`, after checking its definitions
   hold nothing that isn't to be public (TriageAkuten's variables name its reviewers, so it isn't listed). Made public as any
   developer tool (above), and `variables/` taken out of `.gitignore`, with the links between its two pages.
+- `icon.png` (180 px), `favicon.ico` (16, 32, 48 px; asked for by browsers by themselves) and `icon-touch.png` (a phone's home screen, on white), all drawn from `icon.svg`, which no page links: the site's icon in
+  the browser's tab, a computer's screen in the site's dark blue, `--accent`, with a red drop of blood on it (the user's idea, 2026-12-25; the drop alone, a white heartbeat line on dark blue, the app's icon simplified, dark and in KI's plum, tried first; not KI's seal: unreadable that small, and KI's to allow), linked in every page's head: a
+  new page has the same two links; count their `?v=` up on every page when the icon changes, as browsers keep the old one. Without one Safari shows the address's first character.
 - `KI_digital_logotyp_positiv_RGB.svg`: Karolinska Institutet's logo, as KI supplies it.
-- `fonts/`: DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+- `fonts/`: DM Sans (SIL Open Font License, `OFL.txt`), self-hosted so no visitor data goes to Google. The woff2 are the
+  pages'; `DMSans-pdf-*.ttf` the PDF's alone: Google Fonts' variable DM Sans made static with fontTools (wght 400 and 700,
+  opsz 14) and cut down to WinAnsi with ≤ and ≥, kerning kept and ligatures not (`pdfShow` counts on it).
 - **Publishing** (set up by the user, 2026-12-21): GitLab push-mirrors the project (Settings ▸ Repository ▸
   Mirroring repositories, protected branches alone, with a fine-grained GitHub token of a year's validity) to GitHub's
   `ki-ddts/ki-ddts.github.io` (public, SHA-1, in the organisation `ki-ddts`, renamed

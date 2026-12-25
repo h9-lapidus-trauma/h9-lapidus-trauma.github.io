@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title data-i18n="title">AI-based Triage</title>
+<link rel="icon" href="icon.png?v=5" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="icon-touch.png?v=5">
 <!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
      then shifts (the user's report, 2026-12-22) -->
 <link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -191,8 +193,9 @@ try {
   .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
   /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
      as wide as the page column (46rem), its text lines up with the page title and intro. */
-  .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 6px 19px 22px; line-height: 1.55; }
+  .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 13px 19px 22px; line-height: 1.55; }   /* (13px and the line's own room above its letters: as much as at the left) */
   .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
+  .model-info .dlg-body > :first-child { margin-top: 0; }
   .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
   .model-info .dlg-body ul { padding-left: 1.2rem; }
   .model-info .dlg-body a { color: var(--accent); }

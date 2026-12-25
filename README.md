@@ -4,7 +4,7 @@ The website of Data-Driven Trauma Science, a research group at Karolinska Instit
 (GitHub Pages, mirrored from GitLab). Static pages, each complete in itself, in English and Swedish.
 
 - `index.html`: the start page, with the group's news, projects, tools, publications, grants and people under one menu.
-- `guidelines.html`: the Swedish National Trauma Triage Guidelines.
+- `guidelines.html`: the Swedish National Trauma Triage Criteria (SNTTC).
 - `classifier.html`: AI-based Triage, served by the group's own server; `triage.html` leads there, or says that it is
   only available on the hospital network.
 - `server.js`: what the pages share about the group's server.
