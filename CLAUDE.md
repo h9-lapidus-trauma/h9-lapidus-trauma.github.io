@@ -138,8 +138,20 @@ offer it.
   coefficients of Champion 1990; probability of death; under 15 the blunt ones), both real, and two proofs of concept,
   Physiology model and AI model, whose formulas are made up and say so (a dashed card, a Proof of concept badge). Each says
   which values it still needs. RTS alone has no probability here: TRISS is the published way to one.
-- `guidelines.html`: the next page's address until 2026-12-25, leading on to it with its `?version=` (links and downloaded PDFs
-  have it: never remove it or give it to another page). Other guidelines get a page each, named after them (the user's request).
+- **Permanent addresses** (the user's request, 2026-12-25): one printed in a publication can never change. It is marked in its
+  page's `<head>`, `<meta name="permanent-address" content="snttc.html?build=3">`, as the publication is submitted; from then on never
+  take the line away, rename or remove the page, renumber its builds or change what that build says, not even a typo (the
+  user's decision, 2026-12-25): its criteria, `CRITERIA_NOTES`, `GENERAL_COMMENTS`, `ENGLISH_STRINGS` and `childNote`. A correction is a
+  new build, with `notes`, `general` or `strings` of its own.
+- **A new interpretation is a new build** (the user's request, 2026-12-25, so a study's assessment can be repeated): a build is a
+  year's criteria and one interpretation of them (the ⓘ notes). Never change a note a study has assessed by: add
+  `{ build: 4, from: 3, notes: { 14: { en, sv } } }` at the top of `GUIDELINE_VERSIONS`, which is build 3 but for what it says itself. Mark a build's
+  address as a study begins to assess by it, not only as it is published, so it is frozen from then on. `tests/test_permanent.py` compares with what was last
+  released, and the release publishes nothing while it fails. What no test sees: the site's own name, ki-ddts.github.io (the
+  GitHub organisation's and its repository's names), which must stay too. Marked: `snttc.html?build=2` (2024; the user's decision,
+  2026-12-25: a study assesses by it, not published yet), so the notes every build shares are frozen as well.
+- Other guidelines get a page each, named after them (the user's request, 2026-12-25; `guidelines.html`, `snttc.html`'s address before,
+  taken away the same day, as no old link has to work: the user's decision).
 - `snttc.html`: Swedish National Trauma Triage Criteria ("Nationella traumalarmskriterier"), a checklist of them (Säker Traumavård, Löf). **One name everywhere** (the user's decision, 2026-12-25, as in the group's manuscript and Holmberg's studies): that is the criteria's name in English, SNTTC its abbreviation, given in the page's introduction and not in titles (the user's request, the same day), "TTA criteria" the general description, "Nationella traumalarmskriterier" the Swedish; never "Trauma Triage Guidelines", "Trauma Team Activation Criteria" as a name, or SNTTAC. The tool's card has the same name (index.html, cytoplasm's website.swift, nucleus's `_TOOLS_PROGRAM`). **Löf's brochures** are
   neither hosted nor linked to (the user's decision, 2026-12-23; copies of ours, then links to Löf's and the Internet
   Archive's, tried before and never released): the reference alone names them. The references are written as Vancouver's: "Säker Traumavård. Nationella
@@ -194,7 +206,7 @@ offer it.
   **Additions/clarifications** (`clarifications`, 2024 and 2026; the user's request, 2026-12-25: the English the user's text, the Swedish as in Löf's brochures): Löf's
   own text on criterion 20, not the group's reading, so never left out with the notes: a card under
   Level 2's criteria (`clarificationsCard`), and in the PDF, with or without notes, a box on page 2 before the
-  cautions (`clarify`), both in Level 2's yellow (black first), their title beginning "Level 2 TTA – " ("Traumalarm nivå 2 – "). **Criterion 20 is in it alone, not in Level 2's list** (`clarified: true`, `inBox`; the user's
+  cautions (`clarify`), both in Level 2's yellow (black first), their title without the level ("Level 2 TTA – " before it for a while), the examples with dots in both (the user's requests, 2026-12-25). **Criterion 20 is in it alone, not in Level 2's list** (`clarified: true`, `inBox`; the user's
   request, 2026-12-25), its tick box too: still a Level 2 criterion, number 20, in `level2`'s items as before. Much the same text begins 20's `about` (without "A Level 2 trauma team activation is triggered", the box's opening as Löf's,
   the user's decision, 2026-12-25): look at both when one changes.
   Burns are "≥18% TBSA" (total body surface area) in every version's English, a clarification of ours (the user's request, 2026-12-25);
@@ -204,7 +216,7 @@ offer it.
   **Criterion 18 (motorcycle; 22 until the numbers were merged) is for adults and children** in every version and language (the user's decision, 2026-12-25;
   adults' alone before).
   **Versions** (the user's request, 2026-12-22: a version history like the variable definitions' builds, but published
-  by the group itself): `GUIDELINE_VERSIONS`, written by hand in the page, newest first, each its name (`v1`, `v2`, `v3`, counted up), its
+  by the group itself): `GUIDELINE_VERSIONS`, written by hand in the page, newest first, each its `build` (1, 2, 3, counted up), its
   `year` (2017, 2024, 2026), its `date`, its source and its criteria; a version is added at the top and released, never changed once published. On a
   row of its own under the intro, about a blank line (24 px) below (4 px until the user's request, 2026-12-23), at its right end (at the intro's row's right end, then under it at
   the left, until the user's requests, 2026-12-22; the intro saying where the criteria come from (Säker Traumavård and Löf), that the English translation is the
@@ -214,16 +226,16 @@ offer it.
   request, 2026-12-22): its button says the version shown, its year alone, "2017", the newest's too (the user's requests, 2026-12-22, after "2017 (Version 1)", and after
   Latest for the newest: the year says which criteria are ticked against and stays true in a screenshot), and
   opens a box (`.versions`, the build box's values) with a field, "Search" ("Sök"; "Specify a version" until the user's request, 2026-12-22), and every
-  version below it, newest first, each its year, then what it is ("2026  Revision 2", "2024  Revision 1", "2017  Original": the user's request, 2026-12-25, after "Version 3"; the user's choices,
-  2026-12-22, after the years alone as names, then each with its month, then "v3  2026", then "2026  v3"; the address
-  says the year), the shown one tinted (a Latest tag in its row tried
+  version below it, newest first, each its year, then its build number ("2026  Build 3", "2024  Build 2", "2017  Build 1", Swedish "Bygge 3"; `build`, counted up
+  whatever the year, so two of the same year are told apart; the user's request, 2026-12-25, after "2026  Revision 2"; the button and the
+  PDF say the year alone, with the build while another has the same year: `versionYear`), the shown one tinted (a Latest tag in its row tried
   and taken away, the user's request, 2026-12-22);
-  typing narrows them by name or year ("No version starts with …"). Each version's `date`, kept for the record and not
+  typing narrows them by year or build ("No version starts with …"). Each version's `date`, kept for the record and not
   shown, is the month it was published, YYYY-MM, as
   far as Löf's material shows (2026-11, 2024-10, 2016-12, each source in a comment, the user to confirm each; the user's request, 2026-12-22). (The model picker's menu with "Version 2024" on its button, a line saying what each is, the year as
   the sentence's last word and the Latest tag on the button were each tried the same day.) Choosing another starts
-  over as another age group does; `?version=2024` opens one, by its year (`versionAddress`; the user's request, 2026-12-25;
-  a second of the same year `2026-2`, the first keeping its year alone; the older `v2` still opens it, `versionAt`; the one it opens on has none). (The report sent
+  over as another age group does; `?build=2` opens one (`versionAsked`; the user's request, 2026-12-25;
+  `?version=2024` and `?version=v2` before it taken away the same day, the user's decision; the one it opens on has none). (The report sent
   `guidelineVersion`, and an unfinished case remembered its version, until both were taken off the page, 2026-12-23.) v3 (2026), v2 (2024) and v1 (2017) are listed (the user's
   requests, 2026-12-22), each with its criteria (2026 and 2017 from Löf's brochures, in 2024's wording, the user's
   requests, 2026-12-23; a 2028 listed ahead taken away, 2026-12-23, as it doesn't exist). A version without criteria

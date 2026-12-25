@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PERMANENT ADDRESSES: one printed in a publication can never change. Mark it here, a line each, outside this comment:
+       <meta name="permanent-address" content="snttc.html?build=3">
+     and never take the line away, rename this page, renumber its builds or change what that build says, not even a typo: a
+     correction is a new build. tests/test_permanent.py stops the release otherwise (the user's requests, 2026-12-25). Marked:
+       build 2 (2024): a study of the group's assesses by its criteria and notes, not published yet (2026-12-25) -->
+<meta name="permanent-address" content="snttc.html?build=2">
 <title data-i18n="gTitle">Swedish National Trauma Triage Criteria</title>
 <link rel="icon" href="icon.png?v=5" type="image/png" sizes="180x180">
 <link rel="apple-touch-icon" href="icon-touch.png?v=5">
@@ -213,7 +219,7 @@ try {
      text in line with its criterion's, past the tick box */
   .clarify .said { padding: 4px 0 0 28px; font-size: .95rem; }
   .clarify .said p { margin: 0 0 8px; line-height: 1.4; }
-  .clarify .said ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "–  "; line-height: 1.4; display: block; }
+  .clarify .said ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "•  "; line-height: 1.4; display: block; }
   .clarify .said li + li { margin-top: 2px; }
   .clarify .said p:last-child { margin-bottom: 0; }
   .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: var(--ink); }   /* (dark as Level 2's: the user's request, 2026-12-25) */
@@ -718,7 +724,6 @@ const STR = {
     aboutNote: "Explanations of specific criteria are our interpretation, based on Löf's guidelines and our clinical judgement.", childNote: "Children are defined as individuals under 15 years.",
     chooseVersion: "Choose version", versionPrompt: "Search",   // ("Specify a version" until the user's request, 2026-12-22)
     versionLabel: "The version of the guidelines to show", noVersion: v => `No version starts with ${v}`, versions: "Versions",
-    versionNo: n => n ? `Revision ${n}` : "Original",
     stepBack: "← Back",
     stepNext: "Next →",
     stepOf: (n, m) => `${n} of ${m}`,
@@ -743,6 +748,7 @@ const STR = {
            : "No criteria fulfilled";
     },
     guideTitle: level => `Guidelines: ${level}`,
+    buildNo: n => `Build ${n}`,
     yearVersion: year => `${year} version`,
     critNumber: n => `Criterion ${n}`, critTag: level => level === "obs" ? "Caution" : `Level ${level} TTA`,
     infoL1: "Level 1 criteria", infoL2: "Level 2 criteria", infoObs: "Cautions",
@@ -784,7 +790,6 @@ const STR = {
     aboutNote: "Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på Löfs riktlinjer och vår kliniska bedömning.", childNote: "Barn definieras som individ under 15 år.",
     chooseVersion: "Välj version", versionPrompt: "Sök",
     versionLabel: "Versionen av riktlinjerna som ska visas", noVersion: v => `Ingen version börjar med ${v}`, versions: "Versioner",
-    versionNo: n => n ? `Revision ${n}` : "Original",
     stepBack: "← Tillbaka",
     stepNext: "Nästa →",
     stepOf: (n, m) => `${n} av ${m}`,
@@ -806,6 +811,7 @@ const STR = {
            : "Inga kriterier uppfyllda";
     },
     guideTitle: level => `Riktlinjer: ${level}`,
+    buildNo: n => `Bygge ${n}`,
     yearVersion: year => `${year} års version`,
     critNumber: n => `Kriterium ${n}`, critTag: level => level === "obs" ? "Observandum" : `Traumalarm nivå ${level}`,
     infoL1: "Kriterier nivå 1", infoL2: "Kriterier nivå 2", infoObs: "Observandum",
@@ -921,8 +927,9 @@ const ENGLISH_STRINGS = { en: {
 } };
 /* Every published version of the guidelines, newest first (the user's request, 2026-12-22): a version is added by
    writing it here, at the top, and releasing the site; the group publishes them itself, so nothing is made. A version
-   once published is never changed (a paper may cite it: snttc.html?version=2024), only a new one added. Each
-   has its name, v1, v2, … counted up (in the address, the report and the menu), the year it goes by (before it in the
+   once published is never changed (a paper may cite it: snttc.html?build=2), only a new one added. Each
+   has its build number, 1, 2, 3, … counted up whatever the year, so two of the same year are told apart (the user's request,
+   2026-12-25), the year it goes by (before it in the
    menu, and alone on the button, "2017": the user's choices, 2026-12-22, after the years alone as names, then each with
    the month it was published, then "v1 (2017)", then "2017 (v1)", then "2017 (Version 1)"), that month, YYYY-MM (kept for the record, not shown; only the month is known for
    each so far) and its criteria as below. A version
@@ -930,7 +937,7 @@ const ENGLISH_STRINGS = { en: {
    without criteria (no level1) is a placeholder, listed but with a note in the checklist's place (none now: a 2028
    listed ahead was taken away, it doesn't exist, the user's request, 2026-12-23). */
 const GUIDELINE_VERSIONS = [{
-  version: "v3",
+  build: 3,
   year: "2026",
   date: "2026-11",   // published: Löf's 2026 poster and brochure made 13 November 2026 (their files); "updated in autumn 2026", lof.se
   // Its criteria from Löf's brochure "Nationella traumalarmskriterier, uppdatering 2026" (the user, 2026-12-23): as
@@ -1003,7 +1010,7 @@ const GUIDELINE_VERSIONS = [{
   // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
   // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
   clarifications: { en: {
-    title: "Level 2 TTA – Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
+    title: "Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
     text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
           "has been exposed to high-energy trauma, " +
           "and there is a risk of severe injury despite stable vital signs. The figure of 35 km/h should be regarded as a guide value.",
@@ -1013,7 +1020,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV/e-scooter accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Traumalarm nivå 2 – Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar. Siffran 35 km/h ska ses som ett riktmärke.",
     examplesTitle: "Exempel kan vara:",
@@ -1036,7 +1043,7 @@ const GUIDELINE_VERSIONS = [{
     ] },
   ],
 }, {
-  version: "v2",
+  build: 2,
   year: "2024",
   date: "2024-10",   // published: October 2024, as its brochure says (the user, 2026-12-22)
   source: "Säker Traumavård. Nationella traumalarmskriterier: uppdatering 2024. Löf regionernas ömsesidiga försäkringsbolag; 2024.",
@@ -1097,7 +1104,7 @@ const GUIDELINE_VERSIONS = [{
   // Löf's own text on the unprotected criterion, a box after the level's criteria, on the page and in the PDF (the user's text
   // and request, 2026-12-25: it had gone with the notes, which are the group's; the Swedish from Löf's brochures)
   clarifications: { en: {
-    title: "Level 2 TTA – Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
+    title: "Additions/clarifications", number: "20", heading: "Unprotected patient exposed to high-energy trauma",
     text: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, " +
           "has been exposed to high-energy trauma, " +
           "and there is a risk of severe injury despite stable vital signs.",
@@ -1107,7 +1114,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Traumalarm nivå 2 – Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar.",
     examplesTitle: "Exempel kan vara:",
@@ -1130,7 +1137,7 @@ const GUIDELINE_VERSIONS = [{
     ] },
   ],
 }, {
-  version: "v1",
+  build: 1,
   year: "2017",
   date: "2016-12",   // published: December 2016 (the user, 2026-12-22); "Säker Traumavård 2017" on the poster
   // Its criteria from Löf's brochure "Nationella traumalarmskriterier 2017" (printed December 2016; the user,
@@ -1194,7 +1201,9 @@ const GUIDELINE_VERSIONS = [{
    group's rules for its reviews, from the supplement to its study, put in the present and translated (the user's
    decision, 2026-12-25), after a version's own `about` where it has one (Löf's words, the unprotected patient's). 2–4 have
    none: the supplement says only which registry value was used, the study's method. From 50 and 35 km/h, the limits
-   themselves counted, as in the supplement (the user's decision). Paragraphs are parted by "\n". */
+   themselves counted, as in the supplement (the user's decision). Paragraphs are parted by "\n".
+   Once a build is in a publication (permanent-address, at the page's top), these are frozen with it: a new build (`from`, below) says a
+   note its own way in its `notes: { 14: { en, sv } }`, the general comments in its `general`, the rest being these. */
 const CRITERIA_NOTES = {
   1: { en: "All forms of airway or ventilatory support, including nasopharyngeal or oropharyngeal airway, CPAP, intubation, jaw thrust, chin lift and bag-valve-mask ventilation.\n" +
            "An obstructed airway, or an airway documented as compromised, fulfils the criterion. Snoring respiration alone does not.\n" +
@@ -1264,12 +1273,24 @@ const GENERAL_COMMENTS = {
   en: "All criteria are considered unfulfilled by default. A low threshold is used: a criterion is considered fulfilled if the available information suggests that it is.",
   sv: "Alla kriterier anses som utgångspunkt inte uppfyllda. En låg tröskel används: ett kriterium anses uppfyllt om tillgänglig information talar för det.",
 };
-const generalComments = () => [L(GENERAL_COMMENTS), ...L(CRITERIA_NOTES[15]).split("\n").slice(1)];
+const criterionNote = (version, n) => version.notes?.[n] || CRITERIA_NOTES[n];
+const generalComments = version => [L(version.general || GENERAL_COMMENTS), ...L(criterionNote(version, 15)).split("\n").slice(1)];
+// A new interpretation of criteria already here is a build of its own, so a study can say by one number both which
+// criteria it used and how they were assessed (the user's request, 2026-12-25). Written at the top of GUIDELINE_VERSIONS as
+//   { build: 4, from: 3, date: "2027-02", notes: { 14: { en: "…", sv: "…" } } }
+// it is build 3 but for what it says itself, its other notes being build 3's
+for (const version of [...GUIDELINE_VERSIONS].reverse()) {   // (oldest first: one may be from one that is itself from another)
+  const base = GUIDELINE_VERSIONS.find(v => v.build === version.from);
+  if (!base) continue;
+  // (its criteria copies, as each build's notes are put on its own below)
+  const copy = Object.fromEntries(["level1", "level2", "observandum"].filter(k => base[k]).map(k => [k, JSON.parse(JSON.stringify(base[k]))]));
+  Object.assign(version, { ...base, ...copy, ...version, notes: { ...base.notes, ...version.notes } });
+}
 // Each criterion's note put on it, by its number in its version (counted as the PDF does)
 for (const version of GUIDELINE_VERSIONS) {
   let n = 0;
   for (const item of [...version.level1 || [], ...version.level2 || []].flatMap(g => g.items)) {
-    const note = item.sameNumber ? null : CRITERIA_NOTES[++n];
+    const note = item.sameNumber ? null : criterionNote(version, ++n);
     if (!note) continue;
     const own = item.about;
     item.about = own ? { en: `${own.en}\n${note.en}`, sv: `${own.sv}\n${note.sv}` } : note;
@@ -1277,17 +1298,17 @@ for (const version of GUIDELINE_VERSIONS) {
 }
 // The version a page opens on: the newest with its criteria written in
 const OPENING_VERSION = GUIDELINE_VERSIONS.find(v => v.level1) || GUIDELINE_VERSIONS[0];
-// What the address calls a version (?version=): its year (the user's request, 2026-12-25, after "v3"); a second one of the
-// same year "2026-2", a third "2026-3", the first keeping its year alone, so a link always opens the same criteria
-function versionAddress(v) {
-  const sameYear = GUIDELINE_VERSIONS.filter(x => x.year === v.year).reverse();   // (oldest first)
-  const n = sameYear.indexOf(v) + 1;
-  return n > 1 ? `${v.year}-${n}` : v.year;
+// A version's name: its build number, "Build 3" (the user's request, 2026-12-25, after "Original", "Revision 1", …)
+function versionName(v) { return t("buildNo", v.build); }
+// What the button, the PDF and its file call it: its year alone, with its build number while another has the same year
+function versionYear(v) {
+  return GUIDELINE_VERSIONS.filter(x => x.year === v.year).length > 1 ? `${v.year}, ${versionName(v)}` : v.year;
 }
-// The one an address means; "v3", as addresses had it until then (and PDFs downloaded before it), still taken
-function versionAt(name) { return GUIDELINE_VERSIONS.find(v => versionAddress(v) === name || v.version === name); }
-// The version shown: the address's ?version=, else the opening one
-let GUIDELINES = versionAt(new URLSearchParams(location.search).get("version")) || OPENING_VERSION;
+// The one an address asks for, ?build=3 (the user's request, 2026-12-25; ?version=2024 until then). Never renumbered nor
+// called anything else once an address is in a publication: permanent-address, at the page's top
+function versionAsked(address) { return GUIDELINE_VERSIONS.find(v => String(v.build) === address.get("build")); }
+// The version shown: the address's, else the opening one
+let GUIDELINES = versionAsked(new URLSearchParams(location.search)) || OPENING_VERSION;
 // Level 1 and Level 2 cards are wrapped in a group that gives each card a coloured left edge (no heading:
 // the result box at the bottom is the only place that names the TTA level). Observandum cards go directly
 // in the panel.
@@ -1682,19 +1703,15 @@ const versionBtn = $("versionBtn"), versionBox = $("versionMenu"), versionField 
 const versionList = $("versionList"), versionSaid = $("versionFound");
 let versionsOpen = false, versionRows = [], versionMarked = -1;
 function drawVersions() {
-  $("versionName").textContent = GUIDELINES.year;
+  $("versionName").textContent = versionYear(GUIDELINES);
   versionBtn.setAttribute("aria-expanded", String(versionsOpen));
   versionBox.hidden = !versionsOpen;
 }
-// What a version is: "Original" for v1, "Revision 1" for v2 and so on (the user's request, 2026-12-25, after "Version 1"
-// and "v1"); the address says its year: versionAddress
-function revision(v) { return Number(v.version.slice(1)) - 1; }
-function versionName(v) { return t("versionNo", revision(v)); }
-// The list under the field: the versions whose name or year starts with what is typed, newest first
+// The list under the field: the versions whose year or build starts with what is typed, newest first
 function suggestVersions() {
-  const typed = versionField.value.trim(), lower = typed.toLowerCase();
-  versionRows = GUIDELINE_VERSIONS.filter(v => !typed || v.year.startsWith(typed)
-    || versionName(v).toLowerCase().startsWith(lower) || (revision(v) && String(revision(v)).startsWith(typed)));
+  const typed = versionField.value.trim();
+  versionRows = GUIDELINE_VERSIONS.filter(v => 
+    [v.year, String(v.build), versionName(v).toLowerCase()].some(x => x.startsWith(typed.toLowerCase())));
   versionMarked = -1;
   versionList.replaceChildren(...versionRows.map((v, i) => {
     const li = document.createElement("li");
@@ -1702,9 +1719,8 @@ function suggestVersions() {
     const name = document.createElement("span"), day = document.createElement("span");
     name.className = "build"; name.textContent = v.year;
     day.className = "day"; day.textContent = versionName(v);
-    // (each its year, then its name, alone, as the builds their name and date: "2026  Revision 2", the year first, the
-    // user's request, 2026-12-22, after "v3  2026"; a Latest tag in its row, and Download in its name's place, tried and
-    // taken away, the user's requests, 2026-12-22 and 25)
+    // (each its year, then its build: "2026  Build 3", the year first, the user's request, 2026-12-22, after "v3  2026"; a
+    // Latest tag in its row, and Download in its name's place, tried and taken away, the user's requests, 2026-12-22 and 25)
     li.append(name, day);
     if (v === GUIDELINES) { li.classList.add("current"); li.setAttribute("aria-current", "true"); }
     // (pressed, not clicked: a click would come after the field lost its focus)
@@ -1728,11 +1744,10 @@ function openVersions(open) {
     versionBox.style.width = versionBox.offsetWidth + "px";
   }
 }
-// Shows a version's criteria (an unknown or missing one: the one the page opens on), its address too
-function showGuidelineVersion(name) {
-  const v = versionAt(name) || OPENING_VERSION;
+// Shows a version's criteria, its address too
+function showGuidelineVersion(v) {
   const address = new URL(location.href);
-  if (v === OPENING_VERSION) address.searchParams.delete("version"); else address.searchParams.set("version", versionAddress(v));
+  if (v === OPENING_VERSION) address.searchParams.delete("build"); else address.searchParams.set("build", v.build);
   history.replaceState(history.state, "", address);
   if (v === GUIDELINES) return;
   GUIDELINES = v;
@@ -1745,7 +1760,7 @@ function chooseVersion(v) {
   openVersions(false);
   versionField.blur();
   if (v === GUIDELINES) return;
-  showGuidelineVersion(v.version);
+  showGuidelineVersion(v);
   setAgeGroup(ageGroup);   // the age group's criteria in the new checklist
   clearCase();
 }
@@ -1996,7 +2011,7 @@ function downloadGuidelinesPdf(version, notes = true) {
   };
   const muted = "#5E5E5E", inner = margin + 12, indent = inner + 28;   // (inner: inside the frame, as the level's heading)
   text(t("gTitle"), { size: 18, bold: true, lead: 22 });
-  text(t("yearVersion", version.year), { size: 11, colour: muted, before: 2 });   // ("2024 version", after the year alone: the user's requests, 2026-12-25)
+  text(t("yearVersion", versionYear(version)), { size: 11, colour: muted, before: 2 });   // ("2024 version", after the year alone: the user's requests, 2026-12-25)
   // Each level in its colour, its groups, its criteria numbered 1, 2, … through both levels, the number in bold
   // (the user's request, 2026-12-23, after bullets; the cautions, not criteria, have dashes)
   let n = 0;
@@ -2028,7 +2043,7 @@ function downloadGuidelinesPdf(version, notes = true) {
     for (const example of c.examples) {
       y -= 2;
       if (y - room(example, 10.5, 14.7, indent + 14) < bottom) newPage();
-      ops.push(`BT ${pdfColour("#1A1A1A")} rg ${indent.toFixed(2)} ${(y - 14.7).toFixed(2)} Td ${pdfShow("–", 10.5)} ET`);
+      ops.push(`BT ${pdfColour("#1A1A1A")} rg ${indent.toFixed(2)} ${(y - 14.7).toFixed(2)} Td ${pdfShow("•", 10.5)} ET`);   // (a dot: the user's request, 2026-12-25)
       text(example, { x: indent + 14 });
     }
     text(c.end, { x: indent, before: 6 });
@@ -2082,7 +2097,7 @@ function downloadGuidelinesPdf(version, notes = true) {
     text(t("aboutTitle"), { size: 14, bold: true });
     text(t("aboutNote"), { size: 9.5, colour: muted, before: 2 });
     text(t("generalTitle"), { size: 11.5, bold: true, before: 14 });
-    generalComments().forEach(comment => text(comment, { size: 10, before: 4 }));
+    generalComments(version).forEach(comment => text(comment, { size: 10, before: 4 }));
     text(t("specificTitle"), { size: 11.5, bold: true, before: 18 });
   }
   for (const [number, criterion, about] of abouts) {
@@ -2099,14 +2114,14 @@ function downloadGuidelinesPdf(version, notes = true) {
   // Each page's foot: page n of m; the last one's, where it comes from too, in the middle (once, not on every page, and
   // without the day it was made: the user's requests, 2026-12-25)
   const address = new URL(location.pathname, location.href);
-  address.searchParams.set("version", versionAddress(version));
+  address.searchParams.set("build", version.build);
   pages.forEach((page, i) => {
     const foot = address.href, n = `${i + 1} / ${pages.length}`;
     if (i === pages.length - 1)
       page.push(`BT ${pdfColour(muted)} rg ${((w - pdfWidth(foot, 8)) / 2).toFixed(2)} ${margin - 8} Td ${pdfShow(foot, 8)} ET`);
     page.push(`BT ${pdfColour(muted)} rg ${(w - margin - pdfWidth(n, 8)).toFixed(2)} ${margin - 8} Td ${pdfShow(n, 8)} ET`);
   });
-  const name = `${t("gTitle")} (${version.year})`;   // (the year in parentheses: the user's request, 2026-12-25)
+  const name = `${t("gTitle")} (${versionYear(version)})`;   // (the year in parentheses: the user's request, 2026-12-25)
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([Uint8Array.from(pdfFile(pages, name), c => c.charCodeAt(0))], { type: "application/pdf" }));
   link.download = name.replace(/[\\/:*?"<>|]/g, "") + ".pdf";
