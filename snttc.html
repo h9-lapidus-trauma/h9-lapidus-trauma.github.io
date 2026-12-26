@@ -7,9 +7,8 @@
        <meta name="permanent-address" content="snttc.html?build=311ab5c&amp;interpretation=ba6fede">
      and never take the line away, rename this page, renumber its builds or interpretations, or change what those named say,
      not even a typo: Löf's criteria are a build, the group's reading of them (the ⓘ) an interpretation, a correction a new one
-     of either. tests/test_permanent.py stops the release otherwise (the user's requests, 2026-12-25). Marked:
-       the 2024 criteria, build 311ab5c, with interpretation ba6fede: a study of the group's assesses by them, not published yet (2026-12-25) -->
-<meta name="permanent-address" content="snttc.html?build=311ab5c&amp;interpretation=ba6fede">
+     of either. tests/test_permanent.py stops the release otherwise (the user's requests, 2026-12-25). Marked: none
+     yet; the user says when one is frozen (their decision, the same day; the 2024 criteria with ba6fede were, for some hours). -->
 <title data-i18n="gTitle">Swedish National Trauma Triage Criteria</title>
 <link rel="icon" href="icon.png?v=5" type="image/png" sizes="180x180">
 <link rel="apple-touch-icon" href="icon-touch.png?v=5">
@@ -73,7 +72,7 @@ try {
     .layout { grid-template-columns: 1fr minmax(0, 46rem) 1fr; justify-content: stretch; align-content: stretch; }
     main { grid-column: 2; grid-row: 1; }
   }
-  .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; }
+  .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; vertical-align: 1px; }   /* as the pill after it (.dlg-body .lvl-tag.lvlobs) */
   header h1 { margin: 0 0 8px; font-size: 1.8rem; line-height: 1.2; }
   header p { margin: 0 0 20px; color: var(--muted); }
   /* The intro, and the version shown on a row of its own under it, at its right end (the user's requests, 2026-12-22,
@@ -102,7 +101,11 @@ try {
   .versions .columns[hidden] { display: none; }
   .versions .columns > div + div { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line); }
   .versions .column { margin: 0; padding: 6px 12px; font-size: .85rem; font-weight: 600; color: var(--muted); }
-  .versions .suggest { max-height: 16rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; min-width: 5.5rem; }
+  /* (high enough for ten or so versions, less on a low screen; past that its scroll bar is thin and beside the rows, not over
+     them, as macOS's own is: the user's report, 2026-12-25) */
+  .versions .suggest::-webkit-scrollbar { width: 6px; }
+  .versions .suggest::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .versions .suggest { max-height: min(30rem, 55vh); overflow-y: auto; margin: 0; padding: 0; list-style: none; min-width: 5.5rem; }
   .versions .none { margin: 0; padding: 9px 12px; font-size: .85rem; color: var(--muted); }   /* (as a row) */
   /* (centred in their columns, headings too: the user's request, 2026-12-25) */
   .versions .column, .versions .none { text-align: center; }
@@ -220,13 +223,6 @@ try {
   .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* clear yellow, close to rgb(255, 241, 81) */
   /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
   .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
-  /* Additions/clarifications, under Level 2's criteria, its edge theirs (the user's request, 2026-12-25; black before): Löf's
-     text in line with its criterion's, past the tick box */
-  .clarify .said { padding: 4px 0 0 28px; font-size: .95rem; }
-  .clarify .said p { margin: 0 0 8px; line-height: 1.4; }
-  .clarify .said ul { margin: -4px 0 8px; padding: 0 0 0 1.1em; list-style: "•  "; line-height: 1.4; display: block; }
-  .clarify .said li + li { margin-top: 2px; }
-  .clarify .said p:last-child { margin-bottom: 0; }
   .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: var(--ink); }   /* (dark as Level 2's: the user's request, 2026-12-25) */
   .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
   .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
@@ -236,9 +232,9 @@ try {
   .dlg-head .lvl-tag.lvl1 { background: #F7DCDA; color: var(--ink); }
   .dlg-head .lvl-tag.lvl2 { background: #FFF3A8; color: var(--ink); }
   .dlg-head .lvl-tag.lvlobs { background: var(--accent-tint); color: var(--ink); }
-  .dlg-body .lvl-tag.lvlobs { background: #ECECE6; color: var(--muted); vertical-align: 2px; }   /* criteria window, Cautions */
-  /* Explanation under the Observandum title, and example lines under a criterion. */
-  fieldset.criteria .crit-note { margin: -2px 0 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+  .dlg-body .lvl-tag.lvlobs { background: #ECECE6; color: var(--muted); vertical-align: 1px; }   /* criteria window, Cautions */
+  /* What goes for all of a page's criteria, above their card (the user's request, 2026-12-25: not in the card) */
+  .crit-note { margin: 0 0 14px; font-size: .9rem; line-height: 1.45; color: var(--muted); }
   /* Child mode swaps adult criteria that have a children's version for that version. */
   #guidePanel:not(.child-mode) li.child, #guidePanel.child-mode li.adult { display: none; }
   /* Adult / Child selector: a smaller version of the triage-method switch. */
@@ -403,7 +399,7 @@ try {
     background: var(--bg); border-bottom: 1px solid var(--line);
   }
   /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
-     phone the name alone */
+     phone none of them, only the links, centred (the user's request, 2026-12-26) */
   .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
   .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
@@ -433,15 +429,18 @@ try {
     .site-menu::-webkit-scrollbar { display: none; }
   }
   @media (max-width: 520px) {
-    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
-    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
-    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-bar { top: -8px; grid-template-rows: 8px auto; padding-right: 20px; }
+    /* (kept for screen readers, whose heading and way to the first page it is) */
+    .site-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* (the language is chosen at the bottom of the start page alone, kept for every page, site-lang: the user's requests,
+       2026-12-21 and 2026-12-26) */
+    .site-bar .lang-switch { display: none; }
     .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
     .site-menu a { padding: 7px 7px; font-size: .88rem; }
+    /* (centred by its margins, so that links wider than the phone can still all be scrolled to) */
+    .site-menu a:first-child { margin-left: auto; }
+    .site-menu a:last-child { margin-right: auto; }
   }
-  /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
-     (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
   .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
   .back:hover { text-decoration: underline; }
   /* Download: a download arrow, plain as the pickers beside it (the user's requests, 2026-12-25) */
@@ -727,7 +726,7 @@ const STR = {
     // (the age in brackets never split: a narrow button breaks before the bracket; the user's request, 2026-12-22)
     patientAge: "Patient age", geriatric: "Geriatric", geriatricAge: "≥65\u00A0years", adult: "Adult", child: "Child", childAge: "<15\u00A0years",
     criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which TTA criteria are fulfilled",
-    lvlTag: n => `Level ${n} TTA`, notAlarm: "Not an alarm criterion",
+    lvlTag: n => `Level ${n} TTA`, notAlarm: "Not TTA criteria",
     noneFulfilled: "No criteria fulfilled",
     noneObs: "No cautions fulfilled",
     refTitle: "Reference", definitionsTitle: "Definitions", aboutTitle: "Notes on the evaluation of specific TTA criteria", generalTitle: "General comments", specificTitle: "Specific comments",
@@ -792,7 +791,7 @@ const STR = {
     tta1: "Traumalarm nivå 1", tta2: "Traumalarm nivå 2", ttaNone: "Inget traumalarm", newCase: "Nytt fall",
     patientAge: "Patientens ålder", geriatric: "Geriatrisk", geriatricAge: "≥65\u00A0år", adult: "Vuxen", child: "Barn", childAge: "<15\u00A0år",
     criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka traumalarmskriterier som är uppfyllda",
-    lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inget larmkriterium",
+    lvlTag: n => `Traumalarm nivå ${n}`, notAlarm: "Inga larmkriterier",
     noneFulfilled: "Inga kriterier uppfyllda",
     noneObs: "Inga observandum uppfyllda",
     refTitle: "Referens", definitionsTitle: "Definitioner", aboutTitle: "Kommentarer till bedömningen av enskilda traumalarmskriterier", generalTitle: "Allmänna kommentarer", specificTitle: "Specifika kommentarer",
@@ -926,7 +925,7 @@ $("newCase").addEventListener("click", clearCase);
    them has the page's own. (Translation notes too until the user's request, the same day.) */
 const ENGLISH_STRINGS = { en: {
   lvlTag: n => `Level ${n} TTA – ${n === 1 ? "Full" : "Limited"} trauma team`,
-  notAlarm: "Not a TTA criterion",
+  notAlarm: "Not TTA criteria",
   obsNote: "If no criteria for trauma team activation are met, but one or more of these cautions apply, the doctor on call " +
            "must be contacted to prioritise the management of the patient, adjust the need for activation or correct " +
            "the activation level.",
@@ -999,7 +998,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "Fall >5 metres", sv: "Fall >5 m", adult: true },
       { en: "Fall >3 metres", sv: "Fall >3 m", child: true, sameNumber: true },
       { en: "Unprotected patient exposed to high-energy trauma",
-        sv: "Oskyddad person som utsatts för högenergetiskt våld", clarified: true,
+        sv: "Oskyddad patient som utsatts för högenergetiskt våld", clarified: true,
         about: {
           en: "If the mechanism of injury suggests that the patient, UNPROTECTED, has been exposed to high-energy trauma, " +
               "and there is a risk of severe injury despite stable vital signs. The figure of 35 km/h should be regarded as " +
@@ -1030,7 +1029,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV/e-scooter accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad patient som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar. Siffran 35 km/h ska ses som ett riktmärke.",
     examplesTitle: "Exempel kan vara:",
@@ -1096,7 +1095,7 @@ const GUIDELINE_VERSIONS = [{
       { en: "Fall >5 metres", sv: "Fall >5 m", adult: true },
       { en: "Fall >3 metres", sv: "Fall >3 m", child: true, sameNumber: true },
       { en: "Unprotected patient exposed to high-energy trauma",
-        sv: "Oskyddad person som utsatts för högenergetiskt våld", clarified: true,
+        sv: "Oskyddad patient som utsatts för högenergetiskt våld", clarified: true,
         about: {
           en: "If the mechanism of injury suggests that the patient, UNPROTECTED, has been exposed to high-energy trauma, " +
               "and there is a risk of severe injury despite stable vital signs. Examples: thrown from a galloping horse; " +
@@ -1124,7 +1123,7 @@ const GUIDELINE_VERSIONS = [{
                "High-speed (>35 km/h) collision on a ski slope", "Jet ski or water ski accident", "Snowmobile/ATV accident"],
     end: "An immobilised patient or a traffic accident per se should not automatically be grounds for trauma team activation.",
   }, sv: {   // (the brochure's words as they are, its page 5; the heading the criterion's here)
-    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad person som utsatts för högenergetiskt våld",
+    title: "Tillägg/förtydliganden", number: "20", heading: "Oskyddad patient som utsatts för högenergetiskt våld",
     text: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld, " +
           "och det finns risk för svåra skador trots stabila vitalparametrar.",
     examplesTitle: "Exempel kan vara:",
@@ -1151,7 +1150,7 @@ const GUIDELINE_VERSIONS = [{
   year: "2017",
   date: "2016-12",   // published: December 2016 (the user, 2026-12-22); "Säker Traumavård 2017" on the poster
   // Its criteria from Löf's brochure "Nationella traumalarmskriterier 2017" (printed December 2016; the user,
-  // 2026-12-23), in 2024's wording (the user's request): as 2024's but without the unprotected person exposed to
+  // 2026-12-23), in 2024's wording (the user's request): as 2024's but without the unprotected patient exposed to
   // high-energy trauma, which 2024 added from Värmland's and Jämtland-Härjedalen's local additions.
   source: "Säker Traumavård. Nationella traumalarmskriterier: 2017. Landstingens Ömsesidiga Försäkringsbolag (Löf); 2016.",
   strings: ENGLISH_STRINGS,
@@ -1388,18 +1387,18 @@ function buildCriteria(groups, level) {
     const tag = document.createElement("span");
     tag.className = "lvl-tag";
     tag.textContent = level === "obs" ? t("notAlarm") : t("lvlTag", level);
-    legend.append(L(group));   // no tag on the cards; the tags are shown on the final page
+    legend.append(L(group));
+    if (level === "obs") legend.append(tag);   // the cautions' alone, as in the PDF: the user's request, 2026-12-25
     fs.append(legend);
-    if (level === "obs") {
-      const note = document.createElement("p");
-      note.className = "crit-note";
-      note.textContent = t("obsNote");
-      fs.append(note);
-    }
     const ul = document.createElement("ul");
     items.filter(item => !inBox(item)).forEach(item => ul.append(criterionLine(item, level)));
     fs.append(ul);
     card.append(fs);
+    if (level === "obs") {   // a general comment, above the card
+      const note = document.createElement("p");
+      note.className = "crit-note"; note.dataset.step = stepNo; note.textContent = t("obsNote");
+      target.append(note);
+    }
     target.append(card);
     cards.push(card);
   });
@@ -1451,7 +1450,8 @@ function buildCriteria(groups, level) {
   }
   stepNo++;   // one page per level
 }
-// A version's `clarifications`: a card as the criteria's, with the criterion it is about to tick, Löf's text under it
+// A version's `clarifications`: a card as the criteria's, with the criterion it is about to tick; Löf's text is in
+// its ⓘ (clarificationSaid; the user's request, 2026-12-25, after it was under the criterion)
 function clarificationsCard(c, { item, kind }, level) {
   const card = document.createElement("section");
   card.className = "card guide clarify";
@@ -1461,13 +1461,6 @@ function clarificationsCard(c, { item, kind }, level) {
   const add = (tag, text, to) => { const el = document.createElement(tag); el.textContent = text; to.append(el); return el; };
   add("legend", c.title, fs);
   add("ul", "", fs).append(criterionLine(item, level));
-  const said = add("div", "", fs);
-  said.className = "said";
-  add("p", c.text, said);
-  add("p", c.examplesTitle, said);
-  const list = add("ul", "", said);
-  c.examples.forEach(example => add("li", example, list));
-  add("p", c.end, said);
   card.append(fs);
   return card;
 }
@@ -1620,7 +1613,7 @@ const tickedTexts = lvl => [...$("guidePanel").querySelectorAll(`input[data-leve
 // One group per page (currentStep). A page can be reached once every page before it is answered (a criterion or
 // "No criteria fulfilled" ticked). Every page can be visited and ticked, whatever the level so far.
 let currentStep = 0;
-function stepEls(s) { return [...$("guideCards").querySelectorAll(`.card[data-step="${s}"]`)]; }
+function stepEls(s) { return [...$("guideCards").querySelectorAll(`.card[data-step="${s}"], .crit-note[data-step="${s}"]`)]; }
 // True when every card on page s is answered "No criteria fulfilled".
 // True when page s is answered: "No criteria fulfilled" ticked on it. On the Cautions page, ticking a caution
 // also answers it (cautions never change the level), so Next leads on to the final page.
@@ -1735,6 +1728,9 @@ const versionColumns = [
     word: one => one.interpretation },
 ];
 function drawVersions() {
+  // Download has a menu only where there is an interpretation to choose with or without
+  for (const [name, value] of [["aria-haspopup", "menu"], ["aria-expanded", "false"], ["aria-controls", "pdfMenu"]])
+    if (INTERPRETATION) $("guidePdf").setAttribute(name, value); else $("guidePdf").removeAttribute(name);
   const said = INTERPRETATION ? t("interpretationNo", INTERPRETATION.interpretation) : "";
   $("versionName").textContent = versionYear(GUIDELINES);   // (without the interpretation's number: the user's decision, 2026-12-25)
   versionBtn.setAttribute("aria-label", `${t("chooseVersion")}: ${versionYear(GUIDELINES)}${said && ", " + said}`);
@@ -1906,11 +1902,21 @@ function criterionPlace(item) {
     }
   return { level: "obs", number: null };
 }
+// A version's additions and clarifications, Löf's text: its paragraphs, its examples a list
+function clarificationSaid(c) {
+  const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+  const list = add("ul", "");
+  list.append(...c.examples.map(example => add("li", example)));
+  return [add("p", c.text), add("p", c.examplesTitle), list, add("p", c.end)];
+}
 // A criterion's ⓘ: its number and level as the title, the criterion smaller below them (a caution its tag alone), what counts as fulfilling it below (a placeholder until written)
 function showCriterionInfo(item, opener) {
   const { level, number } = criterionPlace(item);
   const body = document.createElement("div");
-  body.append(...criterionAbout(item, number).split("\n").map(paragraph => {
+  // (one in the Additions/clarifications box: Löf's text there, in place of its `about`, much the same in one paragraph)
+  const note = L(INTERPRETATION?.notes[number] || { en: "", sv: "" });
+  if (inBox(item)) body.append(...clarificationSaid(GUIDELINES.clarifications[lang]));
+  body.append(...(inBox(item) ? note : criterionAbout(item, number)).split("\n").filter(Boolean).map(paragraph => {
     const p = document.createElement("p");
     p.textContent = paragraph;
     return p;
@@ -2098,11 +2104,21 @@ function downloadGuidelinesPdf(version, reading) {
                   [version.level2, t("lvlTag", 2), "#FFF3A8", "#F2DC1F"],
                   [version.observandum, t("infoObs"), "#E8EEF5", "#2E56A6"]];
   // A box's top: its heading on its wash, a line under it
-  const openFrame = (heading, wash, colour) => {
+  // (pill: beside the heading, the cautions' "Not … criteria", as in the page's windows: the user's request, 2026-12-25)
+  const openFrame = (heading, wash, colour, pill = "") => {
     ops.push(`${pdfColour(wash)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} 24 re f`,
              `${pdfColour(colour)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} ${line} re f`);   // (a line under it too)
     frame = { colour, top: y };
     text(heading, { size: 14, bold: true, x: inner, lead: 17 });
+    if (pill) {
+      const x = inner + pdfWidth(heading, 14, true) + 9, wide = pdfWidth(pill, 8.5, true) + 14, r = 7, c = r * 0.5523;
+      const low = y - 2, high = low + 2 * r, mid = low + r, end = x + wide;
+      const at = (...points) => points.map(point => point.toFixed(2)).join(" ");
+      ops.push(`${pdfColour("#FFFFFF")} rg ${at(x + r, low)} m ${at(end - r, low)} l ` +
+               `${at(end - r + c, low, end, mid - c, end, mid)} c ${at(end, mid + c, end - r + c, high, end - r, high)} c ` +
+               `${at(x + r, high)} l ${at(x + r - c, high, x, mid + c, x, mid)} c ${at(x, mid - c, x + r - c, low, x + r, low)} c f`,
+               `BT ${pdfColour(muted)} rg ${at(x + 7, mid - 3)} Td ${pdfShow(pill, 8.5, true)} ET`);
+    }
     y -= 7;
   };
   // The version's additions and clarifications, before the cautions, on the second page: a box in Level 2's colours, its criterion there and not in the list (the
@@ -2128,16 +2144,15 @@ function downloadGuidelinesPdf(version, reading) {
     if (!groups || !groups.length) continue;
     const cautions = groups === version.observandum;
     if (cautions && version.clarifications?.[lang]) clarify(version.clarifications[lang]);
+    const said = cautions ? t("obsNote") : "";   // (a general comment, under the frame: the user's request, 2026-12-25; on the page above the card)
     y -= 18;
-    if (y - 24 - 60 < bottom) newPage();   // (not left alone at a page's foot)
-    openFrame(heading, wash, colour);
-    if (cautions) {
-      text(t("obsNote"), { size: 9.5, colour: muted, x: inner, before: 4 });
-      y -= 4;
-    }
+    // (not left alone at a page's foot; the cautions whole, with their comment)
+    const whole = said ? 7 + pad + groups.flatMap(g => g.items).length * 18.7 + room(said, 9.5, 13.3, margin) + 6 : 60;
+    if (y - 24 - whole < bottom) newPage();
+    openFrame(heading, wash, colour, cautions ? t("notAlarm") : "");
     for (const { group, items } of groups) {
-      // (in line with the criteria's text, not the numbers: the user's request, 2026-12-25; not Observandum twice)
-      if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, x: indent, before: 10, keep: 20 });
+      // (in line with the criteria's text, not the numbers: the user's request, 2026-12-25; not Observandum twice; underlined: the user's request, the same day)
+      if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, underline: true, x: indent, before: 10, keep: 20 });
       for (const item of items) {
         if (inBox(item, version)) { abouts.push([++n, L(item), notes ? criterionAbout(item, n, reading) : ""]); continue; }
         // (as on Löf's poster, a child's criterion begins "Child:" and is a step in under the adults' it belongs to; the
@@ -2156,6 +2171,7 @@ function downloadGuidelinesPdf(version, reading) {
       }
     }
     closeFrame();
+    if (said) text(said, { size: 9.5, before: 6 });   // (dark, as in sttc.html's: the user's request, 2026-12-25)
   }
   // What a child is, "Child:" not giving the age: the only note, here and on the page (the user's decision, 2026-12-25)
   text(t("definitionsTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
@@ -2212,19 +2228,16 @@ function downloadGuidelinesPdf(version, reading) {
 }
 // Its menu, Criteria only and Full version (with the notes; in that order, the user's request, 2026-12-25): classifier.html's model menu
 const pdfBtn = $("guidePdf"), pdfMenu = $("pdfMenu"), pdfWith = $("pdfWith");
-let pdfRows = [$("pdfWithout"), pdfWith], pdfActive = 0;
+const pdfRows = [$("pdfWithout"), pdfWith];
+let pdfActive = 0;
 function markPdfRow(i) {
   pdfActive = (i + pdfRows.length) % pdfRows.length;
   pdfRows.forEach((li, j) => li.classList.toggle("active", j === pdfActive));
   pdfMenu.setAttribute("aria-activedescendant", pdfRows[pdfActive].id);
 }
 function openPdfMenu(open, refocus = true) {
-  if (open) {   // (Full version only where the version has an interpretation)
-    pdfWith.hidden = !INTERPRETATION;
-    pdfRows = [$("pdfWithout"), ...(INTERPRETATION ? [pdfWith] : [])];
-  }
   pdfMenu.hidden = !open;
-  pdfBtn.setAttribute("aria-expanded", String(open));
+  if (INTERPRETATION) pdfBtn.setAttribute("aria-expanded", String(open));
   if (open) { markPdfRow(0); pdfMenu.focus(); } else if (refocus) pdfBtn.focus();
 }
 async function choosePdf(i) {
@@ -2233,7 +2246,8 @@ async function choosePdf(i) {
   await loadPdfFonts();
   downloadGuidelinesPdf(version, reading);
 }
-pdfBtn.addEventListener("click", () => openPdfMenu(pdfMenu.hidden));
+// (no menu where there is nothing to choose, a version without an interpretation: the user's request, 2026-12-25)
+pdfBtn.addEventListener("click", () => { if (INTERPRETATION) openPdfMenu(pdfMenu.hidden); else choosePdf(0); });
 pdfRows.forEach((li, i) => {
   li.addEventListener("click", () => choosePdf(i));
   li.addEventListener("mousemove", () => { if (pdfActive !== i) markPdfRow(i); });   // (one row tinted, never two)

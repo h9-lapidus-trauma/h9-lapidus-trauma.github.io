@@ -356,7 +356,7 @@ try {
     background: var(--bg); border-bottom: 1px solid var(--line);
   }
   /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
-     phone the name alone */
+     phone none of them, only the links, centred (the user's request, 2026-12-26) */
   .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
   .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
@@ -386,15 +386,18 @@ try {
     .site-menu::-webkit-scrollbar { display: none; }
   }
   @media (max-width: 520px) {
-    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
-    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
-    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-bar { top: -8px; grid-template-rows: 8px auto; padding-right: 20px; }
+    /* (kept for screen readers, whose heading and way to the first page it is) */
+    .site-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* (the language is chosen at the bottom of the start page alone, kept for every page, site-lang: the user's requests,
+       2026-12-21 and 2026-12-26) */
+    .site-bar .lang-switch { display: none; }
     .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
     .site-menu a { padding: 7px 7px; font-size: .88rem; }
+    /* (centred by its margins, so that links wider than the phone can still all be scrolled to) */
+    .site-menu a:first-child { margin-left: auto; }
+    .site-menu a:last-child { margin-right: auto; }
   }
-  /* On a phone the language is chosen on the start page alone (kept for every page, site-lang): no switch here
-     (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .site-bar .lang-switch { display: none; } .site-bar { grid-template-columns: minmax(0, 1fr); } }
   .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
   .back:hover { text-decoration: underline; }
   .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }

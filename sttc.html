@@ -1,0 +1,2155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This page's address is permanent from its first release (the user's request, 2026-12-25): never rename or remove it.
+     An address of a build, once a study assesses by it or a publication prints it, is marked here as in snttc.html:
+       <meta name="permanent-address" content="sttc.html?build=b5c8050">
+     and what it says never changed again (tests/test_permanent.py). None is marked yet -->
+<title data-i18n="gTitle">Stockholm Trauma Transport Criteria</title>
+<link rel="icon" href="icon.png?v=5" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="icon-touch.png?v=5">
+<!-- The font fetched at once, before the styles ask for it, so the text isn't drawn first in another font and
+     then shifts (the user's report, 2026-12-22) -->
+<link rel="preload" href="fonts/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- A page to be shown in Swedish is kept unseen until its script has put its texts in Swedish (written in English, it
+     was drawn in English first and the text moved; the user's report, 2026-12-22); shown after a second whatever
+     happens, should the script fail -->
+<script>
+try {
+  var asked = new URLSearchParams(location.search).get("lang"), kept = null;
+  try { kept = localStorage.getItem("site-lang"); } catch (e) { /* blocked */ }
+  var chosen = asked === "en" || asked === "sv" ? asked : kept === "en" || kept === "sv" ? kept : "en";
+  if (chosen === "sv") document.documentElement.classList.add("lang-pending");
+} catch (e) { /* shown as it is */ }
+</script>
+<style>
+  .lang-pending body { visibility: hidden; animation: lang-shown 0s 1s forwards; }
+  @keyframes lang-shown { to { visibility: visible; } }
+</style>
+<style>
+  /* DM Sans (SIL Open Font License), self-hosted so no visitor data goes to Google.
+     Variable font: one file per character set covers every weight. */
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+    src: url("fonts/DMSans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  :root {
+    --bg: #F7F7F4; --card: #FFFFFF; --ink: #1A1A1A; --muted: #5E5E5E;
+    --line: #DADAD4; --accent: #1F4E79;
+    --pos: #B3261E; --pos-bg: #FBEAE8; --neg: #1E6B3A; --neg-bg: #E6F3EA;
+    /* Hover colours, shared by everything (see "Hover" notes below):
+       --hover-bg: plain controls (icons, menu rows, ×, model picker, tabs): a faint grey wash that
+                   works on white, grey and coloured backgrounds alike.
+       --accent-dark / --accent-tint: filled (blue) and outlined buttons. */
+    --hover-bg: rgba(26, 26, 26, .07); --accent-dark: #163A5C; --accent-tint: #E8EEF5;
+  }
+  * { box-sizing: border-box; }
+  /* Stop pull-to-refresh on tool pages so a case in progress is not lost. Copy this line
+     into new tool pages; the start page (index.html) deliberately leaves it out. */
+  html, body { overscroll-behavior-y: none; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  body { overflow-x: clip; }   /* a page sliding in from the right must not widen the page (scrollbar flicker) */
+  /* Page layout: the tool centred (the Unfinished cases' list at the window's left edge until the report went,
+     2026-12-23) */
+  .layout { flex: 1; display: grid; grid-template-columns: minmax(0, 46rem); justify-content: center; align-content: start; }
+  main { width: 100%; padding: 48px 20px 40px; }
+  @media (min-width: 1352px) {   /* room beside the 46rem tool for the result box */
+    /* align-content: stretch lets the row fill the window */
+    .layout { grid-template-columns: 1fr minmax(0, 46rem) 1fr; justify-content: stretch; align-content: stretch; }
+    main { grid-column: 2; grid-row: 1; }
+  }
+  .model-info h3 .n { font-size: .75rem; font-weight: 600; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: #ECECE6; vertical-align: 1px; }   /* as the pill after it (.dlg-body .lvl-tag.lvlobs) */
+  header h1 { margin: 0 0 8px; font-size: 1.8rem; line-height: 1.2; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  /* The intro, and the version shown on a row of its own under it, at its right end (the user's requests, 2026-12-22,
+     after it at the right of two lines of text, then as the sentence's last word, "…, version 2024", then at the
+     intro's row's right end, then under it at the left), 12 px apart as the intro's row had them */
+  .intro { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 20px; color: var(--muted); }
+  /* The version picker: the model picker's rules below (.picker, .model-btn, .menu, kept from classifier.html, its
+     counterpart; golgi CLAUDE.md, "A new control copies its counterpart first"); its padding's height kept out of
+     the column, so the rows keep their spacing; its grey wash's right edge the column's, as at the row's end before */
+  .intro .pickers { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin: 12px 0 -8px; align-self: flex-end; }   /* about a blank line below the intro (the user's request, 2026-12-23) */
+  /* The box of versions and interpretations: registry.dev.html's build box, its values as they are (the user's request,
+     2026-12-22): under the button, its right edge the button's; its field, then a column each (the user's request, 2026-12-25), a line between, newest first, the shown one tinted with
+     its name in the accent */
+  .versions {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; padding: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .version-find { display: flex; align-items: center; gap: 6px; width: 100%; height: 2.6rem; padding: 0 4px; cursor: text; }
+  .versions input {
+    -webkit-appearance: none; appearance: none; flex: 1 1 0; width: 0; min-width: 0; height: 100%; padding: 0 8px;
+    border: 0; background: none; outline: none; box-shadow: none;
+    color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem;
+  }
+  .versions input::placeholder { font-family: "DM Sans", system-ui, sans-serif; font-size: 1rem; }
+  .versions .columns { display: flex; padding-top: 6px; border-top: 1px solid var(--line); }
+  .versions .columns[hidden] { display: none; }
+  .versions .columns > div + div { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line); }
+  .versions .column { margin: 0; padding: 6px 12px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  /* (high enough for ten or so versions, less on a low screen; past that its scroll bar is thin and beside the rows, not over
+     them, as macOS's own is: the user's report, 2026-12-25) */
+  .versions .suggest::-webkit-scrollbar { width: 6px; }
+  .versions .suggest::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .versions .suggest { max-height: min(30rem, 55vh); overflow-y: auto; margin: 0; padding: 0; list-style: none; min-width: 5.5rem; }
+  .versions .none { margin: 0; padding: 9px 12px; font-size: .85rem; color: var(--muted); }   /* (as a row) */
+  /* (centred in their columns, headings too: the user's request, 2026-12-25) */
+  .versions .column, .versions .none { text-align: center; }
+  .versions .columns .suggest li { justify-content: center; }
+  .versions .suggest:focus { outline: none; }   /* (the row the arrows are on is tinted) */
+  .versions .suggest li {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; font-size: .85rem; color: var(--muted);
+  }
+  .versions .suggest li + li { margin-top: 6px; }
+  .versions .suggest .build { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; color: var(--ink); }
+  .versions .suggest li[aria-selected="true"], .versions .suggest li:hover { background: rgba(26, 26, 26, .07); }
+  .versions .suggest li.current, .versions .suggest li.current:hover,
+  .versions .suggest li.current[aria-selected="true"] { background: #E4ECF4; }
+  .versions .suggest li.current .build { color: var(--accent); font-weight: 600; }
+  .versions .missing {
+    width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 8px 12px; white-space: normal;
+    border-top: 1px solid var(--line); font-size: .85rem; line-height: 1.4; color: #AD3533;
+  }
+  .versions .missing:empty, .versions .missing[hidden] { display: none; }
+  .actions { margin-top: 18px; }
+  .picker { position: relative; display: flex; }  /* flex: no text-line gap under the button, so it centres on Predict */
+  button.model-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0;
+    color: var(--ink); font-weight: 500; font-size: .95rem; padding: 8px 12px; border-radius: 8px;
+  }
+  button.model-btn:hover, button.model-btn[aria-expanded="true"] { background: var(--hover-bg); }
+  button.model-btn:focus-visible { outline: 2px solid var(--accent); }
+  .chev { width: 14px; height: 14px; transition: transform .15s; }
+  button.model-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 18rem;
+    margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .menu li {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .menu li:hover, .menu li.active { background: var(--hover-bg); }
+  .menu li + li { margin-top: 6px; }  /* same as the menu's 6px inner padding, so the spacing is even all round */
+  .menu .name { font-weight: 500; }
+  .menu .desc { grid-column: 1; font-size: .82rem; color: var(--muted); }
+  /* Info icon: click (or press I in the menu) to open a details window about the model. */
+  .menu .info {
+    grid-row: 1 / span 2; grid-column: 2;
+    width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; color: var(--muted); cursor: pointer;
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  .menu .info:hover { color: var(--accent); background: var(--hover-bg); }
+
+  /* Model details window (native <dialog>). Long content scrolls inside the body. */
+  .model-info {
+    /* One fixed size for every details window (models and guideline results), whatever the content;
+       longer content scrolls inside. */
+    width: min(46rem, calc(100vw - 32px)); height: min(80vh, 44rem);
+    margin: 13vh auto auto;  /* sit in the upper part of the screen instead of dead centre */
+    padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  }
+  .model-info[open] { display: flex; flex-direction: column; }
+  .model-info::backdrop { background: rgba(20,20,20,.35); }
+  .model-info .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex: none; padding: 14px 14px 14px 19px; border-bottom: 1px solid var(--line);
+  }
+  .model-info .dlg-head h2 { margin: 0; font-size: 1.15rem; }
+  .model-info .dlg-close {
+    border: 0; background: none; color: var(--muted); padding: 4px 10px; border-radius: 8px;
+    font-size: 1.5rem; line-height: 1; font-weight: 400;
+  }
+  .model-info .dlg-close:hover { background: var(--hover-bg); color: var(--ink); }
+  /* 19px padding + 1px border = 20px, the same as the page's side padding: since the window is
+     as wide as the page column (46rem), its text lines up with the page title and intro. */
+  .model-info .dlg-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 13px 19px 22px; line-height: 1.55; }   /* (13px and the line's own room above its letters: as much as at the left) */
+  .model-info .dlg-body h3 { margin: 18px 0 4px; font-size: 1rem; }
+  .model-info .dlg-body > :first-child { margin-top: 0; }
+  .model-info .dlg-body p, .model-info .dlg-body ul { margin: 0 0 10px; }
+  /* Criteria fulfilled (Guidelines ⓘ): one tinted row per criterion with a coloured left edge, as on the cards. */
+  .model-info .dlg-body ul.met-list { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .met-list li { padding: 6px 12px; border-left: 5px solid; border-radius: 6px; }
+  .met-list.lvl1 li { border-left-color: #AD3533; background: #F7DCDA; }
+  .met-list.lvl2 li { border-left-color: #F2DC1F; background: #FFF3A8; }
+  .met-list.obs li { border-left-color: #2E56A6; background: var(--accent-tint); }
+  .model-info .dlg-body ul { padding-left: 1.2rem; }
+  .model-info .dlg-body a { color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Selected model: tinted background and accent-coloured name instead of a check mark. */
+  .menu li[aria-selected="true"], .menu li[aria-selected="true"].active { background: #E4ECF4; }
+  .menu li[aria-selected="true"] .name { color: var(--accent); font-weight: 600; }
+  /* Triage mode switch (AI-based / Guidelines): two equal segments, the chosen one raised. */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px;
+    background: #ECECE6; border-radius: 12px;
+  }
+  .mode-switch button[role="tab"] {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 1rem; font-weight: 600;
+  }
+  .mode-switch button[role="tab"][aria-selected="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .mode-switch button[role="tab"][aria-selected="true"] {
+    background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .mode-switch button[role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The criteria checklist and its result. */
+  fieldset.criteria { margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset.criteria legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+  /* Small level tag next to each card title, in the level's colour. */
+  .lvl-tag { padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  /* Each criteria card gets a coloured left edge in the colour of the result box. The group adds no border or padding, so cards keep full width. */
+  .level-group .card { border-left-width: 5px; }
+  .level-group.lvl1 .card { border-left-color: #AD3533; }
+  .level-group.lvl2 .card { border-left-color: #F2DC1F; }   /* Mechanism of injury, as snttc.html's Level 2 */
+  /* Observandum: blue left edge, like the blue frame around Observandum on the national poster. */
+  .card.guide.obs { border-left-width: 5px; border-left-color: #2E56A6; }
+  .criteria.lvl1 .lvl-tag { background: #F7DCDA; color: var(--ink); }   /* (dark, as snttc.html's) */
+  .criteria.lvl2 .lvl-tag { background: #FFF3A8; color: var(--ink); }
+  .criteria.lvlobs .lvl-tag { background: #ECECE6; color: var(--muted); }
+  /* a criterion's window: its number and level, the criterion smaller on a line of its own below (the user's request, 2026-12-25) */
+  .dlg-head .crit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .dlg-head .crit-name { display: block; margin-top: 4px; font-size: .95rem; font-weight: 500; line-height: 1.4; }
+  .dlg-head .lvl-tag.lvl1 { background: #F7DCDA; color: var(--ink); }
+  .dlg-head .lvl-tag.lvl2 { background: #FFF3A8; color: var(--ink); }
+  .dlg-head .lvl-tag.lvlobs { background: var(--accent-tint); color: var(--ink); }
+  .dlg-body .lvl-tag.lvlobs { background: #ECECE6; color: var(--muted); vertical-align: 1px; }   /* criteria window, Cautions */
+  .crit-note { margin: 0 0 14px; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+  /* Child mode shows the children's criteria in place of the adults' they belong to */
+  #guidePanel:not(.child-mode) li.child, #guidePanel.child-mode li.adult { display: none; }
+  .age-switch {
+    display: grid; margin-bottom: 20px;   /* full width, like the AI page's former tab switch */
+    grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px;   /* as many columns as groups shown */
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;   /* white, like the model menu */
+  }
+  .age-switch button {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 1rem; font-weight: 600;
+  }
+  /* The ages a smaller line of their own under the group, without brackets (the user's request, 2026-12-22) */
+  /* (the ages lighter, under the names as subscripts; Adult, without one, centred in its button: the user's report,
+     2026-12-22) */
+  .age-switch .age { display: block; font-size: .78rem; font-weight: 500; line-height: 1.3; opacity: .75; }
+  .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: var(--hover-bg); }
+  .age-switch button[aria-pressed="true"] { background: #E4ECF4; color: var(--accent); }   /* as the chosen model in the AI page's menu */
+  .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #guidePanel.empty-version #guideCards, #guidePanel.empty-version .guide-nav,
+  #guidePanel.empty-version .guide-ref, #guidePanel.empty-version .guide-side { display: none; }
+  /* A plain card, as the checklist's: the accent's blue tint is the chosen age group's, never a message's (the user's
+     report, 2026-12-22) */
+  .version-note {
+    margin: 0 0 20px; padding: 14px 18px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: .95rem; line-height: 1.45;
+  }
+  fieldset.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }   /* white gap between ticked rows */
+  /* A criterion's row: its tick box and text (the label), and its ⓘ at the right end inside the row's wash, which
+     reaches 10 px past the column (the ⓘ outside the wash, beside it, tried the same day: the user's choice,
+     2026-12-22) */
+  fieldset.criteria .crit-row {
+    display: flex; align-items: flex-start; margin: 0 -10px; border-radius: 8px;
+  }
+  fieldset.criteria .crit-row:hover { background: var(--hover-bg); }
+  fieldset.criteria label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 7px 0 7px 10px; flex: 1; min-width: 0;
+    cursor: pointer; line-height: 1.4;
+    -webkit-user-select: none; user-select: none;   /* a quick second click ticks, never selects a word (the user's request, 2026-12-23) */
+  }
+  /* The ⓘ: the result box's (button.info-btn) as it is, centred on the row's first line, 10 px from the wash's end */
+  fieldset.criteria .crit-row > .info-btn { flex: none; margin: 8px 10px 0 8px; }
+  /* (seen only while its row is hovered or the keyboard is on it, where there is a pointer to hover with; always on a
+     touch screen: the user's requests, 2026-12-22; its room kept, so nothing moves; not kept by a click's focus,
+     which left one showing after its window closed) */
+  @media (hover: hover) {
+    fieldset.criteria .crit-row > .info-btn { opacity: 0; }
+    fieldset.criteria .crit-row:hover > .info-btn, fieldset.criteria .crit-row:has(:focus-visible) > .info-btn { opacity: 1; }
+  }
+  fieldset.criteria input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer; }
+  fieldset.criteria.lvl1 input { accent-color: #AD3533; }
+  fieldset.criteria.lvl2 input { accent-color: #B8A200; }
+  /* Ticked criteria get a light tint of their level's colour. */
+  fieldset.criteria.lvl1 .crit-row:has(input:checked) { background: #F7DCDA; }
+  fieldset.criteria.lvl2 .crit-row:has(input:checked) { background: #FFF3A8; }
+  fieldset.criteria.lvlobs input { accent-color: var(--accent); }
+  fieldset.criteria.lvlobs .crit-row:has(input:checked) { background: var(--accent-tint); }
+  .guide-verdict {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px; border-radius: 11px; border: 2px solid;
+  }
+  .guide-verdict .gv-label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .guide-verdict .gv-sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; white-space: pre-line; font-variant-numeric: tabular-nums; }   /* a line per level, its counts' digits of one width */
+  /* The trauma centre red, the nearest hospital green, as snttc.html's Level 1 and No TTA. */
+  .guide-verdict.lvl1 { background: #FBE7E6; border-color: #AD3533; color: #AD3533; }
+  /* A call: in the colour of what led to it, the cautions' blue or (2007) Mechanism of injury's yellow (the user's request,
+     2026-12-25, after the flowchart's orange) */
+  .guide-verdict.call { background: #E8EEF5; border-color: #2E56A6; color: #2E56A6; }
+  .guide-verdict.call.lvl2 { background: #FFF8C7; border-color: #F2DC1F; color: var(--ink); }
+  .guide-verdict.none { background: #E8F3E9; border-color: #2E7D32; color: #2E7D32; }
+  /* Checklist not finished: a white box with a grey border, like the criteria's boxes with nothing ticked
+     (a grey fill disappeared against the page background when floating beside the cards). */
+  .guide-verdict.incomplete { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .guide-verdict.incomplete .gv-sub { color: var(--muted); opacity: 1; }
+  .guide-verdict button.info-btn { flex: none; color: inherit; }   /* red / olive / green, like the box */
+  .guide-verdict button.info-btn:hover { color: inherit; background: var(--hover-bg); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%; min-height: 10rem; max-height: 24rem; resize: vertical; padding: 12px;
+    font: inherit; border: 1px solid var(--line); border-radius: 10px; background: #FCFCFA;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea[readonly] { background: #EFEFEA; color: var(--muted); cursor: not-allowed; resize: none; }  /* no resizing once locked */
+  textarea[readonly]:focus { outline: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .count { display: block; text-align: right; margin-top: 4px; color: var(--muted); font-size: .88rem; }
+  .buttons { display: flex; align-items: center; gap: 8px; margin-left: auto; }  /* stay right even when Clear is hidden */
+  button {
+    font-family: inherit; font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+    border-radius: 999px; padding: 11px 24px;
+    cursor: pointer; border: 2px solid var(--accent);
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: none; color: var(--accent); }
+  /* Hover: filled buttons darken, outlined buttons get a light blue tint. */
+  button.primary:hover:not(:disabled):not(.busy) { background: var(--accent-dark); border-color: var(--accent-dark); }
+  button.secondary:hover:not(:disabled) { background: var(--accent-tint); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.busy { cursor: progress; }
+
+  #result { display: none; }
+  #result.show { display: block; }
+  .verdict {
+    display: flex; align-items: center; gap: 13px; padding: 13px 15px; border-radius: 11px;
+  }
+  .verdict.pos { background: var(--pos-bg); color: var(--pos); }
+  .verdict.neg { background: var(--neg-bg); color: var(--neg); }
+  .verdict .icon { font-size: 1.75rem; line-height: 1; }
+  .verdict .label { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .verdict .sub { font-size: .9rem; line-height: 1.4; color: var(--ink); opacity: .8; }
+
+  .meter { margin: 18px 0 22px; }  /* bottom space for the threshold label */
+  .verdict-info { margin-left: auto; flex: none; }
+  .verdict-info button.info-btn { color: inherit; }   /* green or red, like the rest of the box */
+  .verdict-info button.info-btn:hover { color: inherit; background: var(--hover-bg); }   /* keeps the box colour */
+  /* Small round ⓘ button, same look as the one in the model menu. */
+  button.info-btn {
+    width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; background: none; color: var(--muted);
+    font: italic 600 .72rem/1 Georgia, serif;
+  }
+  button.info-btn[hidden] { display: none; }
+  button.info-btn:hover { color: var(--accent); background: var(--hover-bg); }
+  button.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
+  .bar { position: relative; height: 14px; background: #ECECE6; border-radius: 999px; overflow: visible; }
+  .fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .threshold {
+    position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink);
+  }
+  .threshold span {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    font-size: .75rem; color: var(--muted); white-space: nowrap;
+  }
+  .error { color: var(--pos); font-weight: 600; }
+  .spinner {
+    width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  [hidden] { display: none !important; }
+  .disclaimer { margin: -8px 4px 20px; text-align: center; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Language switch, top right of every page: flag + code per language, the active one highlighted. */
+  body { position: relative; }
+  .lang-switch {
+    position: absolute; top: 14px; right: 16px; z-index: 30;
+    display: flex; gap: 2px; padding: 3px; background: #ECECE6; border-radius: 10px;
+  }
+  .lang-switch button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button svg { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The menu at the top of every page, the same on each (golgi's CLAUDE.md: change them all together) */
+  .site-bar {
+    position: sticky; top: 0; z-index: 40; flex: none; display: grid; align-items: center; column-gap: 20px;
+    grid-template: 76px / minmax(0, 1fr) auto auto; padding: 0 16px 0 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
+     phone none of them, only the links, centred (the user's request, 2026-12-26) */
+  .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
+  .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
+  .site-brand .dept { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .site-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:focus-visible, .site-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+  .site-menu { display: flex; gap: 2px; }
+  .site-menu a {
+    padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: .95rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .site-menu a:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .site-menu a[aria-current] { background: #E4ECF4; color: var(--accent); }
+  .site-bar .lang-switch { position: static; }
+  /* (its last link ends where the column below does, wherever the logo and names leave room for it; else beside the
+     language switch: the user's report, 2026-12-23) */
+  @media (min-width: 1200px) {
+    .site-menu { position: absolute; right: calc(50% - 23rem + 10px); }
+    .site-bar .lang-switch { grid-column: 3; }
+  }
+  /* (narrower, the links on a row of their own, which alone stays at the top) */
+  @media (max-width: 1120px) {
+    .site-bar { top: -76px; grid-template: 76px auto / minmax(0, 1fr) auto; padding: 0 16px 0 20px; }
+    .site-bar .lang-switch { grid-area: 1 / 2; }
+    .site-menu { grid-area: 2 / 1 / 3 / 3; width: 0; min-width: calc(100% + 36px); margin: 0 -16px 0 -20px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .site-menu::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .site-bar { top: -8px; grid-template-rows: 8px auto; padding-right: 20px; }
+    /* (kept for screen readers, whose heading and way to the first page it is) */
+    .site-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* (the language is chosen at the bottom of the start page alone, kept for every page, site-lang: the user's requests,
+       2026-12-21 and 2026-12-26) */
+    .site-bar .lang-switch { display: none; }
+    .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
+    .site-menu a { padding: 7px 7px; font-size: .88rem; }
+    /* (centred by its margins, so that links wider than the phone can still all be scrolled to) */
+    .site-menu a:first-child { margin-left: auto; }
+    .site-menu a:last-child { margin-right: auto; }
+  }
+  .back { display: inline-block; margin: 0 0 16px; font-size: .95rem; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  /* Download: a download arrow, plain as the pickers beside it (the user's requests, 2026-12-25) */
+  #guidePdf { padding: 8px; }
+  #guidePdf[hidden] { display: none; }
+  #guidePdf svg { width: 18px; height: 18px; }
+  .pickers .menu { width: max-content; }   /* (Criteria only, Full version: as wide as they are) */
+  .pickers .menu:focus { outline: none; }   /* (the row the arrows are on is tinted) */
+  .pickers .menu li:not([hidden]) { display: block; }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  html { scroll-padding-top: 92px; }   /* (what is scrolled to, below the menu) */
+  /* Guidelines result, always in view while criteria are ticked. Narrower screens: it hovers at the bottom
+     of the screen and settles in its normal place at the end of the list. */
+  .guide-result { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+  .guide-side { display: contents; }   /* no box of its own here, so the result can stick within the whole panel */
+  /* The nearest hospital on the Cautions page: an ordinary card in the page, not floating. */
+  .guide-result.inline { position: static; box-shadow: none; }
+  .card.guide-summary { padding: 0; margin: 0; border: 0; background: none; }   /* final page marker */
+  /* Final page: the reference under Back / step counter, as plain text on the page background (no card). */
+  /* (well below Back's row, so it reads as the page's source and not part of the steps: the user's report, 2026-12-21) */
+  .card.guide-ref { background: none; border: 0; border-radius: 0; padding: 0 4px; text-align: center; margin: 56px 0 0; }
+  .ref-title { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .ref-text { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  /* Wide screens: the result box floats in the free space to the right of the cards, 20px from them (the
+     same gap as between the cards); the script moves it there and back. It starts level with the card of the
+     page shown and follows the scroll down a long card, with notes for the groups already answered above it. Narrower screens: no
+     room beside the cards, so it hovers at the bottom of the screen. */
+  /* Pages: Back, "Step 2 of 4", Next under the card. Back / Next stay in place (visibility) when not usable. */
+  .guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }   /* nothing extra below: the page padding follows */
+  .guide-nav button { font-size: .95rem; padding: 8px 18px; }
+  .guide-nav .step-count { font-size: .9rem; color: var(--muted); }
+  /* A new page slides in from the right (forward) or the left (back). */
+  @keyframes slideFromRight { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-40px); } }
+  .slide-next { animation: slideFromRight .28s ease-out; }
+  .slide-back { animation: slideFromLeft .28s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .slide-next, .slide-back { animation: none; } }
+  /* "No criteria fulfilled" card under the page's cards: smaller, same gap above it as between cards. */
+  #guideCards .card { margin-bottom: 14px; }   /* tighter gap between the checklist cards (incl. No criteria fulfilled) */
+  #guideCards .card.guide-summary, #guideCards .level-stack .guide-result { margin: 0; }   /* keep these at 0 */
+  .none-card { padding: 10px 20px; }
+  .none-card label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .95rem; color: var(--muted); }
+  .none-card input { width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer; accent-color: var(--muted); }
+  .none-card:has(input:checked) label { color: var(--ink); }
+  /* "No criteria fulfilled" and "No cautions fulfilled" always shown, on a phone too: greyed while something on their
+     page is ticked, as they can't be chosen then (the user's decision, 2026-12-22, after hiding them on phones) */
+  .none-card:has(input:disabled) label { opacity: .45; cursor: not-allowed; }
+  .none-card input:disabled { cursor: not-allowed; }
+  /* No coloured left edge on these: a plain card. */
+  .level-group.lvl1 .card.none-card, .level-group.lvl2 .card.none-card { border-left-width: 1px; border-left-color: var(--line); }
+  .level-stack { display: none; }
+  .note-layer { display: none; }
+  .card-result { position: absolute; left: 0; right: 0; }   /* result box beside a second card (alignStack) */
+  @media (min-width: 1352px) {
+    .guide-result { position: static; box-shadow: none; }
+    #guideCards { position: relative; }
+    .level-stack {
+      display: block; position: absolute; top: 0; bottom: 14px; left: calc(100% + 20px);   /* bottom: last card's margin */
+      width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px);
+    }
+    /* Starts level with the top of the page's card and follows the scroll down a long card. */
+    .level-stack-inner { position: sticky; top: 100px; display: grid; gap: 12px; }
+    /* "✓ No physiological criteria fulfilled" etc.: reminder beside each card of a page answered earlier. */
+    .note-layer { display: block; position: absolute; top: 0; left: calc(100% + 20px); width: min(20rem, (100vw - 46rem) / 2 + 20px - 40px); }
+    .none-note {
+      position: absolute; left: 0; right: 0;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted);
+      font-size: .9rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    }
+    /* In the stack the result is just its coloured box, without the surrounding card. */
+    .level-stack .guide-result { margin: 0; padding: 0; border: 0; background: none; }
+  }
+</style>
+</head>
+<body>
+<!-- The menu, the same on every page (its links lead to the start page's pages; a tool is among Tools) -->
+<header class="site-bar">
+  <div class="site-brand">
+    <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
+    <span class="divider" aria-hidden="true"></span>
+    <div>
+      <p class="site-name"><a href="index.html" data-i18n="group">Data-Driven Trauma Science</a></p>
+      <span class="dept" data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
+    </div>
+  </div>
+  <nav class="site-menu" aria-label="Sections" data-i18n-attr="aria-label:sections">
+    <a href="index.html#projects" data-i18n="navProjects">Projects</a>
+    <a href="index.html#grants" data-i18n="navGrants">Grants</a>
+    <a href="index.html#tools" data-i18n="navTools" aria-current="true">Tools</a>
+    <a href="index.html#publications" data-i18n="navPublications">Publications</a>
+    <a href="index.html#people" data-i18n="navPeople">People</a>
+  </nav>
+<div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+  <button type="button" data-lang="sv" aria-pressed="false" title="Svenska" lang="sv">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC02"/><rect y="4" width="16" height="2" fill="#FECC02"/></svg>
+    <span>SV</span>
+  </button>
+  <button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+      <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+      <g clip-path="url(#ukS)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <span>EN</span>
+  </button>
+</div>
+</header>
+<div class="layout">
+<main>
+  <header>
+    <a class="back" href="index.html#tools" data-i18n="back">← Tools</a>
+    <h1><span data-i18n="gTitle">Stockholm Trauma Transport Criteria</span></h1>
+    <!-- The intro, and at its row's right end the version of the guidelines shown, which opens their versions (the
+         user's requests, 2026-12-22: a version history like the variable definitions' builds, whose versions the
+         group publishes itself; on a row of its own under the intro, at its right end, the user's choice the same day) -->
+    <div class="intro" id="intro">
+      <span data-i18n="gIntro">When to transport a trauma patient directly to the trauma centre, Karolinska Solna, according to Region Stockholm's medical guidelines for the ambulance service. Translated into English by our research group.</span>
+      <!-- Which criteria and which reading of them, and both as a PDF (the user's requests, 2026-12-25; the
+           interpretation in the ⓘs' window, and Download at the right of ← Tools, before) -->
+      <div class="pickers">
+        <!-- One button for both, its box in two columns, each choosing its own (the user's request, 2026-12-25, after a picker
+             each); the button copies classifier.html's model picker (.picker, .model-btn), its counterpart -->
+        <div class="picker" id="versionPicker">
+          <button type="button" class="model-btn" id="versionBtn" aria-haspopup="true" aria-expanded="false"
+                  aria-controls="versionMenu">
+            <span id="versionName"></span>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                 aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="versions" id="versionMenu" hidden>
+            <div class="version-find">
+              <input type="search" id="findVersion" autocomplete="off" spellcheck="false" placeholder="Search"
+                     aria-controls="versionList interpretationList" aria-label="Search for a year or an interpretation"
+                     data-i18n-attr="placeholder:versionPrompt; aria-label:versionLabel">
+            </div>
+            <div class="columns" id="versionColumns">
+              <div>
+                <p class="column" id="versionColumn" data-i18n="version">Version</p>
+                <ul class="suggest" id="versionList" role="listbox" aria-labelledby="versionColumn" tabindex="0"></ul>
+              </div>
+              <div>
+                <p class="column" id="interpretationColumn" data-i18n="interpretation">Interpretation</p>
+                <ul class="suggest" id="interpretationList" role="listbox" aria-labelledby="interpretationColumn" tabindex="0"></ul>
+                <p class="none" id="interpretationNone" data-i18n="noInterpretation" hidden>None yet</p>
+              </div>
+            </div>
+            <p class="missing" id="versionFound" aria-live="polite"></p>
+          </div>
+        </div>
+        <!-- (with or without the notes on the criteria, chosen in a menu, classifier.html's model menu: the user's request,
+             2026-12-25) -->
+        <div class="picker">
+          <button type="button" class="model-btn" id="guidePdf" title="Download" aria-label="Download"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="pdfMenu"
+                  data-i18n-attr="title:downloadPdf; aria-label:downloadPdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                 aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>
+          </button>
+          <ul class="menu" id="pdfMenu" role="menu" aria-label="Download" tabindex="-1" hidden
+              data-i18n-attr="aria-label:downloadPdf">
+            <li id="pdfWithout" role="menuitem"><span class="name" data-i18n="withoutNotes">Criteria only</span></li>
+            <li id="pdfWith" role="menuitem"><span class="name" data-i18n="withNotes">Full version</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- The checklist (filled in by the script from GUIDELINES). Any criterion → the trauma centre; else the nearest
+       emergency hospital. -->
+  <div id="guidePanel">
+    <!-- Adult / child, shown only for a version with children's criteria (setAgeGroup); no age, as the guidelines give none -->
+    <div class="age-switch" id="ageSwitch" role="group" aria-label="Patient age" data-i18n-attr="aria-label:patientAge">
+      <button type="button" id="ageAdult" aria-pressed="true" data-i18n="adult">Adult</button>
+      <button type="button" id="ageChild" aria-pressed="false" data-i18n="child">Child</button>
+    </div>
+    <!-- Shown instead of the checklist for a version listed before its criteria are written in (a placeholder) -->
+    <p class="version-note" id="emptyNote" data-i18n="emptyVersion" hidden>This version's criteria haven't been added yet.</p>
+    <!-- One card per criteria group, built by the script from GUIDELINES, shown one group per page:
+         "No criteria fulfilled" moves on to the next page, Back / Next move between pages. -->
+    <div id="guideCards"></div>
+    <div class="guide-nav" id="guideNav">
+      <button type="button" class="secondary" id="stepBack" data-i18n="stepBack">← Back</button>
+      <span class="step-count" id="stepCount"></span>
+      <button type="button" class="secondary" id="stepNext" data-i18n="stepNext">Next →</button>
+      <!-- Starts over with an empty checklist, in Next's place on the final page (the Report above it, and with it the
+           Unfinished cases, taken away: the user's request, 2026-12-23) -->
+      <button type="button" class="secondary" id="newCase" data-i18n="newCase" hidden>New case</button>
+    </div>
+    <!-- Reference for the criteria, on the final page only (under Back / step counter). -->
+    <section class="card guide-ref" id="guideRef" hidden>
+      <h3 class="ref-title" data-i18n="refTitle">Reference</h3>
+      <p class="ref-text" id="refText"></p>
+    </section>
+    <!-- The resulting hospital, always in view while ticking criteria: on wide screens it floats to the
+         right of the cards and follows the scroll; on narrower ones it hovers at the bottom of the screen. -->
+    <div class="guide-side">
+    <section class="card guide-result" aria-live="polite">
+      <div class="guide-verdict" id="guideVerdict">
+        <div>
+          <div class="gv-label" id="guideLabel"></div>
+          <div class="gv-sub" id="guideSub"></div>
+        </div>
+        <!-- ⓘ: which criteria are fulfilled, in the same window as the model details. -->
+        <button type="button" class="info-btn" id="guideInfo" title="Criteria fulfilled"
+                aria-label="Show which criteria are fulfilled" data-i18n-attr="title:criteriaMet; aria-label:criteriaMetAria">i</button>
+      </div>
+    </section>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Details window, opened from the ⓘ on the result (which criteria are fulfilled). -->
+<dialog class="model-info" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="dlg-head">
+    <h2 id="infoTitle"></h2>
+    <button type="button" class="dlg-close" id="infoClose" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="dlg-body" id="infoBody"></div>
+</dialog>
+
+<script src="server.js"></script>
+<script>
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+
+/* ---------- Language (English / Swedish) ----------
+   Every interface text is in STR below, once per language. Static text in the HTML is marked with
+   data-i18n="key" (the element's text) or data-i18n-attr="attribute:key; …" (placeholder, aria-label,
+   title). Entries that contain numbers or names are functions. Texts in CONFIG and GUIDELINES can be
+   { en: "…", sv: "…" }. The choice is stored in localStorage ("site-lang") and shared with the start
+   page; the first visit follows the browser's language. */
+const LANG_KEY = "site-lang";
+// The page moving on by itself after "No criteria fulfilled" (-1: none): its Next stays hidden meanwhile
+let advancing = -1;
+let lang = (() => {
+  const asked = (typeof siteLangFromAddress === "function" ? siteLangFromAddress() : null); if (asked) return asked;   // ?lang=sv or ?lang=en first
+  try { const s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "sv") return s; } catch { /* blocked */ }
+  return "en";
+})();
+const STR = {
+  en: {
+    sections: "Sections", navProjects: "Projects", navTools: "Tools", navPublications: "Publications", navGrants: "Grants", navPeople: "People",
+    language: "Language",
+    back: "← Tools",
+    gTitle: "Stockholm Trauma Transport Criteria",
+    gIntro: "When to transport a trauma patient directly to the trauma centre, Karolinska Solna, according to Region Stockholm's medical guidelines for the ambulance service. Translated into English by our research group.",
+    emptyVersion: "This version's criteria haven't been added yet.",
+    downloadPdf: "Download",   // (the criteria as a PDF; "Download the criteria (PDF)", then "Download (PDF)", until the user's requests, 2026-12-22)
+    withNotes: "Full version", withoutNotes: "Criteria only",   // ("With notes", "Without notes" until the user's request, 2026-12-25)
+    aboutCriterion: "What counts as fulfilled", aboutCriterionAria: c => `What counts as fulfilling: ${c}`,
+ close: "Close",
+    tta1: "Trauma centre", ttaNone: "Nearest emergency hospital", newCase: "New case",
+    criteriaMet: "Criteria fulfilled", criteriaMetAria: "Show which criteria are fulfilled",
+    lvlTag: "Trauma centre transport", notAlarm: "Not transport criteria",
+    // (over the cautions on the page; call: the version has the trauma surgeon called for them)
+    obsNote: call => (call ? "If no criteria are fulfilled but one or more " +
+      "cautions apply, call the trauma surgeon on call at Karolinska Solna." : ""),
+    // (in the PDF, before what to do)
+    cautionsLead: "If no criteria are fulfilled but one or more cautions apply:",
+    nearestLead: cautions => `If no criteria are fulfilled${cautions ? " and no cautions apply" : ""}, transport to the nearest emergency hospital:`,
+    noneFulfilled: "No criteria fulfilled",
+    noneObs: "No cautions fulfilled",
+    patientAge: "Patient age", adult: "Adult", child: "Child", call: "Call the trauma surgeon on call",
+    explainCall: "No criteria are fulfilled but one or more cautions apply, so the trauma surgeon on call at Karolinska Solna is called about where to transport the patient.",
+    refTitle: "Reference", aboutTitle: "Notes on the evaluation of specific criteria", generalTitle: "General comments", specificTitle: "Specific comments",
+    aboutNote: "Explanations of specific criteria are our interpretation, based on the guidelines and our clinical judgement.", 
+    chooseVersion: "Choose version and interpretation", version: "Version", versionPrompt: "Search",
+    versionLabel: "Search for a year or an interpretation", noVersion: v => `Nothing matches ${v}`, noInterpretation: "None yet",
+    stepBack: "← Back",
+    stepNext: "Next →",
+    stepOf: (n, m) => `${n} of ${m}`,
+    // Count for one card; k: the card's kind (phys / anat / mech).
+    // Every count of criteria written as a count times one criterion, "2 × anatomical criterion fulfilled" (the
+    // user's requests, 2026-12-22: the multiplication sign, and the same throughout)
+    cardCrit: (k, n) => `${n} × ${{ phys: "physiological ", anat: "anatomical ", mech: "mechanism of injury " }[k] || ""}` +
+                        "criterion fulfilled",
+    guideSub: n => n ? `${n} × criterion fulfilled` : "No criteria fulfilled",
+    interpretation: "Interpretation", interpretationNo: n => `Interpretation ID: ${n}`,
+    yearVersion: year => `${year} version`,
+    critNumber: n => `Criterion ${n}`, critTag: level => level === "obs" ? "Caution" : level === "2" ? t("call") : "Trauma centre",
+    infoL1: "Criteria", infoObs: "Cautions",
+    explainL1: "At least one criterion is fulfilled, so the patient is transported directly to the trauma centre.",
+    explainObs: "No criteria are fulfilled, so the patient is transported to the nearest emergency hospital. One or more cautions apply.",
+    explainNone: "All groups were checked and no criteria are fulfilled, so the patient is transported to the nearest emergency hospital.",
+    guidePending: "Checklist not finished",
+    guidePendingSub: "Tick a criterion, or No criteria fulfilled, to go on",
+    explainPending: "The checklist is not finished yet. In each group shown, tick the criteria that apply, " +
+                    "or No criteria fulfilled to go on to the next group.",
+    group: "Data-Driven Trauma Science",
+    dept: "Department of Clinical Science, Intervention and Technology",
+  },
+  sv: {
+    sections: "Avsnitt", navProjects: "Projekt", navTools: "Verktyg", navPublications: "Publikationer", navGrants: "Anslag", navPeople: "Personer",
+    language: "Språk",
+    back: "← Verktyg",
+    gTitle: "Traumastyrning, Region Stockholm",
+    gIntro: "När en traumapatient ska köras direkt till Traumacentrum Karolinska Solna, enligt Region Stockholms medicinska behandlingsriktlinjer för ambulanssjukvården.",
+    emptyVersion: "Den här versionens kriterier har inte lagts in än.",
+    downloadPdf: "Ladda ner",
+    withNotes: "Fullständig version", withoutNotes: "Endast kriterier",
+    aboutCriterion: "Vad som räknas som uppfyllt", aboutCriterionAria: c => `Vad som räknas som uppfyllt: ${c}`,
+ close: "Stäng",
+    tta1: "Traumacentrum", ttaNone: "Närmaste akutsjukhus", newCase: "Nytt fall",
+    criteriaMet: "Uppfyllda kriterier", criteriaMetAria: "Visa vilka kriterier som är uppfyllda",
+    lvlTag: "Till Traumacentrum", notAlarm: "Inga styrningskriterier",
+    obsNote: call => (call ? "Om inga kriterier är uppfyllda men ett eller " +
+      "flera observandum föreligger, ring traumajour på Karolinska Solna." : ""),
+    cautionsLead: "Om inga kriterier är uppfyllda men ett eller flera observandum föreligger:",
+    nearestLead: cautions => `Om inga kriterier är uppfyllda${cautions ? " och inga observandum föreligger" : ""}, till närmaste akutsjukhus:`,
+    noneFulfilled: "Inga kriterier uppfyllda",
+    noneObs: "Inga observandum uppfyllda",
+    patientAge: "Patientens ålder", adult: "Vuxen", child: "Barn", call: "Ring traumajour",
+    explainCall: "Inga kriterier är uppfyllda men ett eller flera observandum föreligger, så traumajour på Karolinska Solna rings om vart patienten ska köras.",
+    refTitle: "Referens", aboutTitle: "Kommentarer till bedömningen av enskilda kriterier", generalTitle: "Allmänna kommentarer", specificTitle: "Specifika kommentarer",
+    aboutNote: "Förklaringar av enskilda kriterier är vår forskargrupps tolkning, baserad på riktlinjerna och vår kliniska bedömning.", 
+    chooseVersion: "Välj version och tolkning", version: "Version", versionPrompt: "Sök",
+    versionLabel: "Sök efter ett år eller en tolkning", noVersion: v => `Inget matchar ${v}`, noInterpretation: "Ingen än",
+    stepBack: "← Tillbaka",
+    stepNext: "Nästa →",
+    stepOf: (n, m) => `${n} av ${m}`,
+    cardCrit: (k, n) => `${n} × ` + ({
+      phys: "fysiologiskt kriterium uppfyllt",
+      anat: "anatomiskt kriterium uppfyllt", mech: "kriterium för skademekanism uppfyllt",
+      
+    }[k] || "kriterium uppfyllt"),
+    guideSub: n => n ? `${n} × kriterium uppfyllt` : "Inga kriterier uppfyllda",
+    interpretation: "Tolkning", interpretationNo: n => `Tolknings-ID: ${n}`,
+    yearVersion: year => `${year} års version`,
+    critNumber: n => `Kriterium ${n}`, critTag: level => level === "obs" ? "Observandum" : level === "2" ? t("call") : "Traumacentrum",
+    infoL1: "Kriterier", infoObs: "Observandum",
+    explainL1: "Minst ett kriterium är uppfyllt, så patienten körs direkt till Traumacentrum.",
+    explainObs: "Inga kriterier är uppfyllda, så patienten körs till närmaste akutsjukhus. Ett eller flera observandum föreligger.",
+    explainNone: "Alla grupper är genomgångna och inga kriterier är uppfyllda, så patienten körs till närmaste akutsjukhus.",
+    guidePending: "Checklistan är inte klar",
+    guidePendingSub: "Kryssa ett kriterium, eller Inga kriterier uppfyllda, för att gå vidare",
+    explainPending: "Checklistan är inte klar än. Kryssa i de kriterier som gäller i varje grupp som visas, " +
+                    "eller Inga kriterier uppfyllda för att gå vidare till nästa grupp.",
+    group: "Datadriven traumaforskning",
+    dept: "Institutionen för klinisk vetenskap, intervention och teknik",
+  },
+};
+// (a version's own wording first, its `strings`: drawReference)
+let versionStrings = null;
+function t(key, ...args) {
+  const v = versionStrings?.[lang]?.[key] ?? STR[lang][key] ?? STR.en[key];
+  return typeof v === "function" ? v(...args) : (v ?? key);
+}
+// Numbers in the local style (Swedish uses a decimal comma): num(0.5) → "0.5" / "0,5"; pct(0.123) → "12.3 %".
+const num = x => x.toLocaleString(lang === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 3 });
+const pct = p => (p * 100).toLocaleString(lang === "sv" ? "sv-SE" : "en-GB",
+  { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+// A text from CONFIG / GUIDELINES: { en, sv } in the current language, or a plain string as it is.
+const L = v => (v && typeof v === "object") ? (v[lang] ?? v.en) : v;
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.documentElement.classList.remove("lang-pending");   // its texts in its language: shown
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el =>
+    el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) el.setAttribute(attr, t(key));
+    }));
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+applyStaticText();
+
+/* ---------- Details window (criteria fulfilled) ---------- */
+const infoDialog = $("infoDialog");
+let infoOpener = null;   // element to give focus back to when the window closes
+/* Opens the details window with a title and content (used for model details and guideline results). */
+function openInfoWindow(title, content, opener) {
+  $("infoTitle").textContent = title;
+  $("infoBody").replaceChildren(content);
+  infoOpener = opener;
+  infoDialog.showModal();
+  $("infoBody").scrollTop = 0;
+}
+$("infoClose").addEventListener("click", () => infoDialog.close());
+// Clicking the dimmed area outside the window closes it, but only when the press and the release
+// are both outside: selecting text inside and letting go elsewhere must not close the window.
+const outsideInfo = e => {
+  const r = infoDialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let infoPressOutside = false;
+infoDialog.addEventListener("pointerdown", e => { infoPressOutside = outsideInfo(e); });
+infoDialog.addEventListener("click", e => {
+  if (infoPressOutside && outsideInfo(e)) infoDialog.close();
+  infoPressOutside = false;
+});
+infoDialog.addEventListener("close", () => { if (infoOpener) infoOpener.focus(); });
+
+/* ---------- New case ----------
+   Empties the checklist and goes back to its first page; in Next's place on the final page. (A report of the
+   decision with the patient ID, and with it the Unfinished cases, were here until the user's request, 2026-12-23.) */
+const guideInputs = () => [...$("guideCards").querySelectorAll("input")];
+function clearCase() {
+  guideInputs().forEach(b => { b.checked = false; });
+  currentStep = 0; revisited = false;
+  updateGuideResult();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function placeNewCase(onFinal) {
+  $("stepNext").hidden = onFinal;
+  $("newCase").hidden = !onFinal;
+}
+$("newCase").addEventListener("click", clearCase);
+
+/* ---------- The criteria ----------
+   Region Stockholm's Traumastyrning, section 6.1.2 of its medical guidelines for the ambulance service. Made as snttc.html,
+   its counterpart (the user's request, 2026-12-25): each item is { en, sv }, the Swedish the guidelines' own words (their
+   misspelt "extremieter" and "inhalationskada" put right), the English the group's translation, plus optionally underline
+   and about, child, adult and sameNumber as there. Any criterion → the trauma centre; else the nearest emergency hospital.
+   2025's mechanisms of injury (level2, a page of their own) lead to the trauma centre as well, and its Observandum to a call
+   to the trauma surgeon on call (directions.call); older versions' change nothing. A criterion the guidelines have on one line (bleeding, burn or inhalation injury) is one here; the numbers are this
+   page's, the guidelines having dashes. Only 2025 has criteria for children: beside the adults' in
+   the flowchart, here in the place of those they belong to, as in snttc.html.
+   directions: what the version says to do at the trauma centre's and the nearest hospital's boxes; its
+   telephone number left out, as an old version's may no longer be right. */
+/* Every version found, newest first, each with a build number and the year it goes by, as in snttc.html; date: the month
+   it was valid from. 2021's criteria are word for word 2019's, which it says it replaces (an edition of 2020-03-01 between them
+   had the same page). 2007's mechanisms lead to a call (mechanismCalls). Found in: the ambulance service's guidelines of 2017 and 2021 (section 6.1.2), and
+   Karolinska's trauma manual of 2020-08-10 (page 7), which has 2019-10-01's page. 2025's (version 2025_01, from
+   2025-10-02, in force on 2026-12-25) from the user's pictures of the region's own page. 2015's from the ambulance service's guidelines
+   of that year, in the Internet Archive (aisab.nu, saved 2017-03-08). 2007's from the flowchart as Läkartidningen printed it in 2013,
+   its Swedish and its order, and its alert 10 minutes before arrival from the English one of Rubenson Wahlin 2016 (which has
+   amputations "below" wrist or ankle, a slip: the Swedish says "ovan"). To be found: 2012's, 2014-02-01's and 2023-11-09's. Never changed once published. */
+const GUIDELINE_VERSIONS = [{
+  build: "4375b16",
+  year: "2025",
+  date: "2025-10",
+  source: "Behandlingsriktlinjer. 13. Styrningsstöd/vårdprocesser: Traumastyrning vuxen och barn. Version 2025_01. Region Stockholm; gäller från 2025-10-02.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Respiratory rate <10 or >29", sv: "AF <10 eller >29", adult: true, underline: { en: "or" } },
+      { en: "Respiratory distress", sv: "Andningspåverkan", child: true, sameNumber: true },
+      { en: "Systolic blood pressure <90 mmHg or no palpable radial pulse", sv: "BT <90 eller ej palpabel radialispuls", adult: true, underline: { en: "or" } },
+      { en: "Capillary refill >2 s", sv: "Kapillär återfyllnad >2 s", child: true, sameNumber: true },
+      { en: "Age 0–1 year: Heart rate <90 or >190", sv: "0–1 år: Puls <90 eller >190", child: true, sameNumber: true, underline: { en: "or" } },
+      { en: "Age 1–5 years: Heart rate <70 or >160", sv: "1–5 år: Puls <70 eller >160", child: true, sameNumber: true, underline: { en: "or" } },
+      { en: "Reaction Level Scale (RLS) ≥3 or Glasgow Coma Scale (GCS) ≤13", sv: "RLS ≥3 eller GCS ≤13", underline: { en: "or" } },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the neck, head, torso, or extremities above elbow/knee", sv: "Penetrerande våld mot hals, huvud, bål, extremiteter ovan armbåge/knä" },
+      { en: "Open skull injury/depressed skull fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face/neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Obvious facial fractures", sv: "Tydliga ansiktsfrakturer" },
+      { en: "Unstable/deformed chest wall", sv: "Instabil/deformerad bröstkorg" },
+      { en: "Severe pelvic pain/suspected pelvic fracture", sv: "Svår smärta i bäckenet/misstänkt bäckenfraktur" },
+      { en: "Suspected spinal cord injury (limb paralysis)", sv: "Misstänkt ryggmärgsskada (extremitetsförlamning)" },
+      { en: "≥2 long bone fractures", sv: "≥2 frakturer på långa rörben" },
+      { en: "Open high-energy injury to a lower extremity", sv: "Öppen högenergiskada i nedre extremitet" },
+      { en: "Amputation above hand/foot", sv: "Amputation ovan hand/fot" },
+      { en: "Major external haemorrhage", sv: "Stor yttre blödning" },
+      { en: "Burn >18% or inhalation injury", sv: "Brännskada >18 % eller inhalationsskada", underline: { en: "or" } },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkningstillstånd" },
+    ] },
+  ],
+  level2: [
+    { group: { en: "Mechanism of injury", sv: "Skademekanism" }, kind: "mech", none: { en: "No mechanism of injury criteria fulfilled", sv: "Inga kriterier för skademekanism uppfyllda" }, items: [
+      { en: "Car accident >50 km/h without seatbelt", sv: "Bilolycka >50 km/h utan bilbälte" },
+      { en: "Ejected from vehicle", sv: "Utkastad ur fordon" },
+      { en: "Trapped with extrication time >20 minutes", sv: "Fastklämd med losstagningstid >20 min" },
+      { en: "Motorcycle accident (or equivalent) >35 km/h", sv: "MC-olycka (eller motsvarande) >35 km/h" },
+      { en: "Hit/run over by a motor vehicle", sv: "Påkörd/överkörd av motorfordon", child: true, sameNumber: true },
+      { en: "Fall >5 metres", sv: "Fall >5 m", adult: true },
+      { en: "Fall >3 metres", sv: "Fall >3 m", child: true, sameNumber: true },
+      { en: "Thrown from a galloping horse", sv: "Avkastad av häst i galopp" },
+      { en: "Kicked/trampled by a horse (abdomen/chest/head/pelvis)", sv: "Sparkad/trampad av häst i buk/thorax/huvud/bäcken" },
+      { en: "Skier/sledder/cyclist colliding with a fixed object at high speed (>35 km/h)", sv: "Skidåkare/pulkaåkare/cyklist som i hög fart (över 35 km/h) kolliderat med fast föremål" },
+      { en: "High-speed (>35 km/h) collision on a ski slope", sv: "Kollisionsolyckor i hög fart (över 35 km/h) i skidbacke" },
+      { en: "Jet ski or water ski accident", sv: "Olycka med vattenskoter eller vattenskidor" },
+      { en: "Snowmobile/ATV accident", sv: "Olycka med snöskoter/fyrhjuling" },
+      { en: "Lightning strike", sv: "Blixtnedslag" },
+      // (the guidelines' text over the mechanisms, a criterion of its own as in snttc.html, last so that the others keep
+      // their numbers: the user's request, 2026-12-25, after a comment above the card)
+      { en: "Unprotected patient exposed to high-energy trauma", sv: "Oskyddad patient som utsatts för högenergetiskt våld",
+        about: { en: "A Level 2 trauma team activation is triggered if the mechanism of injury suggests that the patient, UNPROTECTED, has been exposed to high-energy trauma, and there is a risk of severe injury despite stable vital signs.",
+                 sv: "Nivå 2-larm utlöses om skademekanism talar för att patienten OSKYDDAD har utsatts för högenergetiskt våld och det finns risk för svåra skador trots stabila vitalparametrar." } },
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" }, none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of alcohol or drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a physician-staffed car or helicopter", sv: "Begär akutläkarbil/helikopter" },
+      { en: "Notify the trauma centre 10 minutes before arrival; for children, as early as possible", sv: "Förvarna 10 min innan ankomst; barn: förvarna så tidigt som möjligt" },
+      { en: "Alternatively, via the nearest hospital if temporary stabilisation is needed to make continued transport to Karolinska Solna possible: where a physician-staffed car or helicopter is unavailable, or the time until it arrives or is met is considerably longer than the time to the nearest hospital, and the overall clinical picture requires measures judged potentially decisive for the patient’s survival", sv: "Alternativt via närmaste sjukhus vid behov av temporär stabilisering för att möjliggöra fortsatt transport till Karolinska Solna: där akutläkarbil/helikopter ej är tillgängliga eller tid till ankomst/rendez-vous är avsevärt längre än tid till närmaste sjukhus, och där den sammantagna kliniska bilden kräver åtgärder som bedöms kunna ha avgörande inverkan för patientens överlevnad" },
+      { en: "The aim of stabilisation is to make continued transport to Karolinska Solna possible; say so in the notification. As far as possible, it is done without moving the patient out of the ambulance", sv: "Mål med stabilisering är åtgärder som möjliggör fortsatt transport till Karolinska Solna; kommunicera detta i förvarningen. Stabilisering utförs i möjligaste mån utan att man förflyttar patienten ur ambulans" },
+    ],
+    call: [
+      { en: "Call the trauma surgeon on call at Karolinska Solna about transport directly to the trauma centre or to the nearest emergency hospital", sv: "Ring traumajour Karolinska Solna om direktstyrning till traumacenter eller närmaste akutsjukhus" },
+      { en: "Notify the receiving hospital", sv: "Förvarna" },
+    ],
+    nearest: [
+      { en: "If uncertain, always contact the prehospital physician on call or a physician-staffed car", sv: "Vid osäkerhet kontakta alltid prehospital bakjour/akutläkarbil" },
+    ],
+  },
+}, {
+  build: "b5c8050",
+  year: "2021",
+  date: "2021-06",
+  source: "Medicinska behandlingsriktlinjer Ambulanssjukvården 2021. 6.1.2 Traumastyrning. Region Stockholm; gäller från 2021-06-01.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Systolic blood pressure <90 mmHg or no palpable radial pulse", sv: "Systoliskt blodtryck <90 mmHg eller ej palpabel radialispuls", underline: { en: "or" } },
+      { en: "Respiratory rate <10 or >29", sv: "Andningsfrekvens <10 eller >29", underline: { en: "or" } },
+      { en: "GCS ≤13", sv: "GCS ≤13" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the head, neck, torso, or extremities above elbow or knee", sv: "Penetrerande våld mot huvud, hals, bål, extremiteter ovan armbåge eller knä" },
+      { en: "Open skull injury/depressed skull fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face/neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Two or more long bone fractures", sv: "Två eller fler frakturer på långa rörben" },
+      { en: "Limb paralysis (spinal cord injury)", sv: "Extremitetsförlamning (ryggmärgsskada)" },
+      { en: "Amputation above the wrist or ankle", sv: "Amputation ovan hand- eller fotled" },
+      { en: "Unstable/deformed chest wall (flail chest)", sv: "Instabil/deformerad bröstkorg (flail chest)" },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkningstillstånd" },
+      { en: "Pelvic fracture", sv: "Bäckenfraktur" },
+      { en: "Major external haemorrhage, burn ≥18% or inhalation injury", sv: "Stor yttre blödning, brännskada ≥18 % eller inhalationsskada" },
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" }, none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of alcohol or drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a physician-staffed car or helicopter", sv: "Begär akutläkarbil/helikopter" },
+      { en: "Notify the trauma centre 10 minutes before arrival; for children, as early as possible", sv: "Förvarning 10 min innan ankomst; barn: förvarna så tidigt som möjligt" },
+      { en: "If in doubt, transport to the trauma centre or, if needed, contact its trauma surgeon on call", sv: "Vid tveksamhet transport till Traumacentrum Karolinska Solna eller vid behov kontakt med traumajour där" },
+    ],
+    nearest: [
+      { en: "If needed, contact the prehospital physician on call or a physician-staffed car", sv: "Vid behov kontakt med prehospital bakjour/akutläkarbil" },
+      { en: "If needed, contact the trauma surgeon on call at Karolinska Solna about which hospital is suitable", sv: "Vid behov kontakt med traumajour Karolinska Solna vid frågeställning om lämpligt avlämningssjukhus" },
+    ],
+  },
+}, {
+  build: "83d4dcd",
+  year: "2019",
+  date: "2019-10",
+  source: "Medicinska behandlingsriktlinjer för Ambulanssjukvården. Traumastyrning. Region Stockholm; gäller från 2019-10-01. Återgiven i: Traumamanual. Karolinska Universitetssjukhuset Solna; 2020, s. 7.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Need for ventilatory support", sv: "Behov av ventilationsstöd" },
+      { en: "Systolic blood pressure <90 mmHg or no palpable radial pulse", sv: "Systoliskt blodtryck <90 mmHg eller ej palpabel radialispuls", underline: { en: "or" } },
+      { en: "Respiratory rate <10 or >29", sv: "Andningsfrekvens <10 eller >29", underline: { en: "or" } },
+      { en: "GCS ≤13", sv: "GCS ≤13" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating trauma to the head, neck, torso, or extremities above elbow or knee", sv: "Penetrerande våld mot huvud, hals, bål, extremiteter ovan armbåge eller knä" },
+      { en: "Open skull injury/depressed skull fracture", sv: "Öppen skallskada/impressionsfraktur" },
+      { en: "Face/neck injury with threatened airway", sv: "Ansikts-/halsskada med hotad luftväg" },
+      { en: "Two or more long bone fractures", sv: "Två eller fler frakturer på långa rörben" },
+      { en: "Limb paralysis (spinal cord injury)", sv: "Extremitetsförlamning (ryggmärgsskada)" },
+      { en: "Amputation above the wrist or ankle", sv: "Amputation ovan hand- eller fotled" },
+      { en: "Unstable/deformed chest wall (flail chest)", sv: "Instabil/deformerad bröstkorg (flail chest)" },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkningstillstånd" },
+      { en: "Pelvic fracture", sv: "Bäckenfraktur" },
+      { en: "Major external haemorrhage, burn ≥18% or inhalation injury", sv: "Stor yttre blödning, brännskada ≥18 % eller inhalationsskada" },
+    ] },
+  ],
+  observandum: [
+    { group: { en: "Cautions", sv: "Observandum" }, none: { en: "No cautions fulfilled", sv: "Inga observandum uppfyllda" }, items: [
+      { en: "Gradual deterioration of a suspected severely injured patient", sv: "Successiv försämring av misstänkt allvarligt skadad patient" },
+      { en: "Increased bleeding risk (anticoagulants)", sv: "Ökad blödningsrisk (antikoagulantia)" },
+      { en: "Age <5 or >60 years", sv: "Ålder <5 år eller >60 år" },
+      { en: "Serious underlying disease", sv: "Allvarlig grundsjukdom" },
+      { en: "Hypothermia <35 °C", sv: "Hypotermi <35 °C" },
+      { en: "Under the influence of alcohol or drugs", sv: "Drogpåverkad" },
+      { en: "Pregnant", sv: "Gravid" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a physician-staffed car or helicopter", sv: "Begär akutläkarbil/helikopter" },
+      { en: "Notify the trauma centre 10 minutes before arrival; for children, as early as possible", sv: "Förvarning 10 min innan ankomst; barn: förvarna så tidigt som möjligt" },
+      { en: "If in doubt, transport to the trauma centre or, if needed, contact its trauma surgeon on call", sv: "Vid tveksamhet transport till Traumacentrum Karolinska Solna eller vid behov kontakt med traumajour där" },
+    ],
+    nearest: [
+      { en: "If needed, contact the prehospital physician on call or a physician-staffed car", sv: "Vid behov kontakt med prehospital bakjour/akutläkarbil" },
+      { en: "If needed, contact the trauma surgeon on call at Karolinska Solna about which hospital is suitable", sv: "Vid behov kontakt med traumajour Karolinska Solna vid frågeställning om lämpligt avlämningssjukhus" },
+    ],
+  },
+}, {
+  build: "fa5473e",
+  year: "2017",
+  date: "2017-06",
+  source: "Medicinska behandlingsriktlinjer Ambulanssjukvården SLL 2017. 6.1.2 Traumastyrning inom SLL. Stockholms läns landsting; gäller från 2017-06-01.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Systolic blood pressure <90 mmHg", sv: "Systoliskt blodtryck <90 mmHg" },
+      { en: "Respiratory rate <10 or >29", sv: "Andningsfrekvens <10 eller >29", underline: { en: "or" } },
+      { en: "GCS <14 (does not follow commands)", sv: "GCS <14 (följer ej uppmaning)" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating injury to the head, neck, torso, or above elbow or knee", sv: "Penetrerande skador av huvud, hals, bål, ovan armbåge eller knä" },
+      { en: "Two or more femoral shaft fractures", sv: "Två eller fler femurdiafysfrakturer" },
+      { en: "Limb paralysis", sv: "Extremitetsförlamning" },
+      { en: "Amputation above the wrist or ankle", sv: "Amputation ovan hand- eller fotled" },
+      { en: "Unstable/deformed chest wall (flail chest)", sv: "Instabil/deformerad bröstkorg (flail chest)" },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkningstillstånd" },
+      { en: "Pelvic fracture", sv: "Bäckenfraktur" },
+      { en: "Major external haemorrhage, burn ≥18% or inhalation injury", sv: "Stor yttre blödning, brännskada ≥18 % eller inhalationsskada" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a reinforcement unit: physician-staffed car, helicopter or emergency car", sv: "Begär förstärkningsenhet: akutläkarbil/helikopter/akutbil" },
+      { en: "Notify the trauma centre 10 minutes before arrival; for children, as soon as possible", sv: "Förvarning 10 min innan ankomst; barn: snarast möjligt" },
+      { en: "If help is needed with an obstructed airway, transport to the nearest emergency hospital", sv: "Vid behov av hjälp med ofri luftväg: till närmaste akutsjukhus" },
+    ],
+    nearest: [
+      { en: "If needed, contact a reinforcement unit", sv: "Vid behov kontakt med förstärkningsresurs" },
+      { en: "If needed, contact the trauma team leader at Karolinska Solna about which hospital is suitable", sv: "Vid behov kontakt med traumaledare Karolinska Solna vid frågeställning om lämpligt avlämningssjukhus" },
+    ],
+  },
+}, {
+  build: "9c41e7a",
+  year: "2015",
+  date: "2015-02",
+  source: "Medicinska riktlinjer för Ambulanssjukvården. 6.1.2 Flödesschema för styrning av traumapatienter inom SLL. Stockholms läns landsting; gäller från 2015-02-01.",
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Systolic blood pressure <90 mmHg", sv: "Systoliskt blodtryck <90 mmHg" },
+      { en: "Respiratory rate <10 or >29", sv: "Andningsfrekvens <10 eller >29", underline: { en: "or" } },
+      { en: "GCS <14 (does not follow commands)", sv: "GCS <14 (följer ej uppmaning)" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating injury to the head, neck, torso, or above elbow or knee", sv: "Penetrerande skador av huvud, hals, bål, ovan armbåge eller knä" },
+      { en: "Two or more femoral shaft fractures", sv: "Två eller fler femurdiafysfrakturer" },
+      { en: "Limb paralysis", sv: "Extremitetsförlamning" },
+      { en: "Amputation above the wrist or ankle", sv: "Amputation ovan hand- eller fotled" },
+      { en: "Unstable chest wall (flail chest)", sv: "Instabil bröstkorg (flail chest)" },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkningstillstånd" },
+      { en: "Pelvic fracture", sv: "Bäckenfraktur" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a reinforcement unit: physician-staffed car, helicopter or emergency car", sv: "Begär förstärkningsenhet: akutläkarbil/helikopter/akutbil" },
+      { en: "Notify the trauma centre 10 minutes before arrival; for children, as soon as possible", sv: "Förvarning 10 min innan ankomst; barn: snarast möjligt" },
+      { en: "If help is needed with an obstructed airway, transport to the nearest emergency hospital", sv: "Vid behov av hjälp med ofri luftväg: till närmaste akutsjukhus" },
+    ],
+    nearest: [
+      { en: "If needed, contact a reinforcement unit", sv: "Vid behov kontakt med förstärkningsresurs" },
+      { en: "If needed, contact the trauma team leader at Karolinska Solna about which hospital is suitable", sv: "Vid behov kontakt med traumaledare Karolinska Solna vid frågeställning om lämpligt avlämningssjukhus" },
+    ],
+  },
+}, {
+  build: "3d7f0b2",
+  year: "2007",
+  date: "2007-07",
+  source: "Styrning av traumapatienter inom Stockholms läns landsting; gäller från 2007-07-01. Återgiven i: Riddez L, Falkén M, Sundelöf M, Wahlgren CM, Östlund A. Första livräddande åtgärder vid svåra skador mot torax och buk. Läkartidningen. 2013;110(7):346–9, figur 1; och i: Rubenson Wahlin R, Ponzer S, Skrifvars MB, Lossius HM, Castrén M. Scand J Trauma Resusc Emerg Med. 2016;24:26, figur 1.",
+  mechanismCalls: true,
+  // (no criterion: the nearest emergency hospital, as in the later versions, the user's decision, 2026-12-25; the flowchart itself
+  // says only, in its caption, "traumacentrum eller annat sjukhus")
+  strings: {
+    en: { call: "Direct contact before transport", 
+          explainCall: "Only mechanism of injury criteria are fulfilled, so the emergency car, helicopter or dispatch physician is contacted before transport, to assess the right level of care." },
+    sv: { call: "Direktkontakt inför transport", 
+          explainCall: "Enbart kriterier för skademekanism är uppfyllda, så akutbil, helikopter eller SOS-läkare kontaktas inför transport för bedömning av rätt vårdnivå." },
+  },
+  level1: [
+    { group: { en: "Physiological criteria", sv: "Fysiologiska kriterier" }, kind: "phys", none: { en: "No physiological criteria fulfilled", sv: "Inga fysiologiska kriterier uppfyllda" }, items: [
+      { en: "Systolic blood pressure <90 mmHg", sv: "Systoliskt blodtryck <90 mmHg" },
+      { en: "Respiratory rate <10 or >29", sv: "Andningsfrekvens <10 eller >29", underline: { en: "or" } },
+      { en: "GCS <14", sv: "GCS <14" },
+    ] },
+    { group: { en: "Anatomical criteria", sv: "Anatomiska kriterier" }, kind: "anat", none: { en: "No anatomical criteria fulfilled", sv: "Inga anatomiska kriterier uppfyllda" }, items: [
+      { en: "Penetrating injury to the head, neck, torso, or above elbow or knee", sv: "Penetrerande skador i huvud, hals, bål, ovan armbåge eller knä" },
+      { en: "Two or more long bone fractures", sv: "Två eller fler frakturer i långa rörben" },
+      { en: "Pelvic fracture", sv: "Bäckenfraktur" },
+      { en: "Limb paralysis after trauma", sv: "Extremitetsförlamning efter trauma" },
+      { en: "Amputation above the wrist or ankle", sv: "Amputation ovan hand- eller fotled" },
+      { en: "Unstable chest wall", sv: "Instabil bröstkorg" },
+      { en: "Combination of trauma and burn, hypothermia or drowning", sv: "Kombination av trauma och brännskada, nedkylning eller drunkning" },
+    ] },
+  ],
+  level2: [
+    { group: { en: "Mechanism of injury", sv: "Skademekanism" }, kind: "mech", none: { en: "No mechanism of injury criteria fulfilled", sv: "Inga kriterier för skademekanism uppfyllda" }, items: [
+      { en: "Vehicle accident above a certain speed (70 km/h with seatbelt/airbag, 50 km/h without)", sv: "Fordonsolycka över viss hastighet (70 km/tim med bälte/krockkudde, 50 km/tim utan)" },
+      { en: "Trapped, vehicle rolled over", sv: "Fastklämd, fordonet voltat" },
+      { en: "Ejected from the vehicle, death in the same vehicle", sv: "Utkastad ur fordonet, dödsfall i samma fordon" },
+      { en: "Fall from a height (>3 m)", sv: "Fall från hög höjd (>3 m)" },
+      { en: "Pedestrian or cyclist hit by a motor vehicle", sv: "Fotgängare eller cyklist påkörd av motorfordon" },
+    ] },
+  ],
+  directions: {
+    centre: [
+      { en: "Request a reinforcement unit: helicopter or emergency car", sv: "Begär förstärkningsenhet: helikopter/akutbil" },
+      { en: "Notify the trauma centre 10 minutes before arrival", sv: "Förvarning 10 min innan ankomst" },
+    ],
+    call: [
+      { en: "Direct contact with the emergency car, helicopter or dispatch physician before transport, to assess the right level of care", sv: "Direktkontakt med akutbil/helikopter/SOS-läkare inför transport för bedömning av rätt vårdnivå" },
+      { en: "If needed: direct contact with the trauma team leader at Karolinska Solna by telephone", sv: "Vid behov: direktkontakt med traumaledaren vid Karolinska Solna per telefon" },
+      { en: "If needed: request a reinforcement unit, emergency car or helicopter", sv: "Vid behov: begär förstärkningsenhet akutbil/helikopter" },
+    ],
+  },
+}];
+/* The group's readings of the criteria, each an interpretation as in snttc.html, written as there; none yet. */
+const INTERPRETATIONS = [];
+// The interpretation shown: the address's, ?interpretation=, else the newest
+// The build each interpretation is of, and of no other
+const INTERPRETED = {};
+const interpretationsOf = v => INTERPRETATIONS.filter(x => INTERPRETED[x.interpretation] === v.build);
+const interpretationAsked = address => INTERPRETATIONS.find(x => x.interpretation === address.get("interpretation"));
+const generalComments = reading => L(reading.general).split("\n");
+// What a criterion's ⓘ says, by its number (the PDF's; none for a caution): the version's own words (its `about`), then the
+// interpretation's; "" for none
+function criterionAbout(item, number, reading = INTERPRETATION) {
+  const note = item.sameNumber || !number ? null : reading?.notes[number];
+  return [item.about, note].filter(Boolean).map(L).join("\n");
+}
+// The version a page opens on: the newest with its criteria written in
+const OPENING_VERSION = GUIDELINE_VERSIONS.find(v => v.level1) || GUIDELINE_VERSIONS[0];
+// What the button, the PDF and its file call it: its year alone, with its build number while another has the same year
+function versionYear(v) {
+  return GUIDELINE_VERSIONS.filter(x => x.year === v.year).length > 1 ? `${v.year}, ${v.build}` : v.year;
+}
+// The one an address asks for, ?build= (the user's request, 2026-12-25; ?version=2024 until then). Never renumbered nor
+// called anything else once an address is in a publication: permanent-address, at the page's top
+function versionAsked(address) { return GUIDELINE_VERSIONS.find(v => v.build === address.get("build")); }
+// The version shown: the address's, else that of the interpretation it asks for, else the opening one
+const askedFirst = new URLSearchParams(location.search);
+let GUIDELINES = versionAsked(askedFirst) || GUIDELINE_VERSIONS.find(v => interpretationsOf(v).includes(interpretationAsked(askedFirst)))
+  || OPENING_VERSION;
+// The interpretation shown: the address's if it is of that version, else the version's newest; null while it has none
+let INTERPRETATION = interpretationsOf(GUIDELINES).find(x => x === interpretationAsked(askedFirst)) || interpretationsOf(GUIDELINES)[0] || null;
+// The criteria's cards are in a group that gives each a coloured left edge; the cautions' go directly in the panel.
+// Checklist in pages (steps): 0 the criteria (Physiological and Anatomical cards), then Mechanism of injury and Cautions where the version has them.
+// A page is shown only once every page before it is answered (updateSteps).
+let stepNo = 0;
+// The checklist's ⓘs, [criterion, button]: hidden where there is nothing to say (drawInfos, when the interpretation changes)
+let criterionInfos = [];
+function drawInfos() {
+  criterionInfos.forEach(([item, button]) => { button.hidden = !criterionAbout(item, criterionPlace(item).number); });
+}
+// A criterion's line: its tick box, text and ⓘ
+function criterionLine(item, level) {
+  const text = L(item);
+  const li = document.createElement("li");
+  if (item.child) li.className = "child";
+  if (item.adult) li.className = "adult";   // replaced by the children's version in Child mode
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.dataset.level = level;
+  box.dataset.text = text;   // used in the "criteria fulfilled" window
+  box.addEventListener("change", updateGuideResult);
+  const txt = document.createElement("span");
+  txt.append(...criterionNodes(item));
+  label.append(box, txt);
+  // ⓘ: what counts as fulfilling it, its `about` ({ en, sv }) and the interpretation's note, in the details window;
+  // hidden where neither says anything (the user's decision, 2026-12-25, after a text saying so; its text unfolded in the card
+  // tried and taken back, 2026-12-23)
+  const row = document.createElement("div");
+  row.className = "crit-row";
+  const about = document.createElement("button");
+  about.type = "button"; about.className = "info-btn"; about.textContent = "i";
+  about.title = t("aboutCriterion"); about.setAttribute("aria-label", t("aboutCriterionAria", text));
+  about.addEventListener("click", () => showCriterionInfo(item, about));
+  row.append(label, about);
+  criterionInfos.push([item, about]);
+  li.append(row);
+  return li;
+}
+// (look: the colours, "2" for Mechanism of injury's yellow, as in the PDF)
+function buildCriteria(groups, level, look = level) {
+  let target = $("guideCards");
+  if (level !== "obs") {
+    target = document.createElement("div");
+    target.className = "level-group lvl" + look;
+    $("guideCards").append(target);
+  }
+  const cards = [];
+  groups.forEach(({ group, kind, none: noteText, items }) => {
+    const card = document.createElement("section");
+    card.className = "card guide" + (level === "obs" ? " obs" : "");
+    card.dataset.step = stepNo;
+    card.dataset.name = L(group);   // for the per-card result box
+    card.dataset.kind = kind || "";   // e.g. "phys": "1 × physiological criterion fulfilled"
+    card.dataset.note = noteText ? L(noteText) : "";   // reminder note beside the card (updateNotes)
+    const fs = document.createElement("fieldset");
+    fs.className = "criteria lvl" + look;
+    const legend = document.createElement("legend");
+    const tag = document.createElement("span");
+    tag.className = "lvl-tag";
+    tag.textContent = level === "obs" ? t("notAlarm") : t("lvlTag");
+    legend.append(L(group));
+    if (level === "obs") legend.append(tag);   // the cautions' alone, as in the PDF: the user's request, 2026-12-25
+    fs.append(legend);
+    const ul = document.createElement("ul");
+    items.forEach(item => ul.append(criterionLine(item, level)));
+    fs.append(ul);
+    card.append(fs);
+    if (level === "obs" && GUIDELINES.directions?.call) {   // a general comment, above the card, as in snttc.html (the user's request, 2026-12-25)
+      const note = document.createElement("p");
+      note.className = "crit-note"; note.dataset.step = stepNo; note.textContent = t("obsNote", !!GUIDELINES.directions?.call);
+      target.append(note);
+    }
+    target.append(card);
+    cards.push(card);
+  });
+  // One small card under the page's cards (Physiological and Anatomical together) to confirm they were
+  // checked and nothing applies. It and the page's criteria exclude each other. It does not change the result.
+  {
+    const noneCard = document.createElement("div");
+    noneCard.className = "card none-card";
+    noneCard.dataset.step = stepNo;
+    const label = document.createElement("label");
+    const none = document.createElement("input");
+    none.type = "checkbox"; none.className = "none-box";
+    none.dataset.step = stepNo;
+    none.setAttribute("aria-label", `${groups.map(g => L(g.group)).join(", ")}: ${t("noneFulfilled")}`);
+    const txt = document.createElement("span");
+    txt.textContent = level === "obs" ? t("noneObs") : t("noneFulfilled");
+    label.append(none, txt);
+    noneCard.append(label);
+    target.append(noneCard);
+    const boxes = cards.flatMap(c => [...c.querySelectorAll("input")]);
+    none.addEventListener("change", () => {
+      revisited = false;   // answered just now: no reminder note
+      if (none.checked) boxes.forEach(b => { b.checked = false; });
+      // Every card on this page answered "No criteria fulfilled": on to the next page, after a short pause
+      // so the tick is seen first (unless something changed meanwhile). Next stays hidden meanwhile, as the page
+      // moves on by itself (the user's report, 2026-12-21: it showed for a moment first).
+      const page = +none.dataset.step;
+      const moving = none.checked && page < stepNo - 1 && pageDone(page);
+      advancing = moving ? page : -1;
+      updateGuideResult();
+      if (moving)
+        setTimeout(() => {
+          if (advancing !== page) return;
+          advancing = -1;
+          if (currentStep === page && pageDone(page)) showStep(page + 1, 1); else updateSteps();
+        }, 150);
+    });
+    // Ticking a criterion unticks "No criteria fulfilled"; recompute, since that hides the later steps.
+    boxes.forEach(b => b.addEventListener("change", () => {
+      if (b.checked && none.checked) { none.checked = false; updateGuideResult(); }
+    }));
+  }
+  stepNo++;   // one page per level
+}
+// A criterion's text, the word its `underline` names ({ en, sv }) underlined
+function criterionNodes(item) {
+  const text = L(item), nodes = [];
+  let from = 0;
+  for (const { word, start } of underlinedAt(item, text)) {
+    const u = document.createElement("u");
+    u.textContent = word;
+    nodes.push(text.slice(from, start), u);
+    from = start + word.length;
+  }
+  return [...nodes, text.slice(from)];
+}
+function underlinedAt(item, text) {
+  const word = item.underline?.[lang];
+  return word ? [...text.matchAll(new RegExp(`\\b${word}\\b`, "g"))].map(m => ({ word, start: m.index })) : [];
+}
+// What the version's mechanisms of injury (level2) lead to: "1" the trauma centre, "2" a call (directions.call; 2007)
+const mechanismLevel = () => GUIDELINES.mechanismCalls ? "2" : "1";
+// Builds all cards in the current language, keeping which boxes were ticked (same order every time).
+function buildGuidelines() {
+  criterionInfos = [];
+  const ticked = [...$("guideCards").querySelectorAll("input")].map(b => b.checked);
+  homeGuideResult();   // take the result box out of the stack before the stack is rebuilt
+  $("guideCards").replaceChildren();
+  stepNo = 0;
+  const empty = !GUIDELINES.level1;   // a placeholder: its note in the checklist's place
+  $("guidePanel").classList.toggle("empty-version", empty);
+  $("emptyNote").hidden = !empty;
+  $("guidePdf").hidden = empty;   // (a placeholder has no criteria to download)
+  buildCriteria(GUIDELINES.level1 || [], "1");
+  // (a page of their own: the user's decision, 2026-12-25, after a try under the red ones)
+  if (GUIDELINES.level2) buildCriteria(GUIDELINES.level2, mechanismLevel(), "2");
+  if (GUIDELINES.observandum) buildCriteria(GUIDELINES.observandum, "obs");   // (none before 2019)
+  // Last page, after Cautions: the final decision. This empty marker stands for the page; the result box is placed
+  // just before it, and the Reference card (#guideRef, under Back / Next) is shown with it.
+  // Reached from Cautions with "No cautions fulfilled" or Next.
+  const fin = document.createElement("div");
+  fin.className = "card guide-summary"; fin.dataset.step = stepNo++;
+  $("guideCards").append(fin);
+  // Floating holder beside the cards on wide screens (see .level-stack); the result box is moved into it.
+  const stack = document.createElement("div");
+  stack.className = "level-stack";
+  const inner = document.createElement("div");
+  inner.className = "level-stack-inner";
+  stack.append(inner);
+  // Small reminder notes, one beside each card, e.g. "No physiological criteria fulfilled" (they repeat the
+  // ticked box, so screen readers skip them). In their own layer, so each can sit level with its card.
+  const layer = document.createElement("div");
+  layer.className = "note-layer"; layer.setAttribute("aria-hidden", "true");
+  $("guideCards").querySelectorAll(".card.guide").forEach((card, i) => {
+    if (!card.dataset.note) return;
+    card.dataset.cid = i;
+    const note = document.createElement("div");
+    note.className = "none-note"; note.dataset.cid = i;
+    note.textContent = "✓ " + card.dataset.note;
+    note.hidden = true;
+    layer.append(note);
+  });
+  $("guideCards").append(layer);
+  $("guideCards").append(stack);
+  placeGuideResultBox();
+  $("guideCards").querySelectorAll("input").forEach((b, i) => { b.checked = !!ticked[i]; });
+  updateGuideResult();
+  drawInfos();
+}
+// Shows the note when you come back (Back / Next) to a page already answered "No criteria fulfilled", as a reminder
+// of that answer; not when the box is ticked (you see it ticked). Notes for other pages are left out: reaching a
+// later page already means nothing was fulfilled there. revisited: the page on screen was answered on arrival.
+let revisited = false;
+function updateNotes() {
+  $("guideCards").querySelectorAll(".none-note").forEach(note => {
+    const card = $("guideCards").querySelector(`.card.guide[data-cid="${note.dataset.cid}"]`);
+    const box = $("guideCards").querySelector(`.none-box[data-step="${card.dataset.step}"]`);
+    // A card keeps its note while it has nothing ticked and the page is still answered: either "No criteria
+    // fulfilled", or a criterion on another card of the page (e.g. Physiological stays "none" when an
+    // anatomical criterion is ticked).
+    const pageTicked = !!$("guideCards").querySelector(`.card.guide[data-step="${card.dataset.step}"] input:checked`);
+    note.hidden = !(revisited && +card.dataset.step === currentStep && !card.querySelector("input:checked")
+                    && ((box && box.checked) || pageTicked));
+    if (!note.hidden) note.style.top = (card.getBoundingClientRect().top - $("guideCards").getBoundingClientRect().top) + "px";
+  });
+}
+// Wide screens: the floating result starts level with the card holding the ticked criteria that give the result
+// (e.g. Anatomical), otherwise with the top of the page. If two cards on the page have such criteria (Physiological
+// and Anatomical), each gets its own box beside it, giving the level and that card's count; the main box (with ⓘ)
+// is by the first card and stops before the second card's box.
+function alignStack() {
+  const stack = document.querySelector(".level-stack"), area = $("guideCards");
+  if (!stack) return;
+  stack.querySelectorAll(".card-result").forEach(el => el.remove());
+  stack.style.top = stack.style.bottom = "";
+  // Reminder notes on screen: the result (if any) goes below them.
+  const notes = [...area.querySelectorAll(".note-layer .none-note")].filter(el => !el.hidden);
+  if (notes.length) stack.style.top = Math.max(...notes.map(el => el.offsetTop + el.offsetHeight)) + 12 + "px";
+  const level = guideLevel();
+  if (level !== "lvl1" && level !== "call") return;
+  const lv = level === "call" ? "2" : "1";
+  const count = c => c.querySelectorAll(`input[data-level="${lv}"]:checked`).length;
+  const cards = [...area.querySelectorAll(".card.guide")].filter(c => !c.hidden && count(c));
+  if (!cards.length) return;
+  const areaTop = area.getBoundingClientRect().top;
+  const topOf = c => c.getBoundingClientRect().top - areaTop;
+  stack.style.top = topOf(cards[0]) + "px";
+  // A note further down (beside a card with nothing ticked): the result stops above it.
+  const below = notes.map(el => el.offsetTop).filter(y => y > topOf(cards[0]));
+  if (below.length) stack.style.bottom = (area.offsetHeight - Math.min(...below) + 12) + "px";
+  // Criteria from one card: name the kind, e.g. "1 × anatomical criterion fulfilled" (any screen width).
+  if (cards.length === 1) { $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0])); return; }
+  if (!matchMedia("(min-width: 1352px)").matches) return;   // narrow, two cards: one box with the total
+  $("guideSub").textContent = t("cardCrit", cards[0].dataset.kind, count(cards[0]));
+  stack.style.bottom = (area.offsetHeight - topOf(cards[1]) + 12) + "px";
+  cards.slice(1).forEach(c => {
+    const box = document.createElement("div");
+    box.className = "card-result";
+    box.innerHTML = `<div class="guide-verdict ${verdictLook(level)}"><div><div class="gv-label"></div><div class="gv-sub"></div></div>` +
+      `<button type="button" class="info-btn">i</button></div>`;
+    const info = box.querySelector(".info-btn");
+    info.title = t("criteriaMet"); info.setAttribute("aria-label", t("criteriaMetAria"));
+    info.addEventListener("click", () => showGuideInfo(info));
+    box.querySelector(".gv-label").textContent = t(GUIDE_LABELS[level]);
+    box.querySelector(".gv-sub").textContent = t("cardCrit", c.dataset.kind, count(c));
+    box.style.top = (topOf(c) - topOf(cards[0])) + "px";   // within the stack, which starts at the first card
+    stack.append(box);
+  });
+}
+window.addEventListener("resize", () => { updateNotes(); alignStack(); });
+// Where the overall result box goes. The nearest hospital, with the final page on screen: its own card in the page, above the
+// summary. Otherwise it floats: wide screens in the stack beside the cards (after the notes),
+// narrower ones hovering at the bottom of the screen (its home right after the cards, above Back / Next, where it
+// settles as the list's end is scrolled to; after Back / Next it was apart from the list: the user's report, 2026-12-21).
+function homeGuideResult() {
+  $("guideNav").before(document.querySelector(".guide-result"));
+}
+function placeGuideResultBox() {
+  const box = document.querySelector(".guide-result");
+  const fin = $("guideCards").querySelector(".guide-summary");
+  const inline = !!fin && !fin.hidden && guideLevel() !== "incomplete";
+  box.classList.toggle("inline", inline);
+  if (inline) {   // the final decision
+    if (box.nextElementSibling !== fin) fin.before(box);
+    return;
+  }
+  const inner = document.querySelector(".level-stack-inner");
+  if (inner && matchMedia("(min-width: 1352px)").matches) { if (box.parentNode !== inner) inner.append(box); }
+  else if (box.nextElementSibling !== $("guideNav")) homeGuideResult();
+}
+matchMedia("(min-width: 1352px)").addEventListener("change", placeGuideResultBox);
+const tickedTexts = lvl => [...$("guidePanel").querySelectorAll(`input[data-level="${lvl}"]:checked`)]
+  .map(b => b.dataset.text);
+// One group per page (currentStep). A page can be reached once every page before it is answered (a criterion or
+// "No criteria fulfilled" ticked). Every page can be visited and ticked, whatever the level so far.
+let currentStep = 0;
+function stepEls(s) { return [...$("guideCards").querySelectorAll(`.card[data-step="${s}"], .crit-note[data-step="${s}"]`)]; }
+// True when every card on page s is answered "No criteria fulfilled".
+// True when page s is answered: "No criteria fulfilled" ticked on it. On the Cautions page, ticking a caution
+// also answers it (cautions never change the level), so Next leads on to the final page.
+function pageDone(s) {
+  // Answered: a criterion ticked on the page, or its "No criteria fulfilled".
+  return !!$("guideCards").querySelector(`.card[data-step="${s}"] input:checked`);
+}
+function reachableStep() {
+  let s = 0;
+  while (s < stepNo - 1 && pageDone(s)) s++;
+  return s;
+}
+function updateSteps() {
+  const reach = reachableStep();
+  currentStep = Math.min(currentStep, reach);
+  for (let s = 0; s < stepNo; s++) {
+    const els = stepEls(s);
+    els.forEach(el => { el.hidden = s !== currentStep; });
+  }
+  $("stepBack").style.visibility = currentStep > 0 ? "" : "hidden";
+  $("stepNext").style.visibility = currentStep < reach && advancing !== currentStep ? "" : "hidden";
+  $("stepCount").textContent = t("stepOf", currentStep + 1, stepNo);
+  // "No criteria fulfilled" can't be ticked while a criterion on its page is ticked (untick those first).
+  $("guideCards").querySelectorAll(".none-box").forEach(b => {
+    b.disabled = !!$("guideCards").querySelector(`.card.guide[data-step="${b.dataset.step}"] input:checked`);
+  });
+}
+// Goes to page s; dir 1 slides it in from the right, -1 from the left. If the card's top is out of view, the window
+// first jumps up to it at once: scrolling smoothly while the page slides made the slide stutter.
+// Going back, a page comes back scrolled as it was left (Next or No criteria fulfilled was often clicked well down
+// the page; the user's request, 2026-12-21); going on, a page starts at its top. (Where each page was left: scrollY)
+const stepScroll = {};
+function showStep(s, dir) {
+  stepScroll[currentStep] = window.scrollY;
+  currentStep = s;
+  revisited = pageDone(s);
+  updateGuideResult();
+  if (dir < 0 && stepScroll[s] !== undefined) {
+    window.scrollTo({ top: stepScroll[s], behavior: "instant" });
+  } else {
+    const first = stepEls(s)[0];
+    const top = first ? first.getBoundingClientRect().top : 0;
+    const clear = 16 + document.querySelector(".site-bar").getBoundingClientRect().bottom;   // (below the menu)
+    if (top < clear) window.scrollBy(0, top - clear);
+  }
+  // The The nearest hospital card on the Cautions page slides in with it.
+  [...stepEls(s), ...document.querySelectorAll(".guide-result.inline")].forEach(el => {
+    el.classList.remove("slide-next", "slide-back");
+    void el.offsetWidth;   // restart the animation
+    el.classList.add(dir > 0 ? "slide-next" : "slide-back");
+  });
+}
+$("stepBack").addEventListener("click", () => { if (currentStep > 0) showStep(currentStep - 1, -1); });
+$("stepNext").addEventListener("click", () => { if (currentStep < reachableStep()) showStep(currentStep + 1, 1); });
+// lvl1 (the trauma centre) as soon as a criterion is ticked; "none" (the nearest hospital) once the criteria are answered
+// "No criteria fulfilled"; "incomplete" until then
+function guideLevel() {
+  if (tickedTexts("1").length) return "lvl1";
+  if (tickedTexts("2").length) return "call";
+  if (!pageDone(0) || (GUIDELINES.level2 && !pageDone(1))) return "incomplete";
+  return GUIDELINES.directions?.call && tickedTexts("obs").length ? "call" : "none";
+}
+// Its box's classes: a call from the mechanisms of injury has their colour, not the cautions'
+const verdictLook = level => level === "call" && tickedTexts("2").length ? "call lvl2" : level;
+const GUIDE_LABELS = { lvl1: "tta1", call: "call", none: "ttaNone", incomplete: "guidePending" };
+function updateGuideResult() {
+  updateSteps();
+  const level = guideLevel();
+  // The result only appears once the checklist gives one: a criterion ticked, or all the
+  // groups checked as "No criteria fulfilled". There is no "not finished" state on screen.
+  // The nearest hospital is never shown floating: only as its own card on the Cautions page (placeGuideResultBox). Elsewhere,
+  // e.g. in the short pause before that page opens, or after going back, it stays hidden.
+  const fin = $("guideCards").querySelector(".guide-summary");
+  document.querySelector(".guide-result").hidden =
+    level === "incomplete" || ((level === "none" || (level === "call" && !tickedTexts("2").length)) && !(fin && !fin.hidden));
+  $("guideRef").hidden = !(fin && !fin.hidden);
+  $("guideVerdict").className = "guide-verdict " + verdictLook(level);
+  $("guideLabel").textContent = t(GUIDE_LABELS[level]);
+  $("guideSub").textContent = level === "incomplete" ? t("guidePendingSub") : t("guideSub", tickedTexts(level === "call" ? "2" : "1").length);
+  const finEl = $("guideCards").querySelector(".guide-summary");
+  const onFinal = !!(finEl && !finEl.hidden);
+  placeNewCase(onFinal);
+  placeGuideResultBox();
+  updateNotes();
+  alignStack();
+}
+// What the version says to do, for each result: in the result's ⓘ (the user's request, 2026-12-25,
+// after the last page, under the result) and in the PDF
+const directionLists = version => [["tta1", version.directions?.centre], ["call", version.directions?.call], ["ttaNone", version.directions?.nearest]]
+  .filter(([, items]) => items?.length);
+// The reference under the checklist's last page: the version's source, with no link (the user's decision, 2026-12-23)
+// and, above it, the version's notes on its translation (none for most); with them the page's texts in the version's wording
+function drawReference() {
+  versionStrings = GUIDELINES.strings || null;
+  applyStaticText();
+  $("refText").textContent = GUIDELINES.source;
+}
+drawReference();
+buildGuidelines();
+
+/* ---------- Version and interpretation ----------
+   One button for both, saying the year of the version shown ("Latest" until the user's choice, 2026-12-22, so it stays true in a
+   screenshot; the interpretation's number is in the box, the address and the PDF alone); a click opens a box under it with a column for each, newest first, the shown one
+   tinted. The field above them, focused, searches both (the user's request, 2026-12-25): by year,
+   build or interpretation, each word typed narrowing them ("2024 ba6"); Return takes the first left in each column, tinted
+   meanwhile. The right column has the interpretations of that version alone, "None yet" where there are none. A click,
+   or the arrows and Return, takes one (left and right change column, up from the first is the field); Escape or a click elsewhere closes
+   it. Another version starts over, as another age group does (the case so far kept among the Unfinished cases, which
+   remember their version); another interpretation keeps what is ticked. Both go in the address (shownToAddress), so a
+   link or bookmark opens the same. */
+const versionBtn = $("versionBtn"), versionBox = $("versionMenu"), versionField = $("findVersion");
+// The box's two columns: which criteria (each version its year alone; its build is in the address and the PDF's: the user's
+// request, 2026-12-25) and which interpretation of them (its number; the day it was made too until the user's request, the same day). Choosing in one leaves the
+// box open, so both can be chosen
+const versionColumns = [
+  { marked: null, list: $("versionList"), shown: () => GUIDELINES, choose: v => chooseVersion(v), word: v => versionYear(v) },
+  { marked: null, list: $("interpretationList"), shown: () => INTERPRETATION, choose: one => chooseInterpretation(one),
+    word: one => one.interpretation },
+];
+function drawVersions() {
+  // Download has a menu only where there is an interpretation to choose with or without
+  for (const [name, value] of [["aria-haspopup", "menu"], ["aria-expanded", "false"], ["aria-controls", "pdfMenu"]])
+    if (INTERPRETATION) $("guidePdf").setAttribute(name, value); else $("guidePdf").removeAttribute(name);
+  const said = INTERPRETATION ? t("interpretationNo", INTERPRETATION.interpretation) : "";
+  $("versionName").textContent = versionYear(GUIDELINES);   // (without the interpretation's number: the user's decision, 2026-12-25)
+  versionBtn.setAttribute("aria-label", `${t("chooseVersion")}: ${versionYear(GUIDELINES)}${said && ", " + said}`);
+  const typed = versionField.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // Left: the versions each word typed is about, by year, build or an interpretation of theirs. Right: the interpretations of
+  // the version shown, or while typing of the first left, but for those a word about them leaves out
+  // (anywhere in a year or an interpretation's number, "26" finding 2026: the user's request, 2026-12-25; a build from its
+  // start, as the box doesn't show it)
+  const has = (name, word) => String(name).includes(word);
+  const about = (v, word) => has(v.year, word) || v.build.startsWith(word);
+  const [versions, readings] = versionColumns;
+  versions.rows = GUIDELINE_VERSIONS.filter(v =>
+    typed.every(word => about(v, word) || interpretationsOf(v).some(x => has(x.interpretation, word))));
+  const looked = typed.length ? versions.rows[0] : GUIDELINES;
+  readings.rows = !looked ? [] : interpretationsOf(looked).filter(x =>
+    typed.every(word => about(looked, word) || has(x.interpretation, word)));
+  $("versionFound").textContent = looked ? "" : t("noVersion", typed.join(" "));
+  $("versionColumns").hidden = !looked;   // (nothing found: the message alone, the user's request, 2026-12-25)
+  $("interpretationNone").hidden = !looked || readings.rows.length > 0;
+  versionColumns.forEach(column => {
+    column.list.replaceChildren(...column.rows.map((one, i) => {
+      const li = document.createElement("li");
+      li.id = `${column.list.id}-${i}`; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+      if (one === column.shown()) { li.classList.add("current"); li.setAttribute("aria-current", "true"); }
+      const name = document.createElement("span");
+      name.className = "build"; name.textContent = column.word(one);
+      li.append(name);
+      li.addEventListener("click", () => { column.choose(one); markVersion(column, i); });
+      return li;
+    }));
+  });
+}
+// The row the arrows are on, in the column that has the keyboard (i: null for none)
+function markVersion(column, i) {
+  const rows = [...column.list.children];
+  if (!rows.length) i = null;
+  column.marked = i === null ? null : (i + rows.length) % rows.length;
+  rows.forEach((li, j) => li.setAttribute("aria-selected", String(j === column.marked)));
+  if (i === null) column.list.removeAttribute("aria-activedescendant");
+  else { column.list.setAttribute("aria-activedescendant", rows[column.marked].id); rows[column.marked].scrollIntoView({ block: "nearest" }); }
+}
+function openVersions(open, refocus = false) {
+  versionBox.hidden = !open;
+  versionBtn.setAttribute("aria-expanded", String(open));
+  versionField.value = "";
+  versionBox.style.width = "";
+  drawVersions();
+  if (open) {
+    versionBox.style.width = versionBox.offsetWidth + "px";   // (kept as the rows narrow)
+    versionField.focus();
+  } else if (refocus) versionBtn.focus();
+}
+// What Return takes, tinted: the first row of each column the words narrow
+function searchVersions() {
+  drawVersions();
+  versionColumns.forEach(column => markVersion(column, versionField.value.trim() ? 0 : null));
+}
+versionField.addEventListener("input", searchVersions);
+versionField.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") versionColumns[0].list.focus();
+  else if (e.key === "Enter") {
+    const taken = versionColumns.map(column => column.marked === null ? null : column.rows[column.marked]);
+    if (!taken.some(Boolean)) return;
+    openVersions(false, true);
+    versionColumns.forEach((column, c) => { if (taken[c]) column.choose(taken[c]); });
+  } else if (e.key === "Escape") openVersions(false, true);
+  else return;
+  e.preventDefault();
+});
+versionColumns.forEach((column, c) => {
+  column.list.addEventListener("focus", () => markVersion(column, Math.max(0, column.rows.indexOf(column.shown()))));
+  column.list.addEventListener("blur", () => markVersion(column, null));
+  column.list.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") markVersion(column, column.marked + 1);
+    else if (e.key === "ArrowUp") { if (column.marked) markVersion(column, column.marked - 1); else versionField.focus(); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") versionColumns[1 - c].list.focus();
+    else if (e.key === "Enter" || e.key === " ") {
+      const i = column.marked;
+      if (i !== null) { column.choose(column.rows[i]); markVersion(column, i); }
+    }
+    else if (e.key === "Escape") openVersions(false, true);
+    else return;
+    e.preventDefault();
+  });
+});
+// What is shown, in the address: always both numbers, the newest's too, so a link copied from it opens the same for ever
+// (the user's request, 2026-12-25; none for the newest before). The page's bare address opens the newest
+function shownToAddress() {
+  const address = new URL(location.href);
+  address.searchParams.set("build", GUIDELINES.build);
+  if (INTERPRETATION) address.searchParams.set("interpretation", INTERPRETATION.interpretation);
+  else address.searchParams.delete("interpretation");
+  history.replaceState(history.state, "", address);
+}
+// Shows a version's criteria, its address too
+function showGuidelineVersion(v) {
+  if (v === GUIDELINES) return;
+  GUIDELINES = v;
+  INTERPRETATION = interpretationsOf(v)[0] || null;
+  shownToAddress();
+  drawReference();
+  $("guideCards").querySelectorAll("input").forEach(b => { b.checked = false; });
+  buildGuidelines();
+  drawVersions();
+}
+function chooseVersion(v) {
+  if (v === GUIDELINES) return;
+  showGuidelineVersion(v);
+  setAgeGroup(ageGroup);
+  clearCase();
+}
+// Another interpretation is for every ⓘ and Download's Full version; what is ticked stays, as no level depends on it
+function chooseInterpretation(one) {
+  if (one === INTERPRETATION) return;
+  INTERPRETATION = one;
+  shownToAddress();
+  drawInfos();
+  drawVersions();
+}
+versionBtn.addEventListener("click", () => openVersions(versionBox.hidden, true));
+// (composedPath: a row redrawn under the click is no longer in the page, but was in the picker when pressed)
+document.addEventListener("mousedown", e => {
+  if (!versionBox.hidden && !e.composedPath().includes($("versionPicker"))) openVersions(false);
+});
+versionBox.addEventListener("focusout", e => {   // (tabbed out of it)
+  if (e.relatedTarget && !$("versionPicker").contains(e.relatedTarget)) openVersions(false);
+});
+drawVersions();
+// ⓘ in the result box: lists the ticked criteria (and observandum), grouped, in the details window.
+// Criteria window: the ticked criteria then the cautions, coloured like the cards. Opened
+// from the ⓘ on the result box, or on the second card's box; opener: the ⓘ pressed (focus returns there).
+function showGuideInfo(opener) {
+  const m1 = tickedTexts("1"), m2 = tickedTexts("2"), mObs = tickedTexts("obs");
+  const state = guideLevel(), level = t(GUIDE_LABELS[state]);
+  const body = document.createDocumentFragment();
+  const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; body.append(el); return el; };
+  const group = (heading, items, cls) => {   // cls: lvl1 / obs, colours the list like the cards
+    const h = add("h3", heading + " ");
+    const n = document.createElement("span");   // count pill, same style as next to "Unfinished cases"
+    n.className = "n"; n.textContent = items.length;
+    h.append(n);
+    if (cls === "obs") {   // cautions are not criteria: say so next to the heading
+      const tag = document.createElement("span");
+      tag.className = "lvl-tag lvlobs"; tag.textContent = t("notAlarm");
+      h.append(" ", tag);
+    }
+    const ul = add("ul", ""); ul.className = "met-list " + cls;
+    items.forEach(x => { const li = document.createElement("li"); 
+      const item = [GUIDELINES.level1, GUIDELINES.level2, GUIDELINES.observandum].flatMap(groups => groups || [])
+        .flatMap(g => g.items).find(c => L(c) === x);
+      li.append(...(item ? criterionNodes(item) : [x])); ul.append(li); });
+  };
+  if (m1.length) group(t("infoL1"), m1, "lvl1");
+  if (m2.length) group(GUIDELINES.level2.map(g => L(g.group)).join(", "), m2, "lvl2");   // (2007's, which give no transport by themselves)
+  if (mObs.length) group(t("infoObs"), mObs, "obs");
+  add("p", t(state === "incomplete" ? "explainPending"
+           : m1.length ? "explainL1" : state === "call" ? "explainCall" : mObs.length ? "explainObs" : "explainNone"));
+  for (const [key, items] of directionLists(GUIDELINES)) {
+    if (key !== GUIDE_LABELS[state]) continue;
+    add("ul", "").append(...items.map(item => { const li = document.createElement("li"); li.textContent = L(item); return li; }));
+  }
+  openInfoWindow(level, body, opener);   // (the result alone, not "Criteria: …", as if a hospital were one: the user's report, 2026-12-25)
+}
+$("guideInfo").addEventListener("click", () => showGuideInfo($("guideInfo")));
+// Where a criterion of the version shown is: its level ("1", "2" or "obs") and its number, the PDF's; a caution has none
+function criterionPlace(item) {
+  let n = 0;
+  for (const [level, groups] of [["1", GUIDELINES.level1], [mechanismLevel(), GUIDELINES.level2]])
+    for (const one of (groups || []).flatMap(g => g.items)) {
+      if (!one.sameNumber) n++;
+      if (one === item) return { level, number: n };
+    }
+  return { level: "obs", number: null };
+}
+// A criterion's ⓘ: its number and level as the title, the criterion smaller below them (a caution its tag alone), what counts as fulfilling it below (a placeholder until written)
+function showCriterionInfo(item, opener) {
+  const { level, number } = criterionPlace(item);
+  const body = document.createElement("div");
+  body.append(...criterionAbout(item, number).split("\n").map(paragraph => {
+    const p = document.createElement("p");
+    p.textContent = paragraph;
+    return p;
+  }));
+  openInfoWindow(L(item), body, opener);
+  const head = document.createElement("span"), tag = document.createElement("span"), name = document.createElement("span");
+  head.className = "crit-head"; name.className = "crit-name";
+  tag.className = "lvl-tag lvl" + level; tag.textContent = t("critTag", level);
+  if (number) head.append(t("critNumber", number));
+  head.append(tag);
+  name.append(...criterionNodes(item));
+  $("infoTitle").replaceChildren(head, name);
+}
+/* ---------- The version's criteria as a PDF ----------
+   Download, last in the row under the intro, downloads every criterion of the version shown, by level, as an A4 PDF (the user's
+   request, 2026-12-22: a file, not the print dialog). Written here, no library (the site has none): in the
+   site's DM Sans (the user's request, 2026-12-25; Helvetica before), its regular and bold in the file itself: fonts/'s
+   DMSans-pdf-*.ttf, cut down to the characters below, as a PDF can't have the site's own woff2; fetched as the first is
+   downloaded. Should that fail, PDF's own Helvetica, with its Symbol for ≤ and ≥, which Helvetica's character set
+   lacks. Lines measured with the same font in the browser and wrapped to the column. */
+const PDF_PAGE = { w: 595.28, h: 841.89, margin: 56 };   // A4, in points
+const pdfMeasure = document.createElement("canvas").getContext("2d");
+let pdfFonts = null;   // the regular's and the bold's bytes, once fetched; null: Helvetica
+async function loadPdfFonts() {
+  if (pdfFonts) return;
+  try {
+    const loaded = await Promise.all([["Regular", "400"], ["Bold", "700"]].map(async ([name, weight]) => {
+      const answer = await fetch(`fonts/DMSans-pdf-${name}.ttf`);
+      if (!answer.ok) throw new Error(answer.status);
+      const bytes = await answer.arrayBuffer();
+      document.fonts.add(await new FontFace("DM Sans PDF", bytes, { weight }).load());
+      return new Uint8Array(bytes);
+    }));
+    pdfFonts = loaded;
+  } catch { /* no font: Helvetica */ }
+}
+function pdfWidth(text, size, bold) {
+  pdfMeasure.font = `${bold ? "bold " : ""}${size}px ${pdfFonts ? '"DM Sans PDF"' : "Helvetica, Arial"}, sans-serif`;
+  return pdfMeasure.measureText(text).width;
+}
+// Lines of text no wider than width
+function pdfWrap(text, size, bold, width) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/ +/)) {
+    const next = line ? line + " " + word : word;
+    if (line && pdfWidth(next, size, bold) > width) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+// A text in PDF strings: WinAnsi, written as octal escapes, ≤ and ≥ at two codes it leaves free (PDF_DMSANS), or in
+// Helvetica's stead in runs of Symbol
+const PDF_WINANSI = { "–": 0x96, "—": 0x97, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "…": 0x85, "€": 0x80 };
+const PDF_SYMBOL = { "≤": 0xA3, "≥": 0xB3 };
+const PDF_DMSANS = { "≤": 0x81, "≥": 0x8D };
+function pdfRuns(text, bold) {
+  const runs = [];
+  for (const ch of text) {
+    const sym = !pdfFonts && PDF_SYMBOL[ch] !== undefined;
+    let code = sym ? PDF_SYMBOL[ch] : (pdfFonts && PDF_DMSANS[ch]) || (PDF_WINANSI[ch] ?? ch.codePointAt(0));
+    if (!sym && code > 0xFF) code = 0x3F;   // ?: outside the character set
+    const font = sym ? "F3" : bold ? "F2" : "F1";
+    const c = code === 0x28 || code === 0x29 || code === 0x5C ? "\\" + String.fromCharCode(code)
+      : code < 0x20 || code > 0x7E ? "\\" + code.toString(8).padStart(3, "0") : String.fromCharCode(code);
+    if (runs.length && runs[runs.length - 1].font === font) runs[runs.length - 1].s += c; else runs.push({ font, s: c });
+  }
+  return runs;
+}
+// The operators that show a text: its runs, and in DM Sans the letters' kerning, which a PDF doesn't do by itself (the
+// browser measures with it)
+function pdfShow(text, size, bold) {
+  if (!pdfFonts) return pdfRuns(text, bold).map(r => `/${r.font} ${size} Tf (${r.s}) Tj`).join(" ");
+  const chars = [...text], em = s => pdfWidth(s, 1000, bold);
+  let shown = "(";
+  chars.forEach((ch, i) => {
+    shown += pdfRuns(ch, bold)[0].s;
+    const next = chars[i + 1];
+    const kern = next ? Math.round(em(ch) + em(next) - em(ch + next)) : 0;
+    if (kern) shown += `) ${kern} (`;
+  });
+  return `/${bold ? "F2" : "F1"} ${size} Tf [${shown})] TJ`;
+}
+// DM Sans in the file: the font's bytes, its measures (from the font: 1000 to the em) and its characters' widths
+function pdfEmbedded(add, bytes, bold) {
+  const name = bold ? "DMSans-Bold" : "DMSans-Regular";
+  const chars = {};   // by code
+  for (let code = 0x20; code < 0x100; code++) if (code < 0x7F || code > 0x9F) chars[code] = String.fromCharCode(code);
+  for (const [ch, code] of Object.entries({ ...PDF_WINANSI, ...PDF_DMSANS })) chars[code] = ch;
+  const widths = Array.from({ length: 0xE0 }, (_, i) => chars[i + 0x20] ? Math.round(pdfWidth(chars[i + 0x20], 1000, bold)) : 0);
+  let data = "";
+  for (const byte of bytes) data += String.fromCharCode(byte);
+  const file = add(`<< /Length ${data.length} /Length1 ${data.length} >>\nstream\n${data}\nendstream`);
+  const about = add(`<< /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [${bold ? "-55 -267 1238 976" : "-44 -260 1095 967"}] ` +
+                    `/ItalicAngle 0 /Ascent 992 /Descent -310 /CapHeight 700 /StemV ${bold ? 140 : 80} /FontFile2 ${file} 0 R >>`);
+  return add(`<< /Type /Font /Subtype /TrueType /BaseFont /${name} /FirstChar 32 /LastChar 255 /Widths [${widths.join(" ")}] ` +
+             `/FontDescriptor ${about} 0 R /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding ` +
+             `/Differences [${PDF_DMSANS["≤"]} /lessequal ${PDF_DMSANS["≥"]} /greaterequal] >> >>`);
+}
+const pdfColour = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+// The PDF file, a character a byte, from pages of drawing operators
+function pdfFile(pages, title) {
+  const objects = [];   // each object's body; object n is objects[n - 1]
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(""), pageTree = add("");
+  const fonts = pdfFonts ? pdfFonts.map((bytes, i) => pdfEmbedded(add, bytes, i === 1))
+    : [add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
+       add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"),
+       add("<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>")];
+  const resources = `<< /Font << ${fonts.map((font, i) => `/F${i + 1} ${font} 0 R`).join(" ")} >> >>`;
+  const kids = pages.map(ops => {
+    const stream = ops.join("\n");
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}] ` +
+               `/Resources ${resources} /Contents ${content} 0 R >>`);
+  });
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
+  objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title (${pdfRuns(title).map(r => r.s).join("")}) /Producer (ki-ddts.github.io) >>`);
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";   // (the second line says the file isn't text)
+  const offsets = objects.map((body, i) => { const at = out.length; out += `${i + 1} 0 obj\n${body}\nendobj\n`; return at; });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n` +
+         offsets.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") +
+         `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+// Lays a version out on pages and downloads it, with the notes on its criteria or without
+function downloadGuidelinesPdf(version, reading) {
+  const notes = !!reading;   // (reading: the interpretation whose notes come last; none for the criteria only)
+  const { w, h, margin } = PDF_PAGE, width = w - 2 * margin, bottom = margin + 28;
+  const pages = [];
+  let ops, y;
+  // A level's frame in its colour, round everything in it: begun at a height, drawn when closed, and on each page it runs
+  // over (after an edge down the left alone, and colour on or behind the numbers; the user's requests, 2026-12-25: each
+  // criterion's level seen, the texts all in one colour)
+  let frame = null;
+  const line = 2.25, pad = 12;   // its line; its room under the last text
+  const drawFrame = () => ops.push(`${pdfColour(frame.colour)} RG ${line} w ${margin + line / 2} ${(y - pad + line / 2).toFixed(2)} ` +
+                                   `${(width - line).toFixed(2)} ${(frame.top - y + pad - line).toFixed(2)} re S`);
+  const closeFrame = () => { drawFrame(); frame = null; y -= pad; };
+  const newPage = () => {
+    if (frame) drawFrame();
+    ops = []; pages.push(ops); y = h - margin;
+    if (frame) { frame.top = y; y -= 4; }
+  };
+  const column = x => width - (x - margin) - (frame ? 10 : 0);   // a text's width from x, clear of the frame
+  newPage();
+  // A text at x, its lines wrapped to the column, each line height apart; a new page first where it doesn't fit
+  // (keep: room wanted below it as well, so a heading isn't left alone at a page's foot)
+  const text = (s, { size = 10.5, bold = false, underline = false, colour = "#1A1A1A", x = margin,
+                     lead = size * 1.4, before = 0, keep = 0, item = null } = {}) => {
+    const lines = pdfWrap(s, size, bold, column(x));
+    y -= before;
+    if (y - lines.length * lead - keep < bottom) newPage();
+    for (const line of lines) {
+      y -= lead;
+      ops.push(`BT ${pdfColour(colour)} rg ${x.toFixed(2)} ${y.toFixed(2)} Td ${pdfShow(line, size, bold)} ET`);
+      if (underline) ops.push(`${pdfColour(colour)} RG 0.6 w ${x.toFixed(2)} ${(y - 1.8).toFixed(2)} m ` +
+                              `${(x + pdfWidth(line, size, bold)).toFixed(2)} ${(y - 1.8).toFixed(2)} l S`);
+      for (const at of item ? underlinedAt(item, line) : []) {   // (a criterion's underlined words)
+        const from = x + pdfWidth(line.slice(0, at.start), size, bold), to = from + pdfWidth(at.word, size, bold);
+        ops.push(`${pdfColour(colour)} RG 0.6 w ${from.toFixed(2)} ${(y - 1.8).toFixed(2)} m ${to.toFixed(2)} ${(y - 1.8).toFixed(2)} l S`);
+      }
+    }
+  };
+  // A criterion's number, or a caution's dash, level with the first line of the text that follows it, centred in its column, without a full stop
+  // (the user's requests, 2026-12-25; right-aligned tried first)
+  const mark = (s, from = inner, lead = 14.7) => {
+    const size = 10.5, x = from + (pdfWidth("20", size, true) - pdfWidth(s, size, true)) / 2;
+    ops.push(`BT ${pdfColour("#1A1A1A")} rg ${x.toFixed(2)} ${(y - lead).toFixed(2)} Td ` +
+             pdfShow(s, size, true) + " ET");
+  };
+  const muted = "#5E5E5E", inner = margin + 12, indent = inner + 28;   // (inner: inside the frame, as the level's heading)
+  text(t("gTitle"), { size: 18, bold: true, lead: 22 });
+  text(t("yearVersion", versionYear(version)), { size: 11, colour: muted, before: 2 });   // ("2024 version", after the year alone: the user's requests, 2026-12-25)
+  const room = (str, size, lead, x) => pdfWrap(str, size, false, column(x)).length * lead;   // its height
+  // Each level in its colour, its groups, its criteria numbered 1, 2, … through both levels, the number in bold
+  // (the user's request, 2026-12-23, after bullets; the cautions, not criteria, have dashes)
+  let n = 0;
+  const abouts = [];   // the criteria's ⓘ texts: [number, criterion, text]
+  // The page's own colours for each level (wash, frame; the user's question, 2026-12-25): the heading on the level's wash
+  // at the top of its frame; its text dark in all three (the user's requests, the same day)
+  // (as snttc.html's: the red and the yellow criteria headed by what they lead to, "Trauma centre transport", their groups
+  // under it: the user's decision, 2026-12-25, after a box for each group. 2007's mechanisms lead to a call, so headed that)
+  const levels = [[version.level1, t("lvlTag"), "#F7DCDA", "#AD3533"],
+                  [version.level2, t(version.mechanismCalls ? "call" : "lvlTag"), "#FFF3A8", "#F2DC1F"],
+                  [version.observandum, t("infoObs"), "#E8EEF5", "#2E56A6"]];
+  // What the version says to do, small, under the box that leads there, not under headings of its own (the user's
+  // request, 2026-12-25): a sentence, a list, or both. (What the guidelines say for every patient, multiple casualties and
+  // major incidents, is left out: the user's decision, the same day)
+  const { centre, call } = version.directions || {}, byCautions = !version.mechanismCalls && call;
+  const saidUnder = groups => groups === version.observandum ? (byCautions ? [t("cautionsLead"), call] : null)
+    : version.mechanismCalls ? ["", groups === version.level2 ? call : centre]
+    : groups === (version.level2 || version.level1) ? ["", centre] : null;   // (once, after the last that lead to the centre)
+  const saidHeight = (lead, items) => 6 + (lead ? room(lead, 9.5, 13.3, margin) : 0) +
+    items.reduce((sum, item) => sum + 2 + room(L(item), 9.5, 13.3, indent), 0);
+  // (a list as the cautions': dark, its dashes bold in the numbers' column: the user's requests, the same day, after bullets
+  // and after the trauma centre's in red)
+  const say = (lead, items) => {
+    y -= 6;
+    if (lead) text(lead, { size: 9.5 });   // (dark as its list: the user's request, the same day)
+    for (const item of items) {
+      y -= 2;
+      if (y - room(L(item), 9.5, 13.3, indent) < bottom) newPage();
+      mark("–", inner, 13.3);
+      text(L(item), { size: 9.5, x: indent });
+    }
+  };
+  // A box's top: its heading on its wash, a line under it
+  // (pill: beside the heading, the cautions' "Not … criteria", as in the page's windows: the user's request, 2026-12-25)
+  const openFrame = (heading, wash, colour, pill = "") => {
+    ops.push(`${pdfColour(wash)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} 24 re f`,
+             `${pdfColour(colour)} rg ${margin} ${(y - 24).toFixed(2)} ${width.toFixed(2)} ${line} re f`);   // (a line under it too)
+    frame = { colour, top: y };
+    text(heading, { size: 14, bold: true, x: inner, lead: 17 });
+    if (pill) {
+      const x = inner + pdfWidth(heading, 14, true) + 9, wide = pdfWidth(pill, 8.5, true) + 14, r = 7, c = r * 0.5523;
+      const low = y - 2, high = low + 2 * r, mid = low + r, end = x + wide;
+      const at = (...points) => points.map(point => point.toFixed(2)).join(" ");
+      ops.push(`${pdfColour("#FFFFFF")} rg ${at(x + r, low)} m ${at(end - r, low)} l ` +
+               `${at(end - r + c, low, end, mid - c, end, mid)} c ${at(end, mid + c, end - r + c, high, end - r, high)} c ` +
+               `${at(x + r, high)} l ${at(x + r - c, high, x, mid + c, x, mid)} c ${at(x, mid - c, x + r - c, low, x + r, low)} c f`,
+               `BT ${pdfColour(muted)} rg ${at(x + 7, mid - 3)} Td ${pdfShow(pill, 8.5, true)} ET`);
+    }
+    y -= 7;
+  };
+  for (const [groups, heading, wash, colour] of levels) {
+    if (!groups || !groups.length) continue;
+    const cautions = groups === version.observandum;
+    const said = saidUnder(groups);
+    y -= 18;
+    // (a box whole on its page, where it isn't longer than one)
+    const height = 24 + 7 + pad + (cautions ? 0 : groups.length * 26.1) + groups.flatMap(g => g.items).length * 18.7 + (said ? saidHeight(...said) : 0);
+    // (the cautions begin a page of their own: the user's decision, 2026-12-25)
+    if (cautions || y - Math.min(height, h - margin - bottom) < bottom) newPage();
+    openFrame(heading, wash, colour, cautions ? t("notAlarm") : "");
+    for (const { group, items } of groups) {
+      // (in line with the criteria's text, not the numbers: the user's request, 2026-12-25; not Observandum twice; underlined: the user's request, the same day)
+      if (L(group) !== heading) text(L(group), { size: 11.5, bold: true, underline: true, x: indent, before: 10, keep: 20 });
+      for (const item of items) {
+        // (a child's criterion as in snttc.html: "Child (1–5 years): …", a step in under the adults')
+        const [, age, rest] = item.child && L(item).match(/^(?:Age )?(\d+–\d+ (?:years?|år)): (.+)$/) || [];
+        const shown = (item.child ? `${t("child")}${age ? ` (${age})` : ""}: ` : "") + (rest || L(item));
+        const at = indent + (item.child ? 24 : 0);
+        y -= 4;
+        if (y - room(shown, 10.5, 14.7, at) < bottom) newPage();   // (the number on the page of its criterion)
+        if (!item.sameNumber) mark(cautions ? "–" : `${++n}`);
+        text(shown, { x: at, item });
+        const about = notes && criterionAbout(item, cautions ? null : n, reading);
+        if (about) abouts.push([n, shown, about]);
+      }
+    }
+    closeFrame();
+    if (said) say(...said);
+  }
+  // Last of these, where no box leads: the nearest hospital, its sentence saying so (the user's decision, 2026-12-25, after a heading)
+  const { nearest } = version.directions || {};
+  if (nearest) {
+    const said = [t("nearestLead", !!byCautions), nearest];
+    if (y - 14 - saidHeight(...said) < bottom) newPage(); else y -= 14;   // (whole on its page)
+    say(...said);
+  }
+  if (version.source) {
+    text(t("refTitle"), { size: 11.5, bold: true, before: 22, keep: 20 });
+    text(version.source, { size: 9.5, colour: muted });
+  }
+  // Last, on a page of their own, the ⓘ texts, each under its criterion (the user's request, 2026-12-25, after the group's
+  // supplement); a criterion without one isn't there, and a version without any has no such page. A text's paragraphs
+  // are parted by "\n"
+  if (!notes) abouts.length = 0;   // (left out if so chosen: the user's request, 2026-12-25)
+  if (abouts.length) {
+    newPage();
+    text(t("aboutTitle"), { size: 14, bold: true });
+    // (as the year under the first page's title, "Interpretation ID: ba6fede": the user's requests, 2026-12-25)
+    text(t("interpretationNo", reading.interpretation), { size: 11, colour: muted, before: 2 });
+    text(t("aboutNote"), { size: 9.5, colour: muted, before: 6 });
+    text(t("generalTitle"), { size: 11.5, bold: true, before: 14 });
+    generalComments(reading).forEach(comment => text(comment, { size: 10, before: 4 }));
+    text(t("specificTitle"), { size: 11.5, bold: true, before: 18 });
+  }
+  for (const [number, criterion, about] of abouts) {
+    const [first, ...rest] = about.split("\n");
+    // (no frame here, so the numbers are at the margin: the user's request, 2026-12-25)
+    const at = margin + indent - inner;
+    y -= 12;
+    if (y - room(criterion, 10.5, 14.7, at) - 3 - room(first, 10, 14, at) < bottom) newPage();   // (kept together)
+    mark(`${number}`, margin);
+    text(criterion, { x: at, bold: true });
+    text(first, { x: at, size: 10, before: 3 });
+    rest.forEach(paragraph => text(paragraph, { x: at, size: 10, before: 4 }));
+  }
+  // Each page's foot: page n of m; the last one's, where it comes from too, in the middle (once, not on every page, and
+  // without the day it was made: the user's requests, 2026-12-25)
+  const address = new URL(location.pathname, location.href);
+  address.searchParams.set("build", version.build);
+  if (abouts.length) address.searchParams.set("interpretation", reading.interpretation);   // (only where its notes are)
+  pages.forEach((page, i) => {
+    const foot = address.href, n = `${i + 1} / ${pages.length}`;
+    if (i === pages.length - 1)
+      page.push(`BT ${pdfColour(muted)} rg ${((w - pdfWidth(foot, 8)) / 2).toFixed(2)} ${margin - 8} Td ${pdfShow(foot, 8)} ET`);
+    page.push(`BT ${pdfColour(muted)} rg ${(w - margin - pdfWidth(n, 8)).toFixed(2)} ${margin - 8} Td ${pdfShow(n, 8)} ET`);
+  });
+  // (the year in parentheses, without the interpretation, which the PDF itself names: the user's requests, 2026-12-25)
+  const name = `${t("gTitle")} (${versionYear(version)})`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([Uint8Array.from(pdfFile(pages, name), c => c.charCodeAt(0))], { type: "application/pdf" }));
+  link.download = name.replace(/[\\/:*?"<>|]/g, "") + ".pdf";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+// Its menu, Criteria only and Full version (with the notes; in that order, the user's request, 2026-12-25): classifier.html's model menu
+const pdfBtn = $("guidePdf"), pdfMenu = $("pdfMenu"), pdfWith = $("pdfWith");
+const pdfRows = [$("pdfWithout"), pdfWith];
+let pdfActive = 0;
+function markPdfRow(i) {
+  pdfActive = (i + pdfRows.length) % pdfRows.length;
+  pdfRows.forEach((li, j) => li.classList.toggle("active", j === pdfActive));
+  pdfMenu.setAttribute("aria-activedescendant", pdfRows[pdfActive].id);
+}
+function openPdfMenu(open, refocus = true) {
+  pdfMenu.hidden = !open;
+  if (INTERPRETATION) pdfBtn.setAttribute("aria-expanded", String(open));
+  if (open) { markPdfRow(0); pdfMenu.focus(); } else if (refocus) pdfBtn.focus();
+}
+async function choosePdf(i) {
+  const version = GUIDELINES, reading = i === 1 ? INTERPRETATION : null;   // (Criteria only: no notes)
+  openPdfMenu(false);
+  await loadPdfFonts();
+  downloadGuidelinesPdf(version, reading);
+}
+// (no menu where there is nothing to choose, a version without an interpretation: the user's request, 2026-12-25)
+pdfBtn.addEventListener("click", () => { if (INTERPRETATION) openPdfMenu(pdfMenu.hidden); else choosePdf(0); });
+pdfRows.forEach((li, i) => {
+  li.addEventListener("click", () => choosePdf(i));
+  li.addEventListener("mousemove", () => { if (pdfActive !== i) markPdfRow(i); });   // (one row tinted, never two)
+});
+pdfMenu.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); markPdfRow(pdfActive + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); markPdfRow(pdfActive - 1); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choosePdf(pdfActive); }
+  else if (e.key === "Escape" || e.key === "Tab") openPdfMenu(false, e.key === "Escape");
+});
+document.addEventListener("click", e => {
+  if (!pdfMenu.hidden && !pdfMenu.parentElement.contains(e.target)) openPdfMenu(false, false);
+});
+// Adult / Child, as in snttc.html: shown where the version has children's criteria; another version starts on Adult if it has none
+let ageGroup = "adult";
+function setAgeGroup(group) {
+  const ages = [GUIDELINES.level1, GUIDELINES.level2].flatMap(groups => groups || []).some(g => g.items.some(item => item.child));
+  $("ageSwitch").hidden = !ages;
+  ageGroup = ages ? group : "adult";
+  const child = ageGroup === "child";
+  $("guidePanel").classList.toggle("child-mode", child);
+  $("ageAdult").setAttribute("aria-pressed", String(!child));
+  $("ageChild").setAttribute("aria-pressed", String(child));
+  $("guidePanel").querySelectorAll(child ? "li.adult input:checked" : "li.child input:checked").forEach(b => { b.checked = false; });
+  updateGuideResult();
+}
+function chooseAgeGroup(group) {   // (starts over, as New case does)
+  if (group === ageGroup) return;
+  setAgeGroup(group);
+  clearCase();
+}
+$("ageAdult").addEventListener("click", () => chooseAgeGroup("adult"));
+$("ageChild").addEventListener("click", () => chooseAgeGroup("child"));
+setAgeGroup(ageGroup);
+
+/* ---------- Language switch ----------
+   Re-applies every text in the chosen language without reloading: nothing ticked or chosen is lost.
+   An open details window is closed (it is reopened in the new language with one click). */
+function setLang(l) {
+  if (l === lang || !STR[l]) return;
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked: applies to this page only */ }
+  if (typeof siteLangToAddress === "function") siteLangToAddress(l);
+  if (infoDialog.open) infoDialog.close();
+  drawReference();
+  buildGuidelines();
+  drawVersions();
+}
+document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+</script>
+</body>
+</html>

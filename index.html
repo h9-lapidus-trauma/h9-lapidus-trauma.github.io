@@ -128,7 +128,7 @@ try {
     background: var(--bg); border-bottom: 1px solid var(--line);
   }
   /* KI's logo, the group's name and its department, as they were in the footers (the user's request, 2026-12-23); on a
-     phone the name alone */
+     phone none of them, only the links, centred (the user's request, 2026-12-26) */
   .site-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .site-brand .logo { flex: none; display: block; height: 64px; width: auto; margin: -9px; }
   .site-brand .divider { flex: none; width: 1px; height: 40px; margin-left: 4px; background: var(--line); }
@@ -158,11 +158,17 @@ try {
     .site-menu::-webkit-scrollbar { display: none; }
   }
   @media (max-width: 520px) {
-    .site-bar { top: -52px; grid-template-rows: 52px auto; padding-right: 20px; }
-    .site-brand .logo, .site-brand .divider, .site-brand .dept { display: none; }
-    .site-name { font-size: .95rem; line-height: 1.15; }
+    .site-bar { top: -8px; grid-template-rows: 8px auto; padding-right: 20px; }
+    /* (kept for screen readers, whose heading and way to the first page it is) */
+    .site-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* (the language is chosen at the bottom of the start page alone, kept for every page, site-lang: the user's requests,
+       2026-12-21 and 2026-12-26) */
+    .site-bar .lang-switch { display: none; }
     .site-menu { gap: 0; min-width: calc(100% + 40px); margin-right: -20px; padding: 0 13px 8px; }
     .site-menu a { padding: 7px 7px; font-size: .88rem; }
+    /* (centred by its margins, so that links wider than the phone can still all be scrolled to) */
+    .site-menu a:first-child { margin-left: auto; }
+    .site-menu a:last-child { margin-right: auto; }
   }
   @media (min-width: 521px) { footer { display: none !important; } }
 
@@ -336,7 +342,7 @@ try {
   .brand .logo { display: block; height: 80px; width: auto; margin: -12px; }
   .brand .divider { width: 1px; align-self: stretch; background: var(--line); }
   .brand .dept { display: flex; flex-direction: column; font-size: .9rem; line-height: 1.4; color: var(--muted); }
-  .brand .group { font-weight: 600; color: var(--ink); }
+  .brand .group { font-weight: 600; color: var(--ink); text-decoration: none; }
   /* On a phone the logo above the group's name, the divider a short line between them (the user's request, 2026-12-21) */
   @media (max-width: 520px) {
     footer { justify-content: center; }
@@ -362,8 +368,9 @@ try {
   .lang-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* On a phone the switch on the back link's line, its right edge the content's (the user's request, 2026-12-21) */
-  @media (max-width: 520px) { .lang-switch { right: 20px; } }
+  /* On a phone the switch at the very bottom, centred below the footer (the user's request, 2026-12-26): moved there by
+     placeSwitch */
+  @media (max-width: 520px) { body > .lang-switch { position: static; align-self: center; margin: 6px 0 28px; } }
 </style>
 <!-- (without JavaScript, the tools below the intro) -->
 <noscript><style>#tools[hidden] { display: block; margin-top: 48px; }</style></noscript>
@@ -469,6 +476,13 @@ try {
       </div>
       <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
     </a>
+    <a class="tool" data-tool="transport" href="sttc.html">
+      <div>
+        <h3><span data-i18n="transportName">Stockholm Trauma Transport Criteria</span></h3>
+        <p data-i18n="transportDesc">When to transport a trauma patient directly to a trauma centre</p>
+      </div>
+      <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
+    </a>
   </div>
 
   <!-- Developer tools: their pages are *.dev.html, which git ignores, so they are never published; this section shown
@@ -484,14 +498,6 @@ try {
         <div>
           <h3><span data-i18n="varName">Variable Definitions</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
           <p data-i18n="varDesc">How we define and calculate the variables we use from each registry</p>
-        </div>
-        <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
-      </a>
-      <!-- (a placeholder, its criteria still to be written in: the user's request, 2026-12-25) -->
-      <a class="tool" data-tool="transport" href="transport.dev.html">
-        <div>
-          <h3><span data-i18n="transportName">Prehospital Trauma Centre Transport Criteria</span><span class="badge developer" data-i18n="developer">Developer</span></h3>
-          <p data-i18n="transportDesc">When to transport a trauma patient directly to a trauma centre</p>
         </div>
         <span class="go" aria-hidden="true" data-i18n="open">Open →</span>
       </a>
@@ -549,7 +555,7 @@ try {
     <img src="KI_digital_logotyp_positiv_RGB.svg" alt="Karolinska Institutet" class="logo">
     <span class="divider" aria-hidden="true"></span>
     <div class="dept">
-      <span class="group" data-i18n="group">Data-Driven Trauma Science</span>
+      <a class="group" href="#" data-i18n="group">Data-Driven Trauma Science</a>
       <span data-i18n="dept">Department of Clinical Science, Intervention and Technology</span>
     </div>
   </div>
@@ -581,7 +587,7 @@ const STR = {
     kiProfile: "KI profile ↗", more: "More →", close: "Close",
     masterTheses: "Master's theses", grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
-    transportName: "Prehospital Trauma Centre Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
+    transportName: "Stockholm Trauma Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
     group: "Data-Driven Trauma Science",
     dept: "Department of Clinical Science, Intervention and Technology",
@@ -606,7 +612,7 @@ const STR = {
     kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
     masterTheses: "Masteruppsatser", grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
-    transportName: "Prehospitala kriterier för transport till traumacenter", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
+    transportName: "Traumastyrning, Region Stockholm", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
     group: "Datadriven traumaforskning",
     dept: "Institutionen för klinisk vetenskap, intervention och teknik",
@@ -785,6 +791,12 @@ function applyLang() {
     }));
   document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
 }
+// (in the menu, or on a phone after the footer)
+const langSwitch = document.querySelector(".lang-switch"), siteBar = document.querySelector(".site-bar");
+const phone = matchMedia("(max-width: 520px)");
+function placeSwitch() { (phone.matches ? document.body : siteBar).append(langSwitch); }
+phone.addEventListener("change", placeSwitch);
+placeSwitch();
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => {
   lang = b.dataset.lang;
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* blocked */ }

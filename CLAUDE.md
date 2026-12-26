@@ -36,7 +36,7 @@ offer it.
   address's `#projects`, `#tools`, …; its cards in `#panel-NAME`), one shown at a time (`showPage`, by the address, so a
   link opens it and Back returns), named in the window's title. The **menu** (`.site-bar`, sticky): KI's logo, the group's
   name (the page's `h1`), which leads to the first page, and its department under it, as the footer had them (the
-  user's request, 2026-12-23: a phone alone still has a footer, on this page, its menu having the name alone), a link to each section, the shown one marked, and the language switch;
+  user's request, 2026-12-23: a phone alone still has a footer, on this page, its menu having the links alone, centred), a link to each section, the shown one marked, and the language switch;
   from 1120 px down the links have a row of their own, which alone stays. **Every page has the same menu** (the user's
   "fix" to the consistency review, 2026-12-23): its CSS (from "The menu at the top of every page") and markup are the
   same on each, so change them all together; on a tool's page the name is no `h1` and Tools is the marked link. It is
@@ -133,8 +133,24 @@ offer it.
   published tools alone (the user's requests, 2026-12-22). A developer tool's card keeps its magenta "Developer" badge
   (`.badge.developer`). Made public by renaming the page without `.dev`, moving its card up into the published list,
   and its badge as it should be then.
-- `transport.dev.html`: **Prehospital Trauma Centre Transport Criteria** ("Prehospitala kriterier för transport till traumacenter"), a placeholder (the
-  user's request, 2026-12-25): a developer tool saying its criteria haven't been added yet. To be made as `snttc.html` is.
+- `sttc.html`: **Stockholm Trauma Transport Criteria** ("Traumastyrning, Region Stockholm"; the user's decision
+  on the name, 2026-12-25: they are the region's criteria, not national), a public tool with a permanent address (the user's
+  request, the same day; `sttc.html` their choice, after `stockholm-transport.html`, never released; a developer tool, `transport.dev.html`, for some hours, never released). Made from `snttc.html`, its
+  counterpart, so **a change to one's picker, checklist, windows or PDF is made in the other too**; without what
+  its criteria don't have: Level 2, an age for children, the clarifications' box. Any criterion → the trauma centre, else the nearest
+  emergency hospital; `directions`: what the version says to do then, in the result's ⓘ and, in the PDF, under the box that leads there, without headings (the nearest hospital's, which has no box, last), lists as the cautions', which always begin a new page (the user's requests, 2026-12-25); what the
+  guidelines say for every patient (multiple casualties, major incidents) is left out (the user's decision, 2026-12-25). Its versions: **2025** (version
+  2025_01, from 2025-10-02, in force on 2026-12-25; mechanisms of injury and children's criteria too, and its cautions give a third
+  result, Call the trauma surgeon on call), 2021 (from
+  2021-06-01), 2019 (2019-10-01, the same criteria word for word), 2017 (2017-06-01, no cautions), 2015 (2015-02-01, 2017's without its
+  bleeding, burn and inhalation injury; the ambulance guidelines of 2015, in the Internet Archive) and 2007 (2007-07-01, the first; as
+  printed in Läkartidningen 2013;110(7):346, whose Swedish it has, and in English by Rubenson Wahlin 2016), each read from its own
+  flowchart, the English the group's. 2007's mechanisms lead to a call, not the trauma centre (`mechanismCalls`, ticks of level "2"), and
+  its `strings` have its own results. Mechanism of injury has a page of its own, after the red cards' (the user's decision, 2026-12-25, after a try on the same page). 2025's text over the mechanisms ("A Level 2 trauma team activation…") is its criterion 30's ⓘ, "Unprotected patient
+  exposed to high-energy trauma", not in the PDF; on both pages the cautions' `obsNote` is a comment above the card, never in it, and in the PDFs under their box; the pill `notAlarm` ("Not … criteria") is beside Cautions on the card, in the result's window and in the PDFs (the user's requests, 2026-12-25). The PDF's red and
+  yellow boxes are both headed Trauma centre transport (2007's yellow one Direct contact before transport), the groups under it as in
+  `snttc.html`'s (the user's decision, 2026-12-25, after a box for each group). No interpretation yet. Known but not found: 2012 (its PDF isn't in the Internet Archive), 2014-02-01 and 2023-11-09. The region's own page
+  (prehospitalt-kunskapsstod.infosynk.se) is an app no program can read: the user sends pictures of it.
 - `mortality.dev.html`: the Mortality Predictor (a developer tool since 2026-12-22, `mortality.html` released once
   before that; the user's request, 2026-12-22): the patient's values
   (age, mechanism, GCS, systolic blood pressure, respiratory rate, heart rate, ISS) in, each score worked out in the
@@ -146,20 +162,20 @@ offer it.
   (`NAME.dev.html` renamed `NAME.html`) is never renamed or removed again, so settle its name with the user first.
   `tests/test_permanent.py` stops the release otherwise; what the page says may change.
 - **Permanent addresses** (the user's request, 2026-12-25): one printed in a publication can never change. It is marked in its
-  page's `<head>`, `<meta name="permanent-address" content="snttc.html?build=…&amp;interpretation=…">`, **as a study begins to
-  assess by it**, not only as it is published. From then on never take the line away, rename or remove the page, renumber,
+  page's `<head>`, `<meta name="permanent-address" content="snttc.html?build=…&amp;interpretation=…">`, **when the user says it is
+  frozen, never before** (their decision, 2026-12-25). From then on never take the line away, rename or remove the page, renumber,
   or change what that build and interpretation say, not even a typo: a correction is a new one of either.
   `tests/test_permanent.py` compares with what was last released, and the release publishes nothing while it fails. What
   no test sees: the site's own name, ki-ddts.github.io (the GitHub organisation's and its repository's names), which must
-  stay too. Marked: the 2024 criteria, `build=311ab5c`, with `interpretation=ba6fede` (a study assesses by them, not published yet;
-  the user's decision, 2026-12-25), so `ENGLISH_STRINGS` and `childNote`, which every build shares, are frozen as well
-  (a new build has `strings` of its own).
+  stay too. Marked: none yet. The 2024 criteria, `build=311ab5c`,
+  with `interpretation=ba6fede` were for some hours, so they are in the test's `GIVEN_UP`: take them out of it when marking them.
+  A marked build freezes `ENGLISH_STRINGS` and `childNote`, which every build shares, as well (a new build has `strings` of its own).
 - **Criteria and interpretations have numbers of their own** (the user's decision, 2026-12-25, after a build being both for some
   hours): a **build** is a version of Löf's criteria (`GUIDELINE_VERSIONS`), seldom changed; an **interpretation** the group's
   reading of them, the ⓘ notes and general comments (`INTERPRETATIONS`, newest first, `interpretationAsked`,
   `criterionAbout`), which may change from study to study. "Interpretation" ("Tolkning") on the page, in the PDF and in the address; "Notes" tried and taken back (the user's decision, 2026-12-25). Each is of one build alone (`INTERPRETED`, `interpretationsOf`): ba6fede of 2024's
   (the user's decision, the same day), so 2017 and 2026 have none yet: "None yet" in the box, no ⓘ but where the version
-  itself has words (2026's 20, Löf's), the intro the same for all (its sentence on explanations left out for some hours; the user's decisions, the same day), no Full version to download. A new one is written at the top, with its build in `INTERPRETED`,
+  itself has words (2026's 20, Löf's), the intro the same for all (its sentence on explanations left out for some hours; the user's decisions, the same day), no Full version to download, so Download downloads at once, with no menu (the user's request, 2026-12-25). A new one is written at the top, with its build in `INTERPRETED`,
   `from` another, with only the `notes` that differ. Chosen in the version's box (`#versionMenu`, `versionColumns`: one button, "2024" (the interpretation's number on it tried and taken off, the user's decision, 2026-12-25), a
   column each; the user's request, 2026-12-25, after a row in the ⓘs' window and a picker of its own the same day), for every ⓘ and Download's Full version, whose PDF names it, "Interpretation ID: ba6fede" (its menu row and file name don't: the user's requests, the same day);
   `?build=` and `?interpretation=` in the address
@@ -220,7 +236,7 @@ offer it.
   (`definitionsTitle`, "Definitions", "Notes" before, the user's decision, 2026-12-25; `childNote`; translation notes, on the systolic and the seatbelt, removed: the user's decision, 2026-12-25).
   **Additions/clarifications** (`clarifications`, 2024 and 2026; the user's request, 2026-12-25: the English the user's text, the Swedish as in Löf's brochures): Löf's
   own text on criterion 20, not the group's reading, so never left out with the notes: a card under
-  Level 2's criteria (`clarificationsCard`), and in the PDF, with or without notes, a box on page 2 before the
+  Level 2's criteria (`clarificationsCard`) with its criterion alone, the text in that one's ⓘ before the group's note (`clarificationSaid`; the user's request, 2026-12-25), and in the PDF, with or without notes, a box on page 2 before the
   cautions (`clarify`), both in Level 2's yellow (black first), their title without the level ("Level 2 TTA – " before it for a while), the examples with dots in both (the user's requests, 2026-12-25). **Criterion 20 is in it alone, not in Level 2's list** (`clarified: true`, `inBox`; the user's
   request, 2026-12-25), its tick box too: still a Level 2 criterion, number 20, in `level2`'s items as before. Much the same text begins 20's `about` (without "A Level 2 trauma team activation is triggered", the box's opening as Löf's,
   the user's decision, 2026-12-25): look at both when one changes.
@@ -346,8 +362,9 @@ offer it.
 - On a phone (520px wide or less): the footer (KI's logo and the group) on the start page alone, no page having one on
   a computer (the user's requests, 2026-12-21 and 2026-12-23); its logo above the group's name (the department's name
   in two even lines, `text-wrap: balance`), and the language
-  switch on the start page alone, its right edge the content's (the choice kept for every page, `site-lang`; the
-  user's requests, 2026-12-21; kept so when the menu came to every page, 2026-12-23).
+  switch on the start page alone, centred at the very bottom, below the footer (`placeSwitch` moves it there; the
+  choice kept for every page, `site-lang`). The menu is its links alone, centred, no name (kept for screen readers);
+  the group's name in the footer leads to the first page (the user's requests, 2026-12-21 and 2026-12-26).
 - **The back link** at a page's top: "← Tools" ("← Verktyg") to the start page's Tools (← Home until the menu came to every
   page, 2026-12-23), .95rem in the accent, on every page; a page below another ("← Registries"
   on registry.dev.html) goes back to that one. Under it the page's title, 1.8rem as the start page's headings, `main`

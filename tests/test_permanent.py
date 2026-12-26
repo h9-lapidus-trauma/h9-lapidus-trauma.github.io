@@ -16,15 +16,16 @@ import html
 import re
 import subprocess
 import unittest
+import unittest.mock
 from pathlib import Path
 from urllib.parse import parse_qs
 
 FOLDER = Path(__file__).parent.parent
 MARK = re.compile(r'<meta name="permanent-address" content="([^"]*)">\n?')
 NUMBER = {'build': r'[0-9a-f]{7}', 'interpretation': r'[0-9a-f]{7}'}
-# Marked and released for an hour or two on 2026-12-25, then given up as builds got real numbers, the study it was for not
-# yet published. Never add one that is in a publication, nor any without the user's word
-GIVEN_UP = {'snttc.html?build=2'}
+# Marked and released before the user said so, so free to change again (the user's decision, 2026-12-25: they say when one is
+# frozen). Never add one that is in a publication, nor any without the user's word; one marked again is taken out of here
+GIVEN_UP = {'snttc.html?build=2', 'snttc.html?build=311ab5c&interpretation=ba6fede'}
 
 
 def marked(text):
@@ -73,7 +74,8 @@ def said(text, names):
     if 'interpretation' in names:
         for number in based(text, names['interpretation']):
             parts[f'interpretation {number}'] = rf'^  interpretation: "{re.escape(number)}",\n.*?^\}}(?=, \{{$|\];$)'
-    return {what: ' '.join(plain(part) for part in re.findall(pattern, text, flags=re.M | re.S)) for what, pattern in parts.items()}
+    found = {what: ' '.join(plain(part) for part in re.findall(pattern, text, flags=re.M | re.S)) for what, pattern in parts.items()}
+    return {what: part for what, part in found.items() if part or what not in SHARED}   # (sttc.html shares none)
 
 
 def problems(now, before):
@@ -92,7 +94,9 @@ def problems(now, before):
         for address in sorted(marked(text)):
             page, names = named(address)
             missing = [what for what, part in said(text, names).items() if not part]
-            if page != name:
+            if address in GIVEN_UP:
+                found.append(f'{address}: marked, but in GIVEN_UP, so nothing would protect it: take it out of there')
+            elif page != name:
                 found.append(f'{address}: marked in {name}, not in its own page')
             elif set(names) - {'build', 'interpretation'}:
                 found.append(f'{address}: only a build and an interpretation can be checked')
@@ -140,8 +144,33 @@ class Permanent(unittest.TestCase):
                 for what, part in said(self.text, {kind: number}).items():
                     self.assertTrue(part, what)
 
+    def test_one_given_up_is_free_until_marked_again(self):
+        address = 'snttc.html?build=311ab5c&interpretation=ba6fede'
+        page = MARK.sub('', self.text)
+        released = page.replace('<title', f'<meta name="permanent-address" content="{html.escape(address)}">\n<title', 1)
+        self.assertEqual(problems({'snttc.html': page.replace('Oskyddad patient', 'Oskyddad person')}, {'snttc.html': released}), [])
+        self.assertTrue(problems({'snttc.html': released}, {}))
+
+    def test_the_transport_criterias_numbers(self):
+        # (as above, for sttc.html, which has no interpretation yet; one of its builds can be marked)
+        text = (FOLDER / 'sttc.html').read_text(encoding='utf-8')
+        found = numbers(text, 'build')
+        self.assertTrue(found)
+        self.assertEqual(len(found), len(re.findall(r'^  build: ', text, flags=re.M)))
+        self.assertEqual(len(found), len(set(found)))
+        self.assertFalse(set(found) & set(numbers(self.text, 'build')))
+        for number in found:
+            self.assertRegex(number, f'^{NUMBER["build"]}$')
+            page = f'<meta name="permanent-address" content="sttc.html?build={number}">\n' + text
+            now = {'sttc.html': page}
+            self.assertEqual(problems(now, now), [])
+            self.assertTrue(problems({'sttc.html': page.replace('>29', '≥29')}, now))
+
     def test_the_check_itself(self):
         # (on the page as it is: the build before the newest and the oldest interpretation marked and released)
+        given_up = unittest.mock.patch(f'{__name__}.GIVEN_UP', set())
+        given_up.start()
+        self.addCleanup(given_up.stop)
         build, other = numbers(self.text, 'build')[1], numbers(self.text, 'build')[0]
         reading = numbers(self.text, 'interpretation')[-1]
         address = f'snttc.html?build={build}&amp;interpretation={reading}'
