@@ -676,7 +676,12 @@ const research = simulated ? simulated.research : await (async () => {
 })();
 
 // The People, Projects, Grants and Publications cards, drawn from it before anything below reads the cards
-const FUNDER_LOGOS = { "Laerdal Foundation": { src: "funders/laerdal-foundation.png?v=2", width: 45, height: 44 } };
+const LOF = { src: "funders/lof.svg", width: 44, height: 44 };
+const FUNDER_LOGOS = {
+  "Laerdal Foundation": { src: "funders/laerdal-foundation.png?v=2", width: 45, height: 44 },
+  "Carnegiestiftelsen": { src: "funders/carnegiestiftelsen.png", width: 50, height: 44 },
+  "Löf regionernas ömsesidiga försäkringsbolag": LOF, "Löf": LOF,
+};
 try { (function drawResearch() {   // (content not as it should be never stops the rest of the page)
   const people = research.people || [], projects = research.projects || [], grants = research.grants || [],
         publications = research.publications || [];

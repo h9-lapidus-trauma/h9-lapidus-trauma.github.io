@@ -66,7 +66,7 @@ offer it.
   ("Finansiering"; its total the grants' `data-amount` added up per currency, `data-currency`, "400 000 SEK",
   "400 000 kr", the user's request, 2026-12-23), its grants in its window alone, each a link to its place (`grant-N`, `#grants/N`, briefly outlined). A grant is a `div.tool.grant` with its funder as title, its year and holders, its amount
   only if the user says so. Its funder's logo, where there is one, at the card's left in a box 44 px high (`.funder`), kept in `funders/` (the user's
-  request, 2026-12-23; never loaded from the funder's site). Laerdal Foundation's logo is there (sent by the user, its circle alone, the words cut away, the user's request); a grant's holders
+  request, 2026-12-23; never loaded from the funder's site). Laerdal Foundation's logo is there (sent by the user, its circle alone, the words cut away, the user's request), Carnegiestiftelsen's (from its own site) and Löf's (put on a white circle), the user's requests, 2026-12-26; a grant's holders
   as their People pictures (photo or initials) at the card's right, where a tool's Open is, the main applicant first,
   no names (each named on hover and to a screen reader), each opening their window over the page, its place and address left as they are (`.holders`, `data-holder`; the
   user's requests, 2026-12-23, after "Main applicant: …" and their names in a line); co-applicants after the main
