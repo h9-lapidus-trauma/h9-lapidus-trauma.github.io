@@ -57,7 +57,8 @@ try {
   }
   main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 48px 20px 40px; }
 
-  /* The tools are listed directly; the preview's Developer section is collapsible (native <details>, no script needed) */
+  /* The tools are listed directly; the preview's Developer section is collapsible (native <details>, no script needed),
+     and so are Publications' articles and master's theses */
   .tools + .tool-group { margin-top: 28px; }
   .tool-group summary {
     display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 4px 2px;
@@ -234,8 +235,8 @@ try {
     flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
     background: #E4ECF4; color: var(--accent); font-weight: 600; font-size: 1.1rem; letter-spacing: .02em;
   }
-  /* A KI profile's photo, as KI frames it (342 × 360: its top square) */
-  img.avatar { object-fit: cover; object-position: top; }
+  /* A KI profile's photo, cropped as KI crops it on its own page: its middle (the user's request, 2026-12-26) */
+  img.avatar { object-fit: cover; }
   .tool.person .go { margin-left: auto; }
   /* A person's window: the guidelines' details window (.model-info: its width, corners, border, shadow, backdrop,
      head and ×), its height its content's up to 80 % of the window */
@@ -280,10 +281,21 @@ try {
   .tool.grant { justify-content: flex-start; }
   .funder { flex: none; display: block; height: 44px; width: auto; max-width: 140px; object-fit: contain; }
   @media (max-width: 520px) { .tool.grant { flex-direction: row; align-items: center; } }
-  /* The project it funds, a line of its own, a link to the project's card; a project's funders, likewise,
-     each a link to its grant (the page fills both in from data-project; the user's request, 2026-12-23) */
+  /* The project it funds, a line of its own, a link to the project's window (filled in from data-project; the user's
+     request, 2026-12-23) */
   .tool .funds a, .tool .funded a { color: var(--accent); text-decoration: none; font-weight: 500; }
   .tool .funds a:hover, .tool .funded a:hover { text-decoration: underline; }
+  /* A project: its title opens its window, and so does a press anywhere on its card but on a tool's link; its grants are in
+     the window, the card saying their total alone (the user's request, 2026-12-26) */
+  .tool.project { position: relative; }
+  .tool.project h3 a { color: inherit; text-decoration: none; }
+  .tool.project h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+  .tool.project h3 a:focus-visible { outline: none; }
+  .tool.project h3 a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tool.project:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+  .tool.project .its-tools a { position: relative; z-index: 1; }
+  .person-dialog .about p { margin: 0 0 8px; }
+  .person-dialog .about .quiet { color: var(--muted); }
   .flash { animation: flash 1.6s ease-out; }
   @keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 3px transparent; } }
   @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
@@ -309,7 +321,9 @@ try {
   @media (max-width: 520px) { #panel-people .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   /* Publications: by year, the newest first, each year its heading and a card of its own, its articles rows with a line
      between them (the user's request, 2026-12-23) */
+  /* (articles and master's theses each a section that folds, as the Developer one; the user's request, 2026-12-26) */
   #panel-publications .tools { grid-auto-rows: auto; gap: 28px; }
+  #panel-publications .years { display: grid; gap: 28px; }
   .year-head { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .year-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   #panel-publications .tool {
@@ -428,8 +442,8 @@ try {
   </div>
 
   <!-- The group's research projects (the user's request, 2026-12-23: first of the sections). Each a div.tool.project, its id
-       project-NAME (#projects/NAME in the address opens the page at it), data-people its members (so it shows in their
-       windows); its funding listed by the page from the grants naming it (data-project) -->
+       project-NAME (#projects/NAME in the address opens its window), data-people its members (so it shows in their
+       windows); its funding added up by the page from the grants naming it (data-project) -->
   <section class="part" id="projects" aria-labelledby="head-projects" hidden>
     <h2 id="head-projects" data-i18n="projects">Projects</h2>
     <p class="empty-part" data-i18n="projectsSoon" hidden>Research projects will be listed here.</p>
@@ -541,7 +555,7 @@ try {
 
 </main>
 
-<!-- A person's window (their card in People): the guidelines' details window -->
+<!-- A person's window (their card in People), and a project's: the guidelines' details window -->
 <dialog class="person-dialog" id="personDialog" aria-labelledby="personName">
   <div class="dlg-head">
     <h2 id="personName"></h2>
@@ -585,7 +599,7 @@ const STR = {
     sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
     fundingLabel: "Funding",
     kiProfile: "KI profile ↗", more: "More →", close: "Close",
-    masterTheses: "Master's theses", grants: "Grants", kind_project: "Project support", kind_salary: "Salary support", kind_equipment: "Equipment", kind_travel: "Travel grant", kind_other: "", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     transportName: "Stockholm Trauma Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
@@ -610,7 +624,7 @@ const STR = {
     sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
     fundingLabel: "Finansiering",
     kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
-    masterTheses: "Masteruppsatser", grants: "Anslag", kind_project: "Projektstöd", kind_salary: "Lönestöd", kind_equipment: "Utrustning", kind_travel: "Resebidrag", kind_other: "", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     transportName: "Traumastyrning, Region Stockholm", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
@@ -667,8 +681,9 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     card.dataset.person = p.name;
     card.href = "#people/" + p.name;
     if (p.ki) {
-      card.href = "https://ki.se/en/people/" + encodeURIComponent(p.ki); card.target = "_blank"; card.rel = "noopener";
+      card.target = "_blank"; card.rel = "noopener";   // (its address in the language chosen: applyLang)
       card.dataset.ki = p.ki;
+      if (p.ki_sv) card.dataset.kiSv = p.ki_sv;
       if (p.uid) card.dataset.kiUid = p.uid;
     }
     avatar.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
@@ -683,7 +698,9 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     const card = make("div", "tool project", list("panel-projects")), body = make("div", "", card);
     card.id = "project-" + p.name;
     card.dataset.people = p.members.map(personOf).join(" ");
-    say(make("h3", "", body), p.title);
+    const open = make("a", "", make("h3", "", body));
+    open.href = "#projects/" + p.name;
+    say(open, p.title);
     if (p.status !== "ongoing") key(make("p", "", body), "status_" + p.status);
     if (p.summary.en) say(make("p", "summary", body), p.summary);
   });
@@ -695,7 +712,6 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     const body = make("div", "", card), line = document.createElement("p");
     make("h3", "", body).textContent = g.funder;
     const part = () => { if (line.childNodes.length) line.append(" · "); return make("span", "", line); };
-    if (g.kind && g.kind !== "other") key(part(), "kind_" + g.kind);
     if (g.amount != null) {
       card.dataset.amount = g.amount; card.dataset.currency = "SEK";
       const amount = new Intl.NumberFormat("sv-SE").format(g.amount).replace(/\s/g, "\u202F");
@@ -716,29 +732,36 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   });
   // (its title, authors and journal as Vancouver writes them, linking to its text at the publisher's by its DOI)
   const ended = text => /[.?!]$/.test(text) ? text : text + ".";
-  // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the master's
-  // theses below them all, one card under a heading of their own: the user's request, 2026-12-25)
-  const years = new Map();
-  const yearCard = year => {
-    if (!years.has(year)) {
-      const group = make("section", "", list("panel-publications"));
-      if (year === "theses") key(make("h3", "year-head", group), "masterTheses");
-      else if (year) make("h3", "year-head", group).textContent = year;
-      years.set(year, make("div", "year-card", group));
-    }
-    return years.get(year);
-  };
+  // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the articles
+  // in a section that folds, open to begin with, and the master's theses in one below it, folded: the user's request,
+  // 2026-12-26)
   const isThesis = p => p.kind === "thesis";
-  [...publications.filter(p => !isThesis(p)), ...publications.filter(isThesis)].forEach(p => {
-    const card = make(p.doi ? "a" : "div", "tool pub", yearCard(isThesis(p) ? "theses" : String(p.year || "")));
+  const section = (title, those, open) => {
+    if (!those.length) return;
+    const group = make("details", "tool-group", list("panel-publications")), head = make("summary", "", group);
+    group.open = open;
+    key(make("span", "", head), title);
+    make("span", "n", head).textContent = those.length;
+    const place = make("div", "years", group), years = new Map();
+    those.forEach(p => {
+      const year = String(p.year || "");
+      if (!years.has(year)) {
+        const part = make("section", "", place);
+        if (year) make("h3", "year-head", part).textContent = year;
+        years.set(year, make("div", "year-card", part));
+      }
+      drawPublication(p, years.get(year));
+    });
+  };
+  const drawPublication = (p, place) => {
+    const card = make(p.doi ? "a" : "div", "tool pub", place);
     if (p.year) card.dataset.year = p.year;
     const body = make("div", "", card);
     card.dataset.people = p.members.map(personOf).join(" ");
     make("h3", "", body).textContent = p.title;
     if (p.authors) make("p", "authors", body).textContent = ended(p.authors);
     if (isThesis(p)) {
-      const from = [p.journal, p.year].filter(Boolean).join(", ");
-      if (from) make("p", "", body).textContent = from + ".";
+      if (p.journal) make("p", "", body).textContent = ended(p.journal);
     } else if (p.journal) {
       const line = make("p", "", body);
       make("span", "journal", line).textContent = p.journal.replace(/\.$/, "");
@@ -749,7 +772,9 @@ try { (function drawResearch() {   // (content not as it should be never stops t
       const go = make("span", "go", card);
       go.setAttribute("aria-hidden", "true"); key(go, "fullText");
     }
-  });
+  };
+  section("articles", publications.filter(p => !isThesis(p)), true);
+  section("masterTheses", publications.filter(isThesis), false);
 })(); } catch (e) { console.error(e); }
 
 // The tools' cards as the group's content says (the user's decision, 2026-12-23): their words, badge and order, and which
@@ -784,6 +809,11 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = STR[lang][el.dataset.i18n]; });
   // (the content's texts: each its own in both languages)
   document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset[lang]; });
+  // (a member's KI profile: its Swedish page where one is given; the user's request, 2026-12-26)
+  document.querySelectorAll("[data-ki]").forEach(card => {
+    card.href = lang === "sv" && card.dataset.kiSv ? "https://ki.se/personer/" + encodeURIComponent(card.dataset.kiSv)
+      : "https://ki.se/en/people/" + encodeURIComponent(card.dataset.ki);
+  });
   document.querySelectorAll("[data-i18n-attr]").forEach(el =>
     el.dataset.i18nAttr.split(";").forEach(pair => {
       const [attr, key] = pair.split(":").map(s => s.trim());
@@ -821,21 +851,24 @@ groupServerReachable().then(reachable => {
 const personDialog = document.getElementById("personDialog"), personBody = document.getElementById("personBody");
 let personPressOutside = false, personOpener = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-function personList(panel, person) {
-  const cards = [...document.querySelectorAll(`#${panel} [data-people]`)]
-    .filter(c => c.dataset.people.split(/\s+/).includes(person));
+const personList = (panel, person) => cardList([...document.querySelectorAll(`#${panel} [data-people]`)]
+  .filter(c => c.dataset.people.split(/\s+/).includes(person)));
+// Cards as a window lists them: each its title, a link to it (a member's window, a project's, a grant's place, a tool's or
+// article's page), and its lines
+function cardList(cards) {
   if (!cards.length) return el("p", "none", STR[lang].noneYet);
   const list = el("ul");
   cards.forEach(c => {
-    const li = el("li"), title = c.querySelector("h3").textContent;
-    if (c.href) {
+    const li = el("li"), title = (c.querySelector("h3 > span:first-child") || c.querySelector("h3")).textContent;
+    const place = c.dataset.person ? "#people/" + c.dataset.person : /^(project|grant)-/.test(c.id) ? c.id.replace(/^(project|grant)-/, "#$1s/") : c.href;
+    if (place) {
       const a = el("a", null, title);
-      a.href = c.href;
-      if (c.target) { a.target = c.target; a.rel = "noopener"; }
+      a.href = place;
+      if (place === c.href && c.target) { a.target = c.target; a.rel = "noopener"; }
       li.append(a);
     } else li.append(el("strong", null, title));
     // (its lines as text, without the holders' initials)
-    const sub = [...c.querySelectorAll("div > p:not(.summary)")].map(p => {
+    const sub = [...c.querySelectorAll("div > p:not(.summary)")].filter(p => !p.hidden).map(p => {
       const copy = p.cloneNode(true);
       copy.querySelectorAll(".avatar").forEach(a => a.remove());
       return copy.textContent.trim();
@@ -866,6 +899,31 @@ function showPerson(person, opener) {
   if (!personDialog.open) personDialog.showModal();
   personBody.scrollTop = 0;
 }
+// A project's window: what its card says, then its grants, people and tools; #projects/NAME in the address (the user's
+// request, 2026-12-26)
+function showProject(name) {
+  const card = document.getElementById("project-" + name);
+  if (!card || typeof personDialog.showModal !== "function") return;
+  document.getElementById("personName").textContent = card.querySelector("h3").textContent;
+  const about = el("div", "about"), members = card.dataset.people.split(/\s+/).filter(Boolean);
+  card.querySelectorAll("div > p:not(.its-tools)").forEach(p => {
+    if (!p.hidden) about.append(el("p", p.classList.contains("summary") ? null : "quiet", p.textContent));
+  });
+  personBody.replaceChildren(about);
+  const its = selector => [...document.querySelectorAll(selector)].filter(c => !c.hidden);
+  for (const [key, cards] of [["grants", its(`.grant[data-project="${CSS.escape(name)}"]`)],
+                              ["people", its("[data-person]").filter(c => members.includes(c.dataset.person))],
+                              ["tools", its(`#publishedTools [data-tool-project="${CSS.escape(name)}"]`)]]) {
+    personBody.append(el("h3", null, STR[lang][key]), cardList(cards));
+    // (its own title not said again under each grant)
+    if (key === "grants") personBody.querySelectorAll(".sub").forEach(s => {
+      s.textContent = s.textContent.split(" · ").filter(part => part !== card.querySelector("h3").textContent).join(" · ");
+    });
+  }
+  personOpener = card.querySelector("h3 a");
+  if (!personDialog.open) personDialog.showModal();
+  personBody.scrollTop = 0;
+}
 document.querySelectorAll("[data-person]").forEach(card => card.addEventListener("click", e => {
   if (typeof personDialog.showModal !== "function") return;   // (the KI profile, as without JavaScript)
   e.preventDefault();
@@ -890,7 +948,8 @@ document.getElementById("personClose").addEventListener("click", () => personDia
 personDialog.addEventListener("pointerdown", e => { personPressOutside = outsidePerson(e); });
 personDialog.addEventListener("click", e => { if (personPressOutside && outsidePerson(e)) personDialog.close(); personPressOutside = false; });
 personDialog.addEventListener("close", () => {
-  if (location.hash.startsWith("#people/")) history.replaceState(null, "", location.pathname + location.search + "#people");
+  const over = /^#(people|projects)\//.exec(location.hash);
+  if (over) history.replaceState(null, "", location.pathname + location.search + "#" + over[1]);
   if (personOpener) personOpener.focus();
 });
 
@@ -899,7 +958,7 @@ personDialog.addEventListener("close", () => {
 // request, 2026-12-23)
 const menu = document.getElementById("menu"), links = [...menu.querySelectorAll("a")], home = document.getElementById("home");
 const partOf = link => document.getElementById(link.hash.slice(1));
-// The address taken apart: #projects/NAME is NAME's card on Projects, #people/NAME a member's window over People
+// The address taken apart: #projects/NAME is NAME's window over Projects, #people/NAME a member's over People
 function address() {
   try { return decodeURIComponent(location.hash.slice(1)).split("/"); } catch { return [""]; /* spoilt: the first page */ }
 }
@@ -929,12 +988,11 @@ function showParts() {
 document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", showPage));
 showParts();
 
-// What the address asks for: its page, then a card on it, briefly outlined, or a member's window
+// What the address asks for: its page, then a grant on it, briefly outlined, or a member's or a project's window
 function openAddress() {
   const [name, which] = address();
   showPage();
-  const card = which && (name === "projects" ? document.getElementById("project-" + which)
-                       : name === "grants" ? document.getElementById("grant-" + which) : null);
+  const card = which && name === "grants" ? document.getElementById("grant-" + which) : null;
   if (card) {
     card.scrollIntoView({ block: "center" });
     // (taken off once it has run, or it would run again each time the page is shown)
@@ -942,13 +1000,14 @@ function openAddress() {
     card.addEventListener("animationend", () => card.classList.remove("flash"), { once: true });
   }
   if (name === "people" && which) showPerson(which);
+  else if (name === "projects" && document.getElementById("project-" + which)) showProject(which);
   else if (personDialog.open) personDialog.close();
 }
 addEventListener("hashchange", openAddress);
 
 // Grants and projects: a grant names the project it funds (data-project); its card gets a line with the project's title, a link
-// to the project, and the project's card a line "Funding: FUNDER, …", each a link to its grant (#grants/ID; a grant's
-// id grant-N, given here in order)
+// to the project's window, and the project's card a line "Funding: TOTAL", its grants in its window alone (the user's
+// request, 2026-12-26; #grants/ID a grant's place, its id grant-N, given here in order)
 document.querySelectorAll(".grant").forEach((g, i) => { if (!g.id) g.id = "grant-" + (i + 1); });
 document.querySelectorAll(".project").forEach(project => {
   const name = project.id.replace(/^project-/, "");
@@ -964,16 +1023,9 @@ document.querySelectorAll(".project").forEach(project => {
   if (grants.length) {
     const line = document.createElement("p");
     line.className = "funded";
-    // (its total, the grants' amounts added up per currency, then its funders: the user's request, 2026-12-23)
+    // (its total, the grants' amounts added up per currency: the user's request, 2026-12-23)
     line.append(Object.assign(document.createElement("span"), { className: "lbl" }),
                 Object.assign(document.createElement("span"), { className: "total" }));
-    grants.forEach((g, i) => {
-      if (i) line.append(", ");
-      const a = document.createElement("a");
-      a.href = "#grants/" + g.id.replace(/^grant-/, "");
-      a.textContent = g.querySelector("h3").textContent;
-      line.append(a);
-    });
     project.querySelector("div").append(line);
   }
 });
@@ -1012,7 +1064,8 @@ function labelLinks() {
       .forEach(g => { sums[g.dataset.currency] = (sums[g.dataset.currency] || 0) + Number(g.dataset.amount); });
     const shown = Object.entries(sums).map(([cur, n]) =>
       new Intl.NumberFormat("sv-SE").format(n).replace(/\s/g, "\u202F") + "\u00A0" + (cur === "SEK" && lang === "sv" ? "kr" : cur));
-    total.textContent = shown.length ? shown.join(" + ") + " · " : "";
+    total.textContent = shown.join(" + ");
+    total.parentNode.hidden = !shown.length;
   });
 }
 labelLinks();

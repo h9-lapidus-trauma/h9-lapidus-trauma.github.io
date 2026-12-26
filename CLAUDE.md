@@ -53,15 +53,16 @@ offer it.
   those sections whose `data-people` names them (each its title as a link, its details below; "None yet" where none).
   So an article, grant or project is added once, with its members in `data-people`, and shows in each one's window.
   One with a KI profile (`data-ki`, its name in KI's addresses) shows its photo in the initials' place, taken from
-  ki.se/profile-image/NAME by the visitor's browser each time (no referrer), so a new photo at KI is shown at once
+  ki.se/profile-image/NAME by the visitor's browser each time (no referrer), cropped as on KI's page (its middle, the user's request, 2026-12-26), so a new photo at KI is shown at once
   (the user's request, 2026-12-23, after a copy kept here, cropped by hand); KI's grey placeholder for one without a
   photo (its answer sent on to ki.se/default-profile-image, seen by `fetch`, which KI allows from any site; told apart
   by size, 180 × 180, until a real photo of that size was taken for it, 2026-12-23), a 404 and KI unreachable leave the initials. Without JavaScript a card goes to
-  the KI profile. **Projects**: each a `div.tool.project`, its id `project-NAME` (`#projects/NAME` opens the page at it, the
-  card briefly outlined), `data-people` its members. A grant names the project it funds (`data-project`), and the page adds a line to each:
-  the grant's the project's title alone (no "Project:", the user's request), a link to the project, and the project's "Funding: TOTAL · FUNDER, …"
+  the KI profile. **Projects**: each a `div.tool.project`, its id `project-NAME` (`#projects/NAME` opens **its window**,
+  `showProject`, a person's window's dialog: what the card says, then its grants, people and tools; a press anywhere on the card
+  does too; the user's request, 2026-12-26), `data-people` its members. A grant names the project it funds (`data-project`), and the page adds a line to each:
+  the grant's the project's title alone (no "Project:", the user's request), a link to the project, and the project's "Funding: TOTAL"
   ("Finansiering"; its total the grants' `data-amount` added up per currency, `data-currency`, "400 000 SEK",
-  "400 000 kr", the user's request, 2026-12-23), each funder a link to its grant (`grant-N`, `#grants/N`). A grant is a `div.tool.grant` with its funder as title, its kind, years and holders, its amount
+  "400 000 kr", the user's request, 2026-12-23), its grants in its window alone, each a link to its place (`grant-N`, `#grants/N`, briefly outlined). A grant is a `div.tool.grant` with its funder as title, its year and holders, its amount
   only if the user says so. Its funder's logo, where there is one, at the card's left in a box 44 px high (`.funder`), kept in `funders/` (the user's
   request, 2026-12-23; never loaded from the funder's site). Laerdal Foundation's logo is there (sent by the user, its circle alone, the words cut away, the user's request); a grant's holders
   as their People pictures (photo or initials) at the card's right, where a tool's Open is, the main applicant first,
@@ -71,9 +72,9 @@ offer it.
   site being public, those to be first, then by surname.
 - **Publications** on `index.html` (the user's request, 2026-12-23): its section, each article a row linking to its full text at the publisher's (a new
   tab), newest first: its title (the article's own, English in both languages), its year, its authors and journal as
-  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Master's theses** below the articles,
-  under a heading of their own, one card, newest first, their university and year in the journal's place, a link only with a DOI
-  (the user's request, 2026-12-25). Both from the group's Zotero library, by the tags `ddts-publication` and
+  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** and **Master's theses** are each a
+  section that folds (`details.tool-group`, as the Developer one, with its count), articles open to begin with and theses
+  folded, both by year (the user's request, 2026-12-26); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication` and
   `ddts-masterthesis` there (the user's decisions, 2026-12-25; nucleus's `_ZOTERO_PROGRAM`). (An article's text as a
   page of ours, its PDF on a page of its own and in a window over the start page were each tried and taken away the
   same day, the user's decision: the publisher's page alone. Its licence, CC BY-NC-ND 4.0, would allow sharing it
@@ -83,8 +84,8 @@ offer it.
   Publications cards are drawn from `https://ki-ddts.github.io/content/research.json`, in a public GitHub repository of its
   own (`ki-ddts/content`) which the group's server writes within minutes of a switch in the app (Team ▸ People, Research ▸
   Projects, a grant's window in Economy) or a tag in Zotero (publications); nucleus's `server/_website.py`. **Never edited by hand**, and
-  nothing of it is in this repository. It holds `people` (name in the address, title their name, role { en, sv }, ki, uid),
-  `projects` (name in the address, title and summary { en, sv }, status, members), `grants` (funder, kind, year, holders,
+  nothing of it is in this repository. It holds `people` (name in the address, title their name, role { en, sv }, ki, ki_sv, uid),
+  `projects` (name in the address, title and summary { en, sv }, status, members), `grants` (funder, year, holders,
   the main applicant first, amount in SEK, project) and `publications` (kind: article or thesis, title, authors, journal, year, doi, members);
   nobody is named who isn't on the site under People; what is public is decided on the server (by default since 2026-12-23, the user's decision, an admin's choice winning); and `tools` (id, name and description { en, sv }, badge, project),
   the published tools' cards (`data-tool`, drawn by `drawTools`: words, badge, order, which are shown; the user's decision,
