@@ -74,7 +74,7 @@ offer it.
   site being public, those to be first, then by surname.
 - **Publications** on `index.html` (the user's request, 2026-12-23): its section, each article a row linking to its full text at the publisher's (a new
   tab), newest first: its title (the article's own, English in both languages), its year, its authors and journal as
-  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** or **Master's theses**, one shown
+  Vancouver writes them but for the full stops (the user's request, 2026-12-26), and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** or **Master's theses**, one shown
   at a time, chosen in a switch above them (`#pubSwitch`, the criteria pages' `.age-switch`, with their counts; articles to begin with; there only
   when there are both), each by year (the user's requests, 2026-12-26, after a section each that folded); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication` and
   `ddts-masterthesis` there (the user's decisions, 2026-12-25; nucleus's `_ZOTERO_PROGRAM`). (An article's text as a

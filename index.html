@@ -231,6 +231,7 @@ try {
      left (the accent on its tint, as the menu's chosen link), name and role (no institution: the user's request, 2026-12-23) */
   .tool.person { justify-content: flex-start; }
   .avatar {
+    -webkit-user-select: none; user-select: none;   /* (initials, no text to copy: the user's request, 2026-12-26) */
     flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
     background: #E4ECF4; color: var(--accent); font-weight: 600; font-size: 1.1rem; letter-spacing: .02em;
   }
@@ -771,8 +772,8 @@ try { (function drawResearch() {   // (content not as it should be never stops t
       });
     }
   });
-  // (its title, authors and journal as Vancouver writes them, linking to its text at the publisher's by its DOI)
-  const ended = text => /[.?!]$/.test(text) ? text : text + ".";
+  // (its title, authors and journal as Vancouver writes them, a line each without its full stops (the user's request,
+  // 2026-12-26), linking to its text at the publisher's by its DOI)
   // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the
   // articles to begin with, the master's theses once chosen in the switch above them, which is there only when there are
   // both: the user's requests, 2026-12-26)
@@ -808,9 +809,9 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     const body = make("div", "", card);
     card.dataset.people = p.members.map(personOf).join(" ");
     make("h3", "", body).textContent = p.title;
-    if (p.authors) make("p", "authors", body).textContent = ended(p.authors);
+    if (p.authors) make("p", "authors", body).textContent = p.authors;
     if (isThesis(p)) {
-      if (p.journal) make("p", "", body).textContent = ended(p.journal);
+      if (p.journal) make("p", "", body).textContent = p.journal;
     } else if (p.journal) {
       const line = make("p", "", body);
       make("span", "journal", line).textContent = p.journal.replace(/\.$/, "");
