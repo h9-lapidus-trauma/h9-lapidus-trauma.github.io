@@ -371,7 +371,7 @@ offer it.
 - **The back link** at a page's top: "← Tools" ("← Verktyg") to the start page's Tools (← Home until the menu came to every
   page, 2026-12-23), .95rem in the accent, on every page; a page below another ("← Registries"
   on registry.dev.html) goes back to that one. Under it the page's title, 1.8rem as the start page's headings, `main`
-  starting 48 px below the menu.
+  starting 48 px below the menu, 24 on a phone (the user's request, 2026-12-26).
 - **A page in a language by its address**: `?lang=sv` or `?lang=en` (`server.js`'s `siteLangFromAddress`) opens any
   page in it and keeps it as the browser's choice; the switch writes the language into the address
   (`siteLangToAddress`, the page not loaded again), so a bookmark keeps it. Without it, the choice kept, else
