@@ -47,8 +47,8 @@ offer it.
   year a heading and a card of its own, its articles rows in it (the user's request, 2026-12-23); people small cards, four beside each other, two on a phone. The sections' headings are
   `h2`, the cards' `h3`. `openAddress` shows a card or a member's window the address names. The Developer section is in
   Tools. **People**: each a card (`.tool.person`, `data-person` its name) with their initials in a circle (`.avatar`),
-  name (no institution, the user's request, 2026-12-23), under a heading for each title (their role, by seniority as far as it says it, `RANKS`; those
-  without one last, Other members; the user's request, 2026-12-26); it opens **their window** (the
+  name and role (no institution, the user's request, 2026-12-23), those of each title together (by seniority as far as it says it, `RANKS`; those
+  without one last), a line between them, no headings (the user's requests, 2026-12-26); it opens **their window** (the
   guidelines' details window, `#people/NAME` in the address, Back closing it; the user's requests, 2026-12-23): their
   photo or initials, role and KI profile ↗, then their **Projects**, **Grants** and **Publications**, the cards in
   those sections whose `data-people` names them (each its title as a link, its details below; "None yet" where none).

@@ -315,10 +315,9 @@ try {
   #panel-people .tool.person { flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 12px; text-align: center; }
   #panel-people .avatar { width: 64px; height: 64px; font-size: 1.2rem; }
   #panel-people .tool h3 { margin-bottom: 2px; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
-  /* Under a heading for each title (.year-head, as Publications' years), so not said again on the cards, only in their windows
-     (the user's request, 2026-12-26) */
-  #panel-people .title-group + .title-group { margin-top: 28px; }
-  #panel-people .tool .role { display: none; }
+  /* (those of each title together, a line between one title's and the next's, no headings: the user's requests, 2026-12-26) */
+  #panel-people .title-group + .title-group { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+  #panel-people .tool .role { color: var(--muted); font-size: .88rem; font-weight: 400; line-height: 1.35; }
   #panel-people .go { display: none; }
   @media (max-width: 520px) { #panel-people .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   /* Publications: by year, the newest first, each year its heading and a card of its own, its articles rows with a line
@@ -616,7 +615,7 @@ const STR = {
     sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
     fundingLabel: "Funding",
     kiProfile: "KI profile ↗", profile: "Profile ↗", more: "More →", close: "Close",
-    otherMembers: "Other members", articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     transportName: "Stockholm Trauma Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
@@ -641,7 +640,7 @@ const STR = {
     sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
     fundingLabel: "Finansiering",
     kiProfile: "KI-profil ↗", profile: "Profil ↗", more: "Mer →", close: "Stäng",
-    otherMembers: "Övriga medlemmar", articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     transportName: "Traumastyrning, Region Stockholm", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
@@ -692,7 +691,7 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   const list = panel => document.querySelector("#" + panel + " .tools");
   // (each with their name in KI's addresses, data-ki, and their KI user's id, data-ki-uid, where they have a KI
   // profile: their photo and news; opened by the script below)
-  // (by title, each its heading and cards, in the content's order within it: a group leader first, then by seniority as far as
+  // (by title, those of each together, in the content's order within it: a group leader first, then by seniority as far as
   // the title says it, students after the rest, and those without a title last; the user's request, 2026-12-26)
   const RANKS = [/leader|head of|principal/, /^(?!.*(associate|assistant)).*professor/, /professor|docent/, /senior/, /researcher|scientist/, /post-?\s?doc/, /ph\.?d|doctoral/];
   const rank = title => {
@@ -703,9 +702,7 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   const titleOf = p => p.role.en.trim().toLowerCase(), titles = [...new Set(people.map(titleOf))]
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const byTitle = new Map(titles.map(title => {
-    const group = make("section", "title-group", document.getElementById("panel-people"));
-    const heading = title || titles.length > 1 ? make("h3", "year-head", group) : null;   // (none when no one has a title)
-    if (title) say(heading, people.find(p => titleOf(p) === title).role); else if (heading) key(heading, "otherMembers");
+    const group = make("div", "title-group", document.getElementById("panel-people"));
     return [title, make("div", "tools", group)];
   }));
   people.forEach(p => {
