@@ -47,11 +47,13 @@ offer it.
   year a heading and a card of its own, its articles rows in it (the user's request, 2026-12-23); people small cards, four beside each other, two on a phone. The sections' headings are
   `h2`, the cards' `h3`. `openAddress` shows a card or a member's window the address names. The Developer section is in
   Tools. **People**: each a card (`.tool.person`, `data-person` its name) with their initials in a circle (`.avatar`),
-  name and role (no institution, the user's request, 2026-12-23); it opens **their window** (the
+  name (no institution, the user's request, 2026-12-23), under a heading for each title (their role, by seniority as far as it says it, `RANKS`; those
+  without one last, Other members; the user's request, 2026-12-26); it opens **their window** (the
   guidelines' details window, `#people/NAME` in the address, Back closing it; the user's requests, 2026-12-23): their
   photo or initials, role and KI profile ↗, then their **Projects**, **Grants** and **Publications**, the cards in
   those sections whose `data-people` names them (each its title as a link, its details below; "None yet" where none).
   So an article, grant or project is added once, with its members in `data-people`, and shows in each one's window.
+  One at another university has a link to their profile there (`data-profile-en`, `-sv`), initials and no news (the user's request, 2026-12-26).
   One with a KI profile (`data-ki`, its name in KI's addresses) shows its photo in the initials' place, taken from
   ki.se/profile-image/NAME by the visitor's browser each time (no referrer), cropped as on KI's page (its middle, the user's request, 2026-12-26), so a new photo at KI is shown at once
   (the user's request, 2026-12-23, after a copy kept here, cropped by hand); KI's grey placeholder for one without a
@@ -72,9 +74,9 @@ offer it.
   site being public, those to be first, then by surname.
 - **Publications** on `index.html` (the user's request, 2026-12-23): its section, each article a row linking to its full text at the publisher's (a new
   tab), newest first: its title (the article's own, English in both languages), its year, its authors and journal as
-  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** and **Master's theses** are each a
-  section that folds (`details.tool-group`, as the Developer one, with its count), articles open to begin with and theses
-  folded, both by year (the user's request, 2026-12-26); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication` and
+  Vancouver writes them, and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** or **Master's theses**, one shown
+  at a time, chosen in a switch above them (`#pubSwitch`, the criteria pages' `.age-switch`, with their counts; articles to begin with; there only
+  when there are both), each by year (the user's requests, 2026-12-26, after a section each that folded); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication` and
   `ddts-masterthesis` there (the user's decisions, 2026-12-25; nucleus's `_ZOTERO_PROGRAM`). (An article's text as a
   page of ours, its PDF on a page of its own and in a window over the start page were each tried and taken away the
   same day, the user's decision: the publisher's page alone. Its licence, CC BY-NC-ND 4.0, would allow sharing it
@@ -87,7 +89,7 @@ offer it.
   nothing of it is in this repository. It holds `people` (name in the address, title their name, role { en, sv }, ki, ki_sv, uid),
   `projects` (name in the address, title and summary { en, sv }, status, members), `grants` (funder, year, holders,
   the main applicant first, amount in SEK, project) and `publications` (kind: article or thesis, title, authors, journal, year, doi, members);
-  nobody is named who isn't on the site under People; what is public is decided on the server (by default since 2026-12-23, the user's decision, an admin's choice winning); and `tools` (id, name and description { en, sv }, badge, project),
+  someone with no card under People is still named on their projects and grants (the user's decision, 2026-12-26), without a link; what is public is decided on the server (by default since 2026-12-23, the user's decision, an admin's choice winning); and `tools` (id, name and description { en, sv }, badge, project),
   the published tools' cards (`data-tool`, drawn by `drawTools`: words, badge, order, which are shown; the user's decision,
   2026-12-23, managed in the app's Research ▸ Tools), a project's card listing its tools shown. The cards written in
   `index.html` are what is shown while there is no content; a tool's page and address are always this repository's, and
@@ -98,7 +100,7 @@ offer it.
   `group-content`, else none), so it runs in an async function; the page's own texts are put in their language before.
   `drawResearch` then draws the cards, so what is said above of `data-person`, `data-people`, `data-project` and the rest
   is what that gives them. A holder or member is matched to their People card by the name on it; a funder's logo by its
-  name in `FUNDER_LOGOS` (index.html), its file in `funders/`; a grant's kind by the `kind_…` texts. Without content those four sections say so; without JavaScript the intro and the tools alone. The app's Preview shows the same published content,
+  name in `FUNDER_LOGOS` (index.html), its file in `funders/`. Without content those four sections say so; without JavaScript the intro and the tools alone. The app's Preview shows the same published content,
   or, with its **Simulate content** switch on, made-up content and news from the app (`window.groupContentSimulated`, read
   only where `window.groupPreview` is set, nothing kept in the browser; the user's request, 2026-12-23).
 - `server.js`: the group's server for the tools that run on it (`GROUP_SERVER.address`, empty until the server

@@ -57,8 +57,7 @@ try {
   }
   main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 48px 20px 40px; }
 
-  /* The tools are listed directly; the preview's Developer section is collapsible (native <details>, no script needed),
-     and so are Publications' articles and master's theses */
+  /* The tools are listed directly; the preview's Developer section is collapsible (native <details>, no script needed) */
   .tools + .tool-group { margin-top: 28px; }
   .tool-group summary {
     display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 4px 2px;
@@ -316,14 +315,33 @@ try {
   #panel-people .tool.person { flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 12px; text-align: center; }
   #panel-people .avatar { width: 64px; height: 64px; font-size: 1.2rem; }
   #panel-people .tool h3 { margin-bottom: 2px; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
-  #panel-people .tool .role { color: var(--muted); font-size: .88rem; font-weight: 400; line-height: 1.35; }
+  /* Under a heading for each title (.year-head, as Publications' years), so not said again on the cards, only in their windows
+     (the user's request, 2026-12-26) */
+  #panel-people .title-group + .title-group { margin-top: 28px; }
+  #panel-people .tool .role { display: none; }
   #panel-people .go { display: none; }
   @media (max-width: 520px) { #panel-people .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   /* Publications: by year, the newest first, each year its heading and a card of its own, its articles rows with a line
      between them (the user's request, 2026-12-23) */
-  /* (articles and master's theses each a section that folds, as the Developer one; the user's request, 2026-12-26) */
+  /* (articles or master's theses, chosen in the criteria pages' switch, .age-switch as it is there: the user's request,
+     2026-12-26, after a section each that folds) */
+  .age-switch {
+    display: grid; margin-bottom: 20px;
+    grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .age-switch[hidden] { display: none; }
+  .age-switch button {
+    padding: 9px 12px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  .age-switch .n { margin-left: 4px; font-size: .78rem; font-weight: 500; opacity: .75; }
+  .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
+  .age-switch button[aria-pressed="true"] { background: #E4ECF4; color: var(--accent); }
+  .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #panel-publications .tools { grid-auto-rows: auto; gap: 28px; }
   #panel-publications .years { display: grid; gap: 28px; }
+  #panel-publications .years[hidden] { display: none; }
   .year-head { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .year-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   #panel-publications .tool {
@@ -531,6 +549,7 @@ try {
   <section class="part" id="publications" aria-labelledby="head-publications" hidden>
     <h2 id="head-publications" data-i18n="publications">Publications</h2>
     <p class="empty-part" data-i18n="publicationsSoon" hidden>Publications will be listed here.</p>
+    <div class="age-switch" id="pubSwitch" role="group" aria-label="Publications" data-i18n-attr="aria-label:publications" hidden></div>
     <div id="panel-publications">
     <div class="tools">
       <!-- (drawn from the group's content by the script below: each article at the publisher's, in a new tab; the user's decision,
@@ -547,9 +566,7 @@ try {
     <h2 id="head-people" data-i18n="people">People</h2>
     <p class="empty-part" data-i18n="peopleSoon" hidden>Group members will be listed here.</p>
     <div id="panel-people">
-    <div class="tools">
       <!-- (drawn from the group's content by the script below) -->
-    </div>
     </div>
   </section>
 
@@ -598,8 +615,8 @@ const STR = {
     news: "News", allNews: n => `Show all ${n}`,
     sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
     fundingLabel: "Funding",
-    kiProfile: "KI profile ↗", more: "More →", close: "Close",
-    articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    kiProfile: "KI profile ↗", profile: "Profile ↗", more: "More →", close: "Close",
+    otherMembers: "Other members", articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     transportName: "Stockholm Trauma Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
@@ -623,8 +640,8 @@ const STR = {
     news: "Nyheter", allNews: n => `Visa alla ${n}`,
     sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
     fundingLabel: "Finansiering",
-    kiProfile: "KI-profil ↗", more: "Mer →", close: "Stäng",
-    articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    kiProfile: "KI-profil ↗", profile: "Profil ↗", more: "Mer →", close: "Stäng",
+    otherMembers: "Övriga medlemmar", articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     transportName: "Traumastyrning, Region Stockholm", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
@@ -675,8 +692,24 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   const list = panel => document.querySelector("#" + panel + " .tools");
   // (each with their name in KI's addresses, data-ki, and their KI user's id, data-ki-uid, where they have a KI
   // profile: their photo and news; opened by the script below)
+  // (by title, each its heading and cards, in the content's order within it: a group leader first, then by seniority as far as
+  // the title says it, students after the rest, and those without a title last; the user's request, 2026-12-26)
+  const RANKS = [/leader|head of|principal/, /^(?!.*(associate|assistant)).*professor/, /professor|docent/, /senior/, /researcher|scientist/, /post-?\s?doc/, /ph\.?d|doctoral/];
+  const rank = title => {
+    if (!title) return 99;
+    const at = RANKS.findIndex(one => one.test(title));
+    return at >= 0 ? at : /student/.test(title) ? 98 : 97;
+  };
+  const titleOf = p => p.role.en.trim().toLowerCase(), titles = [...new Set(people.map(titleOf))]
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const byTitle = new Map(titles.map(title => {
+    const group = make("section", "title-group", document.getElementById("panel-people"));
+    const heading = title || titles.length > 1 ? make("h3", "year-head", group) : null;   // (none when no one has a title)
+    if (title) say(heading, people.find(p => titleOf(p) === title).role); else if (heading) key(heading, "otherMembers");
+    return [title, make("div", "tools", group)];
+  }));
   people.forEach(p => {
-    const card = make("a", "tool person", list("panel-people")), avatar = make("span", "avatar", card), body = make("div", "", card);
+    const card = make("a", "tool person", byTitle.get(titleOf(p))), avatar = make("span", "avatar", card), body = make("div", "", card);
     const words = p.title.trim().split(/\s+/), go = make("span", "go", card);
     card.dataset.person = p.name;
     card.href = "#people/" + p.name;
@@ -685,6 +718,10 @@ try { (function drawResearch() {   // (content not as it should be never stops t
       card.dataset.ki = p.ki;
       if (p.ki_sv) card.dataset.kiSv = p.ki_sv;
       if (p.uid) card.dataset.kiUid = p.uid;
+    } else if (p.profile && [p.profile.en, p.profile.sv].every(a => /^https:\/\//.test(a))) {
+      // (at another university: a link to their profile there alone; the user's request, 2026-12-26)
+      card.target = "_blank"; card.rel = "noopener";
+      card.dataset.profileEn = p.profile.en; card.dataset.profileSv = p.profile.sv;
     }
     avatar.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
     avatar.textContent = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
@@ -698,6 +735,8 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     const card = make("div", "tool project", list("panel-projects")), body = make("div", "", card);
     card.id = "project-" + p.name;
     card.dataset.people = p.members.map(personOf).join(" ");
+    // (those with no card under People, named in its window all the same: the user's decision, 2026-12-26)
+    card.dataset.others = JSON.stringify(p.members.filter(name => !cards.some(c => c.dataset.person === personOf(name))));
     const open = make("a", "", make("h3", "", body));
     open.href = "#projects/" + p.name;
     say(open, p.title);
@@ -732,17 +771,25 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   });
   // (its title, authors and journal as Vancouver writes them, linking to its text at the publisher's by its DOI)
   const ended = text => /[.?!]$/.test(text) ? text : text + ".";
-  // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the articles
-  // in a section that folds, open to begin with, and the master's theses in one below it, folded: the user's request,
-  // 2026-12-26)
+  // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the
+  // articles to begin with, the master's theses once chosen in the switch above them, which is there only when there are
+  // both: the user's requests, 2026-12-26)
   const isThesis = p => p.kind === "thesis";
-  const section = (title, those, open) => {
+  const pubSwitch = document.getElementById("pubSwitch");
+  const section = (title, those) => {
     if (!those.length) return;
-    const group = make("details", "tool-group", list("panel-publications")), head = make("summary", "", group);
-    group.open = open;
-    key(make("span", "", head), title);
-    make("span", "n", head).textContent = those.length;
-    const place = make("div", "years", group), years = new Map();
+    const place = make("div", "years", list("panel-publications")), years = new Map(), first = !pubSwitch.children.length;
+    const choice = make("button", "", pubSwitch);
+    choice.type = "button";
+    key(make("span", "", choice), title);
+    make("span", "n", choice).textContent = those.length;
+    choice.setAttribute("aria-pressed", first);
+    place.hidden = !first;
+    pubSwitch.hidden = first;
+    choice.addEventListener("click", () => {
+      [...pubSwitch.children].forEach(b => b.setAttribute("aria-pressed", b === choice));
+      [...place.parentNode.children].forEach(other => { other.hidden = other !== place; });
+    });
     those.forEach(p => {
       const year = String(p.year || "");
       if (!years.has(year)) {
@@ -773,8 +820,8 @@ try { (function drawResearch() {   // (content not as it should be never stops t
       go.setAttribute("aria-hidden", "true"); key(go, "fullText");
     }
   };
-  section("articles", publications.filter(p => !isThesis(p)), true);
-  section("masterTheses", publications.filter(isThesis), false);
+  section("articles", publications.filter(p => !isThesis(p)));
+  section("masterTheses", publications.filter(isThesis));
 })(); } catch (e) { console.error(e); }
 
 // The tools' cards as the group's content says (the user's decision, 2026-12-23): their words, badge and order, and which
@@ -810,6 +857,7 @@ function applyLang() {
   // (the content's texts: each its own in both languages)
   document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset[lang]; });
   // (a member's KI profile: its Swedish page where one is given; the user's request, 2026-12-26)
+  document.querySelectorAll("[data-profile-en]").forEach(card => { card.href = lang === "sv" ? card.dataset.profileSv : card.dataset.profileEn; });
   document.querySelectorAll("[data-ki]").forEach(card => {
     card.href = lang === "sv" && card.dataset.kiSv ? "https://ki.se/personer/" + encodeURIComponent(card.dataset.kiSv)
       : "https://ki.se/en/people/" + encodeURIComponent(card.dataset.ki);
@@ -855,8 +903,8 @@ const personList = (panel, person) => cardList([...document.querySelectorAll(`#$
   .filter(c => c.dataset.people.split(/\s+/).includes(person)));
 // Cards as a window lists them: each its title, a link to it (a member's window, a project's, a grant's place, a tool's or
 // article's page), and its lines
-function cardList(cards) {
-  if (!cards.length) return el("p", "none", STR[lang].noneYet);
+function cardList(cards, names = []) {
+  if (!cards.length && !names.length) return el("p", "none", STR[lang].noneYet);
   const list = el("ul");
   cards.forEach(c => {
     const li = el("li"), title = (c.querySelector("h3 > span:first-child") || c.querySelector("h3")).textContent;
@@ -876,6 +924,7 @@ function cardList(cards) {
     if (sub) li.append(el("span", "sub", sub));
     list.append(li);
   });
+  names.forEach(name => { const li = el("li"); li.append(el("strong", null, name)); list.append(li); });
   return list;
 }
 function showPerson(person, opener) {
@@ -886,8 +935,8 @@ function showPerson(person, opener) {
   head.append(card.querySelector(".avatar").cloneNode(true), text);
   const role = card.querySelector(".role");
   if (role) text.append(el("p", "role", role.textContent));
-  if (card.dataset.ki) {
-    const ki = el("a", null, STR[lang].kiProfile);
+  if (card.dataset.ki || card.dataset.profileEn) {
+    const ki = el("a", null, STR[lang][card.dataset.ki ? "kiProfile" : "profile"]);
     ki.href = card.href; ki.target = "_blank"; ki.rel = "noopener";
     text.append(ki);
   }
@@ -914,7 +963,7 @@ function showProject(name) {
   for (const [key, cards] of [["grants", its(`.grant[data-project="${CSS.escape(name)}"]`)],
                               ["people", its("[data-person]").filter(c => members.includes(c.dataset.person))],
                               ["tools", its(`#publishedTools [data-tool-project="${CSS.escape(name)}"]`)]]) {
-    personBody.append(el("h3", null, STR[lang][key]), cardList(cards));
+    personBody.append(el("h3", null, STR[lang][key]), cardList(cards, key === "people" ? JSON.parse(card.dataset.others || "[]") : []));
     // (its own title not said again under each grant)
     if (key === "grants") personBody.querySelectorAll(".sub").forEach(s => {
       s.textContent = s.textContent.split(" · ").filter(part => part !== card.querySelector("h3").textContent).join(" · ");
@@ -1075,7 +1124,7 @@ document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener
 // Each holder named on a card (data-holder) gets their People photo or initials, small, before their name; each
 // avatar marked with its person (data-for), so a KI photo, once loaded, takes the initials' place everywhere
 document.querySelectorAll("[data-person]").forEach(card => { card.querySelector(".avatar").dataset.for = card.dataset.person; });
-// (one outside the group, with no People card: their initials, the first letters of their first and last names)
+// (one with no People card, outside the group or switched off: their initials, the first letters of their first and last names)
 document.querySelectorAll("[data-holder]").forEach(h => {
   const avatar = document.querySelector(`[data-person="${CSS.escape(h.dataset.holder)}"] .avatar`);
   if (avatar) { h.prepend(avatar.cloneNode(true)); return; }
