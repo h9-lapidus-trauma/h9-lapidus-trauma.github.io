@@ -44,7 +44,7 @@ offer it.
   (`scroll-padding-top`, `.level-stack-inner`, `.pending`, the guidelines' `showStep`). **Every section is in the menu always**, one with nothing in it saying "Research
   projects will be listed here" (`.empty-part`; the user's request, 2026-12-23; `showParts`, to be called whenever cards
   come or go). Projects and tools are each the whole width (the user's request, 2026-12-23, after two beside each other); publications by year, the newest first, each
-  year a heading and a card of its own, its articles rows in it (the user's request, 2026-12-23); people small cards, four beside each other, two on a phone. The sections' headings are
+  year a heading and a card of its own, its articles rows in it (the user's request, 2026-12-23); people small cards, three beside each other (four until the user's request, 2026-12-26), two on a phone. The sections' headings are
   `h2`, the cards' `h3`. `openAddress` shows a card or a member's window the address names. The Developer section is in
   Tools. **People**: each a card (`.tool.person`, `data-person` its name) with their initials in a circle (`.avatar`),
   name and role (no institution, the user's request, 2026-12-23), those of each title together (by seniority as far as it says it, `RANKS`; those

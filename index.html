@@ -312,7 +312,7 @@ try {
 
   /* People: small cards, four beside each other (two on a phone; three, larger, until the user's request, 2026-12-23), the picture above the name; the whole card opens
      their window */
-  #panel-people .tools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+  #panel-people .tools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
   #panel-people .tool.person { flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 12px; text-align: center; }
   #panel-people .avatar { width: 64px; height: 64px; font-size: 1.2rem; }
   #panel-people .tool h3 { margin-bottom: 2px; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
@@ -809,14 +809,8 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     const body = make("div", "", card);
     card.dataset.people = p.members.map(personOf).join(" ");
     make("h3", "", body).textContent = p.title;
-    if (p.authors) make("p", "authors", body).textContent = p.authors;
-    if (isThesis(p)) {
-      if (p.journal) make("p", "", body).textContent = p.journal;
-    } else if (p.journal) {
-      const line = make("p", "", body);
-      make("span", "journal", line).textContent = p.journal.replace(/\.$/, "");
-      line.append(".");
-    }
+    if (p.authors) make("p", "authors", body).textContent = p.authors.replace(/\.$/, "");
+    if (p.journal) make("span", isThesis(p) ? "" : "journal", make("p", "", body)).textContent = p.journal.replace(/\.$/, "");
     if (p.doi) {
       card.href = "https://doi.org/" + p.doi.split("/").map(encodeURIComponent).join("/"); card.target = "_blank"; card.rel = "noopener";
       const go = make("span", "go", card);
