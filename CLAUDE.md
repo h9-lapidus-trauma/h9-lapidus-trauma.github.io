@@ -62,10 +62,9 @@ offer it.
   the KI profile. **Projects**: each a `div.tool.project`, its id `project-NAME` (`#projects/NAME` opens **its window**,
   `showProject`, a person's window's dialog: what the card says, then its grants, people and tools; a press anywhere on the card
   does too; the user's request, 2026-12-26), `data-people` its members. A grant names the project it funds (`data-project`), and the page adds a line to each:
-  the grant's the project's title alone (no "Project:", the user's request), a link to the project, and the project's "Funding: TOTAL"
-  ("Finansiering"; its total the grants' `data-amount` added up per currency, `data-currency`, "400 000 SEK",
-  "400 000 kr", the user's request, 2026-12-23), its grants in its window alone, each a link to its place (`grant-N`, `#grants/N`, briefly outlined). A grant is a `div.tool.grant` with its funder as title, its year and holders, its amount
-  only if the user says so. Its funder's logo, where there is one, at the card's left in a box 44 px high (`.funder`), kept in `funders/` (the user's
+  the grant's the project's title alone (no "Project:", the user's request), a link to the project, and the project's their total alone
+  (no "Funding:", the user's request, 2026-12-26; the grants' `data-amount` added up per currency, `data-currency`, "400 000 SEK",
+  "400 000 kr", the user's request, 2026-12-23), its grants in its window alone, each a link to its place (`grant-N`, `#grants/N`, briefly outlined). A grant is a `div.tool.grant` with its amount as title, its funder below (the user's request, 2026-12-26, after the funder as title), in the windows' lists too, and its holders; the page has them by year, the newest first, each year a heading over its cards, as the publications' (the user's request, the same day), so a card has no year but in the windows' lists (`data-year`). Its funder's logo, where there is one, at the card's left in a box 44 px high (`.funder`), kept in `funders/` (the user's
   request, 2026-12-23; never loaded from the funder's site). Laerdal Foundation's logo is there (sent by the user, its circle alone, the words cut away, the user's request), Carnegiestiftelsen's (from its own site) and Löf's (put on a white circle), the user's requests, 2026-12-26; a grant's holders
   as their People pictures (photo or initials) at the card's right, where a tool's Open is, the main applicant first,
   no names (each named on hover and to a screen reader), each opening their window over the page, its place and address left as they are (`.holders`, `data-holder`; the
@@ -74,9 +73,9 @@ offer it.
   site being public, those to be first, then by surname.
 - **Publications** on `index.html` (the user's request, 2026-12-23): its section, each article a row linking to its full text at the publisher's (a new
   tab), newest first: its title (the article's own, English in both languages), its year, its authors and journal as
-  Vancouver writes them but for the full stops (the user's request, 2026-12-26), and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles** or **Master's theses**, one shown
+  Vancouver writes them but for the full stops (the user's request, 2026-12-26), and "Full text →" ("Fulltext →"), its link made from its DOI. **Articles**, **PhD theses** ("Avhandlingar"; the user's request, 2026-12-26) or **Master's theses**, one shown
   at a time, chosen in a switch above them (`#pubSwitch`, the criteria pages' `.age-switch`, with their counts; articles to begin with; there only
-  when there are both), each by year (the user's requests, 2026-12-26, after a section each that folded); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication` and
+  when there are two kinds or more, each kind only with something in it), each by year (the user's requests, 2026-12-26, after a section each that folded); a thesis has its university in the journal's place, a link only with a DOI. Both from the group's Zotero library, by the tags `ddts-publication`, `ddts-phdthesis` and
   `ddts-masterthesis` there (the user's decisions, 2026-12-25; nucleus's `_ZOTERO_PROGRAM`). (An article's text as a
   page of ours, its PDF on a page of its own and in a window over the start page were each tried and taken away the
   same day, the user's decision: the publisher's page alone. Its licence, CC BY-NC-ND 4.0, would allow sharing it
@@ -88,7 +87,7 @@ offer it.
   Projects, a grant's window in Economy) or a tag in Zotero (publications); nucleus's `server/_website.py`. **Never edited by hand**, and
   nothing of it is in this repository. It holds `people` (name in the address, title their name, role { en, sv }, ki, ki_sv, uid),
   `projects` (name in the address, title and summary { en, sv }, status, members), `grants` (funder, year, holders,
-  the main applicant first, amount in SEK, project) and `publications` (kind: article or thesis, title, authors, journal, year, doi, members);
+  the main applicant first, amount in SEK, project) and `publications` (kind: article, dissertation (a PhD thesis) or thesis (a master's), title, authors, journal, year, doi, members);
   someone with no card under People is still named on their projects and grants (the user's decision, 2026-12-26), without a link; what is public is decided on the server (by default since 2026-12-23, the user's decision, an admin's choice winning); and `tools` (id, name and description { en, sv }, badge, project),
   the published tools' cards (`data-tool`, drawn by `drawTools`: words, badge, order, which are shown; the user's decision,
   2026-12-23, managed in the app's Research ▸ Tools), a project's card listing its tools shown. The cards written in
@@ -354,7 +353,7 @@ offer it.
   list and result box (`(100vw - 46rem) / 2`), whose wide-screen breakpoint, 1352px (1320, then 1336 before), moves with it.
 - **Cards are one height across the site** (the user's request, 2026-12-23): News, projects, grants, tools and
   `variables.dev.html`'s registries 140 px on a computer (`min-height`; News its picture's 138 and its border; 151 tried first), and in every list each
-  card as tall as its tallest (`grid-auto-rows: 1fr`), so one with more text makes its whole list taller, on a phone too.
+  card as tall as its tallest (`grid-auto-rows: 1fr`), so one with more text makes its whole list taller; on a phone each as tall as what it says, but for People's (the user's request, 2026-12-26).
   People's small cards one height of their own; publications are rows, as tall as their title needs. A new card takes these.
 - `VERSION`: its version, raised by the app's Release as the packages' are (the kind of change chosen in its row;
   the user's request, 2026-12-21, from 0.1.1, its last as a package). Public on GitHub as every file here.

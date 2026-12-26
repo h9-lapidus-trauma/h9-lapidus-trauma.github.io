@@ -86,6 +86,8 @@ try {
   /* Each tool is a card that links to its page. */
   /* (every card in a list as tall as its tallest) */
   .tools { display: grid; grid-auto-rows: 1fr; gap: 16px; }
+  /* (on a phone each card as tall as what it says: a long name made every card tall and empty; the user's request, 2026-12-26) */
+  @media (max-width: 520px) { .tools { grid-auto-rows: auto; } #panel-people .tools { grid-auto-rows: 1fr; } }
   .tool {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
@@ -210,7 +212,9 @@ try {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .story-date { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
-  .story-pic { flex: none; display: block; width: 245px; height: auto; min-height: 138px; align-self: stretch; object-fit: cover; background: #ECECE6; }
+  /* (contain: size: a picture's own shape never makes its row taller, KI's Swedish and English pictures being of different
+     shapes, so the rows were taller in one language: the user's report, 2026-12-26) */
+  .story-pic { flex: none; display: block; width: 245px; height: auto; min-height: 138px; contain: size; align-self: stretch; object-fit: cover; background: #ECECE6; }
   @media (max-width: 520px) {
     .news-list { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
     .story { gap: 14px; padding: 12px 16px; border: 0; border-radius: 0; }
@@ -336,11 +340,13 @@ try {
     padding: 9px 12px; border: 0; border-radius: 9px; background: none;
     color: var(--muted); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
   }
+  /* (room for three on a phone) */
+  @media (max-width: 520px) { .age-switch button { padding: 9px 4px; font-size: .92rem; } }
   .age-switch .n { margin-left: 4px; font-size: .78rem; font-weight: 500; opacity: .75; }
   .age-switch button[aria-pressed="false"]:hover { color: var(--ink); background: rgba(26, 26, 26, .07); }
   .age-switch button[aria-pressed="true"] { background: #E4ECF4; color: var(--accent); }
   .age-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #panel-publications .tools { grid-auto-rows: auto; gap: 28px; }
+  #panel-publications .tools, #panel-grants > .tools { grid-auto-rows: auto; gap: 28px; }
   #panel-publications .years { display: grid; gap: 28px; }
   #panel-publications .years[hidden] { display: none; }
   .year-head { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
@@ -362,7 +368,7 @@ try {
   .holder { text-decoration: none; }
   /* (on a phone, a grant's holders on a line below its text) */
   @media (max-width: 520px) {
-    .tool.grant { flex-wrap: wrap; align-content: space-between; } .tool.grant > div:not(.holders) { flex: 1 1 10rem; }
+    .tool.grant { flex-wrap: wrap; align-content: space-between; row-gap: 12px; } .tool.grant > div:not(.holders) { flex: 1 1 10rem; }
     .tool.grant .holders { flex-basis: 100%; margin: 0; }
   }
 
@@ -615,9 +621,9 @@ const STR = {
     varName: "Variable Definitions", varDesc: "How we define and calculate the variables we use from each registry",
     news: "News", allNews: n => `Show all ${n}`,
     sections: "Sections", projects: "Projects", publications: "Publications", people: "People",
-    fundingLabel: "Funding",
+   
     kiProfile: "KI profile ↗", profile: "Profile ↗", more: "More →", close: "Close",
-    articles: "Articles", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
+    articles: "Articles", phdTheses: "PhD theses", masterTheses: "Master's theses", grants: "Grants", status_planned: "Planned", status_completed: "Completed", noneYet: "None yet", fullText: "Full text →",
     open: "Open →", network: "Internal", poc: "Proof of concept", developer: "Developer", developerTools: "Developer",
     transportName: "Stockholm Trauma Transport Criteria", transportDesc: "When to transport a trauma patient directly to a trauma centre",
     mortName: "Mortality Predictor", mortDesc: "Probability of in-hospital mortality after trauma",
@@ -640,9 +646,9 @@ const STR = {
     varName: "Variabeldefinitioner", varDesc: "Hur vi definierar och beräknar de variabler vi använder från varje register",
     news: "Nyheter", allNews: n => `Visa alla ${n}`,
     sections: "Avsnitt", projects: "Projekt", publications: "Publikationer", people: "Personer",
-    fundingLabel: "Finansiering",
+   
     kiProfile: "KI-profil ↗", profile: "Profil ↗", more: "Mer →", close: "Stäng",
-    articles: "Artiklar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
+    articles: "Artiklar", phdTheses: "Avhandlingar", masterTheses: "Examensarbeten", grants: "Anslag", status_planned: "Planerat", status_completed: "Avslutat", noneYet: "Inga ännu", fullText: "Fulltext →",
     open: "Öppna →", network: "Intern", poc: "Konceptbevis", developer: "Utvecklare", developerTools: "Utvecklare",
     transportName: "Traumastyrning, Region Stockholm", transportDesc: "När en traumapatient ska köras direkt till ett traumacenter",
     mortName: "Mortalitetsprediktion", mortDesc: "Sannolikhet för död på sjukhus efter trauma",
@@ -747,20 +753,29 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     if (p.status !== "ongoing") key(make("p", "", body), "status_" + p.status);
     if (p.summary.en) say(make("p", "summary", body), p.summary);
   });
+  // (by year, the newest first, each year a heading over its cards, as the publications'; those without one last, under no
+  // heading: the user's request, 2026-12-26)
+  const grantYears = new Map([...new Set(grants.map(g => g.year || 0))].sort((a, b) => b - a).map(year => {
+    const part = make("section", "", list("panel-grants"));
+    if (year) make("h3", "year-head", part).textContent = year;
+    return [year, make("div", "tools", part)];
+  }));
   grants.forEach(g => {
-    const card = make("div", "tool grant", list("panel-grants")), logo = FUNDER_LOGOS[g.funder];
+    const card = make("div", "tool grant", grantYears.get(g.year || 0)), logo = FUNDER_LOGOS[g.funder];
+    if (g.year) card.dataset.year = g.year;   // (said in the windows' lists, which have no year headings)
     card.dataset.people = g.holders.map(personOf).join(" ");
     if (g.project) card.dataset.project = g.project;
     if (logo) Object.assign(make("img", "funder", card), { alt: "", width: logo.width, height: logo.height, src: logo.src });
     const body = make("div", "", card), line = document.createElement("p");
-    make("h3", "", body).textContent = g.funder;
+    // (its amount as its title, the funder below: the user's request, 2026-12-26; the funder where no amount is given)
+    const title = make("h3", "", body);
     const part = () => { if (line.childNodes.length) line.append(" · "); return make("span", "", line); };
     if (g.amount != null) {
       card.dataset.amount = g.amount; card.dataset.currency = "SEK";
       const amount = new Intl.NumberFormat("sv-SE").format(g.amount).replace(/\s/g, "\u202F");
-      say(part(), { en: amount + "\u00A0SEK", sv: amount + "\u00A0kr" });
-    }
-    if (g.year) part().textContent = g.year;
+      say(title, { en: amount + "\u00A0SEK", sv: amount + "\u00A0kr" });
+      part().textContent = g.funder;
+    } else title.textContent = g.funder;
     if (line.childNodes.length) body.append(line);
     // (its holders, the main applicant first: their pictures at the card's right, each named on hover and to a screen
     // reader, a link to their window)
@@ -776,9 +791,9 @@ try { (function drawResearch() {   // (content not as it should be never stops t
   // (its title, authors and journal as Vancouver writes them, a line each without its full stops (the user's request,
   // 2026-12-26), linking to its text at the publisher's by its DOI)
   // (a card per year, in the content's order, the newest first; those without a year last, under no heading; the
-  // articles to begin with, the master's theses once chosen in the switch above them, which is there only when there are
+  // articles to begin with, the PhD theses (the user's request, the same day) and the master's once chosen in the switch above them, which is there only when there are
   // both: the user's requests, 2026-12-26)
-  const isThesis = p => p.kind === "thesis";
+  const isPhd = p => p.kind === "dissertation", isThesis = p => p.kind === "thesis" || isPhd(p);
   const pubSwitch = document.getElementById("pubSwitch");
   const section = (title, those) => {
     if (!those.length) return;
@@ -819,7 +834,8 @@ try { (function drawResearch() {   // (content not as it should be never stops t
     }
   };
   section("articles", publications.filter(p => !isThesis(p)));
-  section("masterTheses", publications.filter(isThesis));
+  section("phdTheses", publications.filter(isPhd));
+  section("masterTheses", publications.filter(p => isThesis(p) && !isPhd(p)));
 })(); } catch (e) { console.error(e); }
 
 // The tools' cards as the group's content says (the user's decision, 2026-12-23): their words, badge and order, and which
@@ -1053,7 +1069,7 @@ function openAddress() {
 addEventListener("hashchange", openAddress);
 
 // Grants and projects: a grant names the project it funds (data-project); its card gets a line with the project's title, a link
-// to the project's window, and the project's card a line "Funding: TOTAL", its grants in its window alone (the user's
+// to the project's window, and the project's card a line with their total, its grants in its window alone (the user's
 // request, 2026-12-26; #grants/ID a grant's place, its id grant-N, given here in order)
 document.querySelectorAll(".grant").forEach((g, i) => { if (!g.id) g.id = "grant-" + (i + 1); });
 document.querySelectorAll(".project").forEach(project => {
@@ -1071,8 +1087,7 @@ document.querySelectorAll(".project").forEach(project => {
     const line = document.createElement("p");
     line.className = "funded";
     // (its total, the grants' amounts added up per currency: the user's request, 2026-12-23)
-    line.append(Object.assign(document.createElement("span"), { className: "lbl" }),
-                Object.assign(document.createElement("span"), { className: "total" }));
+    line.append(Object.assign(document.createElement("span"), { className: "total" }));   // (alone, no "Funding:": the user's request, 2026-12-26)
     project.querySelector("div").append(line);
   }
 });
@@ -1100,7 +1115,6 @@ function listTools() {
 // (their labels in the page's language, put in again when it changes)
 function labelLinks() {
   listTools();
-  document.querySelectorAll(".funded .lbl").forEach(l => { l.textContent = STR[lang].fundingLabel + ": "; });
   // A project's total: its grants' amounts added up per currency, written as the grants' are ("400 000 SEK",
   // "400 000 kr"); a grant without an amount left out of it
   document.querySelectorAll(".project").forEach(project => {
